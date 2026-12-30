@@ -336,6 +336,7 @@ class NoticeTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final area = data.area;
+    final k = MoveraTokens.of(context);
     // A support conversation says the date and the time, as Support's list.
     final when = data.short
         ? supportRowTime(data.at, now)
@@ -346,7 +347,7 @@ class NoticeTile extends StatelessWidget {
       style: MoveraPageText.style(
         15.3,
         weight: data.unread ? FontWeight.w600 : FontWeight.w500,
-        color: data.unread ? ink : readTitle,
+        color: data.unread ? k.text : k.notice,
         line: 20.2,
         spacing: -.2,
       ),
@@ -354,9 +355,9 @@ class NoticeTile extends StatelessWidget {
     final time = Text(
       when,
       key: ValueKey<String>('notification-time-${data.id}'),
-      style: MoveraPageText.style(12.06, color: grey),
+      style: MoveraPageText.style(12.06, color: k.textSecond),
     );
-    const line = BorderSide(color: MoveraPageColors.bandLine, width: .98);
+    final line = BorderSide(color: k.bandLine, width: .98);
     return Semantics(
       key: ValueKey<String>('notice-${data.id}'),
       button: true,
@@ -371,19 +372,19 @@ class NoticeTile extends StatelessWidget {
           ),
         ),
         child: Material(
-          color: Colors.white,
+          color: k.surfaceRaised,
           child: InkWell(
             key: ValueKey<String>('notification-${data.id}'),
             onTap: onTap,
             child: Stack(
               children: [
                 if (!first)
-                  const Positioned(
+                  Positioned(
                     left: _textLeft,
                     right: 15.64,
                     top: 0,
                     height: .98,
-                    child: ColoredBox(color: MoveraPageColors.separator),
+                    child: ColoredBox(color: k.line),
                   ),
                 Padding(
                   padding: const EdgeInsets.symmetric(
@@ -392,7 +393,7 @@ class NoticeTile extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      _mark(),
+                      _mark(context),
                       const SizedBox(width: 15.6),
                       Expanded(
                         child: Column(
@@ -419,7 +420,7 @@ class NoticeTile extends StatelessWidget {
                                   : null,
                               style: MoveraPageText.style(
                                 13.36,
-                                color: data.unread ? readTitle : grey,
+                                color: data.unread ? k.notice : k.textSecond,
                                 line: 18.25,
                               ),
                             ),
@@ -454,7 +455,7 @@ class NoticeTile extends StatelessWidget {
   }
 
   /// The icon; unread: the red dot with its white ring at the top right.
-  Widget _mark() => Stack(
+  Widget _mark(BuildContext context) => Stack(
     key: ValueKey<String>('notification-mark-${data.id}'),
     clipBehavior: Clip.none,
     children: [
@@ -470,7 +471,10 @@ class NoticeTile extends StatelessWidget {
             decoration: BoxDecoration(
               color: dot,
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.white, width: 1.95),
+              border: Border.all(
+                color: MoveraTokens.of(context).surfaceRaised,
+                width: 1.95,
+              ),
             ),
           ),
         ),

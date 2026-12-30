@@ -266,6 +266,7 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     required this.islandGreen,
     required this.islandFee,
     required this.routeFar,
+    required this.profileMeta,
     required this.nextBlue,
   });
 
@@ -737,6 +738,9 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
   /// The route line's far end. Dark: PROPOSAL (the offer motion's light Movera green).
   final Color routeFar;
 
+  /// Profile card rating and status. Dark: PROPOSAL (textSecond).
+  final Color profileMeta;
+
   /// The next-trip card's icon. Dark: PROPOSAL (hue lifted to 4.5:1).
   final Color nextBlue;
 
@@ -897,6 +901,7 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     islandGreen: Color(0xFF15803D),
     islandFee: Color(0xFF22A447),
     routeFar: Color(0xFF12201C),
+    profileMeta: Color(0xFF4A4D55),
     nextBlue: Color(0xFF3B5BDB),
   );
 
@@ -1058,6 +1063,7 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     islandGreen: Color(0xFF1EB958),
     islandFee: Color(0xFF26B950),
     routeFar: Color(0xFF8ADBA3),
+    profileMeta: Color(0xFFB4B8C0),
     nextBlue: Color(0xFF8BA0EA),
   );
 
@@ -1223,6 +1229,7 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     Color? islandGreen,
     Color? islandFee,
     Color? routeFar,
+    Color? profileMeta,
     Color? nextBlue,
   }) {
     return MoveraTokens(
@@ -1382,6 +1389,7 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
       islandGreen: islandGreen ?? this.islandGreen,
       islandFee: islandFee ?? this.islandFee,
       routeFar: routeFar ?? this.routeFar,
+      profileMeta: profileMeta ?? this.profileMeta,
       nextBlue: nextBlue ?? this.nextBlue,
     );
   }

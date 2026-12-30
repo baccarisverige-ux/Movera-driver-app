@@ -199,6 +199,8 @@ void main() {
     expect(l.islandGreen, HomeIslandLook.green);
     expect(l.islandFee, NoticeLook.feeGreen);
     expect(l.routeFar, DriverRouteStyle.destinationColor);
+    // G7: the Profile card's rating and status (today's #4A4D55).
+    expect(l.profileMeta, const Color(0xFF4A4D55));
     // Dark: the route's far end is the offer motion's light Movera green.
     expect(d.routeFar, DriverRouteStyle.pickupLight);
   });
@@ -251,6 +253,8 @@ void main() {
       'islandBlue': d.islandBlue,
       'islandGreen': d.islandGreen,
       'islandFee': d.islandFee,
+      // G7.
+      'profileMeta': d.profileMeta,
       'rideText': d.rideText,
       'rideQuiet': d.rideQuiet,
       'rideBlueText': d.rideBlueText,

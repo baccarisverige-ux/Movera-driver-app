@@ -211,7 +211,9 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
     tooltip: tr.callName(contact.name),
     icon: MoveraPageIcon(
       MoveraIcon.phone,
-      color: contact.builtIn ? MoveraPageColors.red : MoveraPageColors.blue,
+      color: contact.builtIn
+          ? MoveraTokens.of(context).danger
+          : MoveraTokens.of(context).brand,
     ),
     onPressed: () => _call(contact),
   );

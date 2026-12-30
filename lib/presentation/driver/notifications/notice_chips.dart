@@ -67,13 +67,13 @@ class NoticeChips extends StatelessWidget {
       children: [
         for (final (i, tab) in noticeTabs.indexed) ...[
           if (i > 0) const SizedBox(width: 5.2),
-          _chip(tab),
+          _chip(context, tab),
         ],
       ],
     ),
   );
 
-  Widget _chip(NoticeTab tab) {
+  Widget _chip(BuildContext context, NoticeTab tab) {
     final on = tab == selected;
     final badge = _badge(tab);
     return Semantics(
@@ -88,7 +88,9 @@ class NoticeChips extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 31.9),
           padding: const EdgeInsets.symmetric(horizontal: 11.1, vertical: 4),
           decoration: BoxDecoration(
-            color: on ? MoveraPageColors.ink : Colors.white,
+            color: on
+                ? MoveraTokens.of(context).text
+                : MoveraTokens.of(context).surfaceRaised,
             borderRadius: BorderRadius.circular(40),
           ),
           child: Row(
@@ -99,7 +101,9 @@ class NoticeChips extends StatelessWidget {
                 style: MoveraPageText.style(
                   13.7,
                   weight: on ? FontWeight.w600 : FontWeight.w500,
-                  color: on ? Colors.white : MoveraPageColors.ink,
+                  color: on
+                      ? MoveraTokens.of(context).surfaceRaised
+                      : MoveraTokens.of(context).text,
                 ),
               ),
               if (badge > 0) ...[

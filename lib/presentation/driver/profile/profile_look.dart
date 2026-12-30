@@ -34,7 +34,7 @@ class ProfileCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final small = MoveraPageText.style(
       14,
-      color: const Color(0xFF4A4D55),
+      color: MoveraTokens.of(context).profileMeta,
       line: 20.2,
     );
     final initials = initialsOf(initialsName);
@@ -44,7 +44,7 @@ class ProfileCard extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 76.9),
       padding: const EdgeInsets.fromLTRB(12.4, 8, 13, 8),
       decoration: BoxDecoration(
-        color: MoveraPageColors.body,
+        color: MoveraTokens.of(context).surface,
         borderRadius: BorderRadius.circular(9.8),
       ),
       child: Row(
@@ -88,6 +88,7 @@ class ProfileCard extends StatelessWidget {
                   textKey: const ValueKey('profile-header-name'),
                   style: MoveraPageText.style(
                     16.9,
+                    color: MoveraTokens.of(context).text,
                     weight: FontWeight.w600,
                     line: 22.8,
                     spacing: -.2,
@@ -110,7 +111,7 @@ class ProfileCard extends StatelessWidget {
                       textKey: const ValueKey('profile-header-status'),
                       style: active
                           ? small.copyWith(
-                              color: MoveraPageColors.green,
+                              color: MoveraTokens.of(context).success,
                               fontWeight: FontWeight.w500,
                             )
                           : small,
@@ -131,9 +132,9 @@ class ProfileStrip extends StatelessWidget {
   const ProfileStrip({super.key});
 
   @override
-  Widget build(BuildContext context) => const SizedBox(
+  Widget build(BuildContext context) => SizedBox(
     height: 7.8,
-    child: ColoredBox(color: MoveraPageColors.body),
+    child: ColoredBox(color: MoveraTokens.of(context).surface),
   );
 }
 
@@ -169,8 +170,6 @@ class ProfileRow extends StatelessWidget {
   final bool red;
   final bool chevron;
 
-  static const _red = Color(0xFFD03A2B);
-
   @override
   Widget build(BuildContext context) {
     final detail = this.detail ?? '';
@@ -191,7 +190,9 @@ class ProfileRow extends StatelessWidget {
                   icon,
                   thin: true,
                   size: 24.1,
-                  color: red ? _red : MoveraPageColors.thinIcon,
+                  color: red
+                      ? MoveraTokens.of(context).reasonProblem
+                      : MoveraTokens.of(context).thinIcon,
                 ),
                 const SizedBox(width: 15),
                 Expanded(
@@ -201,7 +202,9 @@ class ProfileRow extends StatelessWidget {
                       KeepWordsText(
                         title,
                         style: MoveraPageText.row.copyWith(
-                          color: red ? _red : null,
+                          color: red
+                              ? MoveraTokens.of(context).reasonProblem
+                              : MoveraTokens.of(context).text,
                         ),
                       ),
                       if (two)
@@ -216,8 +219,8 @@ class ProfileRow extends StatelessWidget {
                                   ? FontWeight.w500
                                   : FontWeight.w400,
                               color: detailStrong
-                                  ? MoveraPageColors.ink
-                                  : MoveraPageColors.second,
+                                  ? MoveraTokens.of(context).text
+                                  : MoveraTokens.of(context).textSecond,
                             ),
                           ),
                         ),
@@ -227,7 +230,9 @@ class ProfileRow extends StatelessWidget {
                 if (trailing != null) ...[const SizedBox(width: 9), trailing!],
                 if (chevron) ...[
                   const SizedBox(width: 9),
-                  const MoveraStrokeIcon.chevron(color: MoveraPageColors.ink),
+                  MoveraStrokeIcon.chevron(
+                    color: MoveraTokens.of(context).text,
+                  ),
                 ],
               ],
             ),
