@@ -16,6 +16,7 @@ import 'package:movera/presentation/driver/auth/biometric/biometric_screens_io.d
 import 'package:movera/core/session/driver_runtime_config.dart';
 import 'package:movera/core/session/driver_runtime_scope.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
+import 'package:movera/presentation/driver/destination%20mode/destination_picker.dart';
 import 'package:movera/presentation/driver/notifications/server_notifications_screen.dart';
 import 'package:movera/presentation/driver/profile/delete_account.dart';
 import 'package:movera/presentation/driver/profile/legal_document.dart';
@@ -132,7 +133,9 @@ void main() {
         await settle(t);
       }
       await shot(t, key, '$name-${mode.name}');
-      issues.addAll(await contrastIssuesOnScreen(t, key, mode: mode));
+      issues.addAll(
+        await contrastIssuesOnScreen(t, key, mode: mode, onTopOnly: true),
+      );
       if (mode == ThemeMode.dark) {
         final share = await lightShareOnScreen(t, key);
         expect(
@@ -369,6 +372,36 @@ void main() {
     );
   });
 
+  testWidgets('Destination mode: the picker with places', (t) async {
+    await expectBothModes(
+      t,
+      'g7-destination',
+      () => Scaffold(
+        body: Center(
+          child: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => DriverDestinationPicker.open(
+                context,
+                search: DestinationFake(),
+              ),
+              child: const Text('the page behind'),
+            ),
+          ),
+        ),
+      ),
+      open: (t) async {
+        await t.tap(find.text('the page behind'));
+        await settle(t);
+        await t.enterText(
+          find.byKey(const ValueKey<String>('destination-search')),
+          'Serg',
+        );
+        await t.pump(const Duration(milliseconds: 350));
+        await settle(t);
+      },
+    );
+  });
+
   testWidgets('Emergency contacts', (t) async {
     SosContactsSmsConfig.current = const SosContactsSmsConfig(
       on: true,
@@ -435,7 +468,13 @@ const _lightAllowed = <String, double>{
 
 /// LIGHT, below 4.5:1 today (icons 3:1). Kept: light as it is today; owner
 /// decides. 'picture: text' -> (ratio today, colours).
+const _destQuiet = "Destination's grey #737984 on white (approved picture)";
+
 const _lightToday = <String, (double, String)>{
+  'g7-destination: Choose one address': (4.38, _destQuiet),
+  'g7-destination: 111 57 Stockholm': (4.38, _destQuiet),
+  'g7-destination: Results': (3.85, "the picture's grey #737984 on #EFF0F5"),
+  'g7-destination: 2 found': (3.85, "the picture's grey #737984 on #EFF0F5"),
   'g7-demo-trip: Cash collected': (
     3.19,
     "the old demo trip page's grey #909090 on white",

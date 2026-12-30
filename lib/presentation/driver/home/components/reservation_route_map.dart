@@ -461,7 +461,8 @@ class ReservationRouteMapPage extends StatelessWidget {
       tapTargetSize: MaterialTapTargetSize.padded,
       visualDensity: VisualDensity.standard,
     ),
-    icon: DestinationIcon.back.draw(20.1),
+    // On the white map button in both modes.
+    icon: DestinationIcon.back.draw(20.1, color: MoveraPageColors.ink),
   );
 
   Widget _head(BuildContext context) => Padding(

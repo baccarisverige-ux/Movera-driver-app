@@ -241,6 +241,12 @@ void main() {
     expect(l.promoChipGrey, const Color(0xFFEEF0F4));
     expect(l.promoTrack, const Color(0xFFE8EAF0));
     expect(l.logsTrack, const Color(0xFFE6E8EE));
+    expect(l.destQuiet, const Color(0xFF737984));
+    expect(l.destHint, const Color(0xFF8B919C));
+    expect(l.destClear, const Color(0xFF9298A3));
+    expect(l.destLine, const Color(0xFFECEEF2));
+    expect(l.destChevron, const Color(0xFFB4B9C2));
+    expect(l.destGround, const Color(0xFFEFF0F5));
   });
 
   test('the light theme is the old theme plus the light tokens', () {
@@ -298,6 +304,8 @@ void main() {
       'dialogMuted': d.dialogMuted,
       'bioRowInk': d.bioRowInk,
       'mapWords': d.mapWords,
+      'destHint': d.destHint,
+      'destQuiet': d.destQuiet,
       'promoChipBlueText': d.promoChipBlueText,
       'promoGrey': d.promoGrey,
       'legacyDone': d.legacyDone,

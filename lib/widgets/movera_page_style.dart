@@ -305,6 +305,12 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     required this.promoChipGrey,
     required this.promoTrack,
     required this.logsTrack,
+    required this.destQuiet,
+    required this.destHint,
+    required this.destClear,
+    required this.destLine,
+    required this.destChevron,
+    required this.destGround,
     required this.nextBlue,
   });
 
@@ -887,6 +893,24 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
   /// G7: the empty part of the Driving logs bar.
   final Color logsTrack;
 
+  /// G7: Destination mode grey words.
+  final Color destQuiet;
+
+  /// G7: Destination mode field hint.
+  final Color destHint;
+
+  /// G7: Destination mode clear cross (icon).
+  final Color destClear;
+
+  /// G7: Destination mode lines.
+  final Color destLine;
+
+  /// G7: Destination mode chevrons (icon).
+  final Color destChevron;
+
+  /// G7: the Destination sheet page ground (RideSheet.grey today).
+  final Color destGround;
+
   /// The next-trip card's icon. Dark: PROPOSAL (hue lifted to 4.5:1).
   final Color nextBlue;
 
@@ -1094,6 +1118,12 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     Color? promoChipGrey,
     Color? promoTrack,
     Color? logsTrack,
+    Color? destQuiet,
+    Color? destHint,
+    Color? destClear,
+    Color? destLine,
+    Color? destChevron,
+    Color? destGround,
     Color? nextBlue,
   }) {
     return MoveraTokens(
@@ -1290,6 +1320,12 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
       promoChipGrey: promoChipGrey ?? this.promoChipGrey,
       promoTrack: promoTrack ?? this.promoTrack,
       logsTrack: logsTrack ?? this.logsTrack,
+      destQuiet: destQuiet ?? this.destQuiet,
+      destHint: destHint ?? this.destHint,
+      destClear: destClear ?? this.destClear,
+      destLine: destLine ?? this.destLine,
+      destChevron: destChevron ?? this.destChevron,
+      destGround: destGround ?? this.destGround,
       nextBlue: nextBlue ?? this.nextBlue,
     );
   }

@@ -199,6 +199,12 @@ const _moveraLight = MoveraTokens(
   promoChipGrey: Color(0xFFEEF0F4),
   promoTrack: Color(0xFFE8EAF0),
   logsTrack: Color(0xFFE6E8EE),
+  destQuiet: Color(0xFF737984),
+  destHint: Color(0xFF8B919C),
+  destClear: Color(0xFF9298A3),
+  destLine: Color(0xFFECEEF2),
+  destChevron: Color(0xFFB4B9C2),
+  destGround: Color(0xFFEFF0F5),
   nextBlue: Color(0xFF3B5BDB),
 );
 
@@ -397,5 +403,11 @@ const _moveraDark = MoveraTokens(
   promoChipGrey: Color(0xFF303A3F),
   promoTrack: Color(0xFF303A3F),
   logsTrack: Color(0xFF303A3F),
+  destQuiet: Color(0xFFB4B8C0),
+  destHint: Color(0xFF8E939C),
+  destClear: Color(0xFF8E939C),
+  destLine: Color(0xFF303A3F),
+  destChevron: Color(0xFF8E939C),
+  destGround: Color(0xFF111518),
   nextBlue: Color(0xFF8BA0EA),
 );

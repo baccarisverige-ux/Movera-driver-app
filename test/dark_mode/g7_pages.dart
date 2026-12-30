@@ -12,6 +12,8 @@ import 'package:movera/core/account/driver_account_repository.dart';
 import 'package:movera/core/account/driver_account_session.dart';
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/auth/token_store.dart';
+import 'package:movera/core/destination/destination_search.dart';
+import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/legal/driver_legal.dart';
 import 'package:movera/core/live/live_public_profile.dart';
 import 'package:movera/core/settings/settings_repository.dart';
@@ -339,4 +341,22 @@ Future<void> poppinsFromInter() async {
     GoogleFonts.poppins(fontWeight: weight);
   }
   await GoogleFonts.pendingFonts();
+}
+
+/// Destination mode: three places for any search, no server.
+class DestinationFake implements DestinationSearch {
+  @override
+  Future<List<DestinationPlace>> search(String query, {GeoPoint? near}) async =>
+      [
+        for (final (i, name) in ['Sergels torg 1', 'Sergelgatan'].indexed)
+          DestinationPlace(
+            id: 'p$i',
+            name: name,
+            address: '$name, 111 57 Stockholm',
+            position: GeoPoint(59.33 + i / 100, 18.06),
+          ),
+      ];
+
+  @override
+  Future<DestinationPlace?> resolve(DestinationPlace place) async => place;
 }
