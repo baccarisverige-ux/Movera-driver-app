@@ -12,6 +12,7 @@ import 'package:movera/widgets/radar_offer_card.dart';
 
 import '../dark_mode/contrast_harness.dart';
 import '../design/design_pages_harness.dart';
+import 'offer_sound_mockups.dart';
 import 'sound_voice_mockups.dart';
 
 /// SOUND-VOICE-ACCESSIBILITY step 0: each mockup screen in light AND dark
@@ -233,6 +234,35 @@ void main() {
       });
     });
   }
+
+  // Offer sound picker MOCKUP (owner ~19:20 UTC 30 Dec): FR, light | dark.
+  group('offer sound (fr)', () {
+    setUp(() => DriverAppTexts.language = 'fr');
+
+    testWidgets('6 Sound & voice with the Offer sound row', (t) async {
+      await readsInBothModes(t, () => const OfferSoundPageMockup(), phone);
+      expect(find.text('Son des offres'), findsOneWidget);
+      expect(find.text('Movera'), findsOneWidget);
+      await picture(t, '6-offer-sound-row-fr', OfferSoundPageMockup.new, phone);
+    });
+
+    testWidgets('7 the 11 offer sounds, Movera chosen, a play button each', (
+      t,
+    ) async {
+      await readsInBothModes(t, () => const OfferSoundListMockup(), phone);
+      for (final id in offerSoundIds) {
+        expect(find.byKey(ValueKey('offer-sound-$id')), findsOneWidget);
+      }
+      expect(offerSoundIds, hasLength(11));
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is MoveraStrokeIcon && w.stroke == MoveraStroke.check,
+        ),
+        findsOneWidget,
+      );
+      await picture(t, '7-offer-sounds-fr', OfferSoundListMockup.new, phone);
+    });
+  });
 }
 
 const _offer = RadarOfferView(

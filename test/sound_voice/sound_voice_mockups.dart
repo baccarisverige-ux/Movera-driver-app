@@ -4,6 +4,8 @@ import 'package:movera/presentation/driver/home/components/exclusive_request_she
 import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/widgets/radar_offer_card.dart';
 
+import 'offer_sound_mockups.dart';
+
 /// SOUND-VOICE-ACCESSIBILITY, step 0 (plan SOUND-VOICE-PLAN-2026-12-30,
 /// section 4b and 5): the MOCKUP of the four screens, made only from the
 /// app's own page parts and MoveraTokens, so the pictures are what the
@@ -394,6 +396,68 @@ class LowBatteryStrip extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Screen 6: Sound & voice as built today (one man voice, Trip voice a
+/// switch), with the new "Offer sound" row in the Volume band, under
+/// General volume, showing the chosen sound.
+class OfferSoundPageMockup extends StatelessWidget {
+  const OfferSoundPageMockup({super.key, this.chosen = 'movera'});
+
+  final String chosen;
+
+  @override
+  Widget build(BuildContext context) {
+    void nothing(bool _) {}
+    return MoveraPage(
+      title: tr.soundVoice,
+      children: [
+        MoveraSection(tr.volume),
+        MoveraBand(
+          children: [
+            MoveraRow(
+              icon: MoveraIcon.volumeLoud,
+              title: tr.generalVolume,
+              subtitleWidget: const _VolumeWithMark(value: .7),
+            ),
+            MoveraRow(
+              key: const ValueKey('offer-sound-row'),
+              icon: MoveraIcon.musicNote,
+              title: offerSoundTitle(),
+              value: offerSoundName(chosen),
+              onTap: () {},
+            ),
+            MoveraSwitchRow(
+              icon: MoveraIcon.bell,
+              title: tr.alwaysPlayTripRequests,
+              subtitle: tr.soundAlwaysPlaySubtitle,
+              value: true,
+              onChanged: nothing,
+            ),
+          ],
+        ),
+        MoveraButtons([MoveraButton.white(label: tr.testAlerts, onTap: () {})]),
+        MoveraSection(tr.voice),
+        MoveraBand(
+          children: [
+            MoveraSwitchRow(
+              icon: MoveraIcon.userSpeak,
+              title: tr.soundVoiceRowTitle,
+              value: true,
+              onChanged: nothing,
+            ),
+            MoveraSwitchRow(
+              icon: MoveraIcon.routing2,
+              title: tr.voiceNavigation,
+              subtitle: tr.spokenTurnsWhileYouDrive,
+              value: false,
+              onChanged: nothing,
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
