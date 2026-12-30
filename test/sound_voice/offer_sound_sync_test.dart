@@ -23,6 +23,7 @@ void main() {
   late List<Map<String, dynamic>> puts;
   late int gets;
   late bool fail;
+  late bool failGet;
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -35,11 +36,12 @@ void main() {
     puts = [];
     gets = 0;
     fail = false;
+    failGet = false;
     SettingsRepository.remote = ServerSettingsSync(
       signedIn: () async => true,
       api: ApiClient(
         client: MockClient((request) async {
-          if (fail) {
+          if (fail || (failGet && request.method == 'GET')) {
             return http.Response(
               jsonEncode({
                 'code': 'unavailable',
@@ -142,6 +144,28 @@ void main() {
     await OfferSoundSync.signedIn();
     expect(SoundSettings.offerSound.value, 'knock');
   });
+
+  test(
+    'the GET before the PUT fails: no PUT at all, the choice kept',
+    () async {
+      // The Fable's check ~21:35 UTC: never a PUT with empty or the phone's
+      // categories over the server's saved ones.
+      SoundSettings.acceptConfig({'offerSoundStart': 'movera'});
+      failGet = true;
+      await OfferSoundSync.chosen('signal');
+      await OfferSoundSync.flush();
+      expect(puts, isEmpty);
+      expect(onServer['categoriesOff'], ['premium']);
+      expect((await unsent())['id'], 'signal', reason: 'kept to send again');
+      failGet = false;
+      await OfferSoundSync.flush();
+      expect(puts.single, {
+        'categoriesOff': ['premium'],
+        'offerSoundId': 'signal',
+      });
+      expect(await unsent(), isEmpty);
+    },
+  );
 
   test('restored at sign-in: the server\'s choice, else the start', () async {
     SoundSettings.acceptConfig({'offerSoundStart': 'wave'});
