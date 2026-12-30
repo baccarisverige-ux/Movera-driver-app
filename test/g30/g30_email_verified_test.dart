@@ -27,7 +27,6 @@ import 'package:movera/core/session/driver_runtime_scope.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/core/contracts/zone_settings.dart';
 import 'package:movera/presentation/driver/account/contact_change_screen.dart';
-import 'package:movera/presentation/driver/home/components/home_sheet_look.dart';
 import 'package:movera/presentation/driver/home/components/important_reminders.dart';
 import 'package:movera/presentation/driver/home/reminder_fix_page.dart';
 import 'package:movera/presentation/driver/profile/profile.dart';
@@ -601,7 +600,10 @@ void main() {
           status().data,
           dueSoon ? rest.substring(0, rest.length - 1) : rest,
         );
-        expect(status().style?.color, dueSoon ? HomeSheetLook.status : color);
+        expect(
+          status().style?.color,
+          dueSoon ? MoveraTokens.light.textSecond : color,
+        );
         // Among others every line has its level's colour.
         final alone = store.items.single;
         store.replace(

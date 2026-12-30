@@ -73,7 +73,7 @@ class DocumentLine extends StatelessWidget {
     final statusStyle = MoveraPageText.style(
       13.7,
       weight: FontWeight.w500,
-      color: tone.color,
+      color: tone.color(MoveraTokens.of(context)),
     );
     final statusText = KeepWordsText(
       word,

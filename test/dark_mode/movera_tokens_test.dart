@@ -43,6 +43,50 @@ void main() {
     expect(l.track, MoveraPageColors.track);
   });
 
+  test('G1: LIGHT is today exactly for Home, the menu and the strip', () {
+    final today = {
+      // Home sheet (HomeSheetLook before G1).
+      'success': (l.success, MoveraPageColors.green),
+      'textValue': (l.textValue, const Color(0xFF7A818C)),
+      'chevronStrong': (l.chevronStrong, const Color(0xFF8A919C)),
+      'handleStrong': (l.handleStrong, const Color(0xFFC9CDD5)),
+      'dotIdle': (l.dotIdle, const Color(0xFFA9AFB9)),
+      'textSoft': (l.textSoft, const Color(0xFF3A3D44)),
+      'sheetHandle': (l.sheetHandle, const Color(0xFFD9DCE3)),
+      // Side menu.
+      'textStatus': (l.textStatus, const Color(0xFF70757F)),
+      'avatar': (l.avatar, const Color(0xFF3E5A7E)),
+      'indicator': (l.indicator, const Color(0xFF3E5A7E)),
+      'badge': (l.badge, const Color(0xFFE5453A)),
+      'onBrand': (l.onBrand, const Color(0xFFFFFFFF)),
+      // Online strip: black with white words in BOTH modes.
+      'strip': (l.strip, const Color(0xFF000000)),
+      'onStrip': (l.onStrip, const Color(0xFFFFFFFF)),
+      'onlineDot': (l.onlineDot, const Color(0xFF2FBF5B)),
+      // Home bar, quick pages, reason card, details sheet.
+      'barIcon': (l.barIcon, const Color(0xFF16171A)),
+      'iconStrong': (l.iconStrong, const Color(0xFF354047)),
+      'alertIcon': (l.alertIcon, const Color(0xFF16895B)),
+      'pill': (l.pill, const Color(0xFFF1F3F4)),
+      'alertPill': (l.alertPill, const Color(0xFFE9F7F1)),
+      'tile': (l.tile, const Color(0xFFF1F2F6)),
+      'textBlack': (l.textBlack, const Color(0xFF000000)),
+      'textCard': (l.textCard, const Color(0xFF1D2427)),
+      'textInk': (l.textInk, const Color(0xFF121619)),
+      'textSub': (l.textSub, const Color(0xFF80888E)),
+      'closeIcon': (l.closeIcon, const Color(0xFF7D898F)),
+      'reasonProblem': (l.reasonProblem, const Color(0xFFD03A2B)),
+      'reasonWarning': (l.reasonWarning, const Color(0xFFE08A00)),
+      'reasonInfo': (l.reasonInfo, const Color(0xFF237F9B)),
+      'sheetEdge': (l.sheetEdge, const Color(0xFFC8CED7)),
+    };
+    for (final e in today.entries) {
+      expect(e.value.$1, e.value.$2, reason: e.key);
+    }
+    expect(d.strip, l.strip);
+    expect(d.onStrip, l.onStrip);
+  });
+
   test('the light theme is the old theme plus the light tokens', () {
     final theme = moveraLightTheme();
     expect(theme.brightness, Brightness.light);
@@ -67,6 +111,18 @@ void main() {
       'moneyPlus': d.moneyPlus,
       'moneyMinus': d.moneyMinus,
       'warning': d.warning,
+      // G1.
+      'success': d.success,
+      'textSoft': d.textSoft,
+      'textStatus': d.textStatus,
+      'textValue': d.textValue,
+      'textBlack': d.textBlack,
+      'textCard': d.textCard,
+      'textInk': d.textInk,
+      'textSub': d.textSub,
+      'reasonProblem': d.reasonProblem,
+      'reasonWarning': d.reasonWarning,
+      'reasonInfo': d.reasonInfo,
     };
     for (final ground in {
       'surface': d.surface,
@@ -102,7 +158,12 @@ void main() {
     String read(String path) => File(path).readAsStringSync();
     expect(
       read('lib/widgets/movera_page_controls.dart'),
-      contains('MoveraButtonKind.red => MoveraPageColors.redButton'),
+      contains('MoveraButtonKind.red => MoveraSafetyColors.call112'),
+    );
+    // The page buttons draw the red with its fixed white words (G1).
+    expect(
+      read('lib/widgets/movera_page_controls.dart'),
+      contains('MoveraSafetyColors.onCall112'),
     );
     expect(
       read('lib/presentation/driver/safety toolkits/safety_toolkits.dart'),

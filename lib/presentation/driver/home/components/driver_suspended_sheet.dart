@@ -2,6 +2,7 @@ import 'package:movera/presentation/driver/deferred_screens.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/constants/appassets.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/safety/emergency_dial.dart';
@@ -107,8 +108,8 @@ class DriverSuspendedSheet extends StatelessWidget {
                       children: [
                         KeepWordsText(
                           tr.accountAccessPaused,
-                          style: const TextStyle(
-                            color: HomeSheetLook.ink,
+                          style: TextStyle(
+                            color: MoveraTokens.of(context).text,
                             fontSize: 19,
                             height: 1.3,
                             fontWeight: FontWeight.w500,
@@ -118,8 +119,8 @@ class DriverSuspendedSheet extends StatelessWidget {
                         const SizedBox(height: 4),
                         KeepWordsText(
                           tr.suspendedShortBody,
-                          style: const TextStyle(
-                            color: HomeSheetLook.text,
+                          style: TextStyle(
+                            color: MoveraTokens.of(context).notice,
                             fontSize: 13.7,
                             height: 1.38,
                             letterSpacing: 0,
@@ -141,7 +142,7 @@ class DriverSuspendedSheet extends StatelessWidget {
                   onPressed: onContactSupport,
                   style: FilledButton.styleFrom(
                     elevation: 0,
-                    backgroundColor: HomeSheetLook.blue,
+                    backgroundColor: MoveraTokens.of(context).brand,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(23),
@@ -164,7 +165,7 @@ class DriverSuspendedSheet extends StatelessWidget {
                   key: const ValueKey<String>('driver-suspended-sign-out'),
                   onPressed: onSignOut,
                   style: TextButton.styleFrom(
-                    foregroundColor: HomeSheetLook.ink,
+                    foregroundColor: MoveraTokens.of(context).text,
                   ),
                   child: ButtonLabel(
                     tr.logOut,

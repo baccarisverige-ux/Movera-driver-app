@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/constants/appassets.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/onboarding/driver_reminder_rows.dart';
@@ -82,9 +83,19 @@ class ImportantRemindersBox extends StatefulWidget {
   final String? Function(String vehicleId)? carName;
   final bool initiallyOpen;
 
-  static const red = HomeSheetLook.red;
-  static const orange = HomeSheetLook.amber;
+  // The levels, by their light colours (tests and logic compare them);
+  // drawn with [drawn] in the theme's tokens (dark mode G1).
+  static const red = MoveraPageColors.red;
+  static const orange = MoveraPageColors.amber;
   static const grey = Color(0xFF7D898F);
+
+  /// The colour a level is drawn in: [red] = danger, [orange] = warning.
+  static Color drawn(BuildContext context, Color level) {
+    final k = MoveraTokens.of(context);
+    if (level == red) return k.danger;
+    if (level == orange) return k.warning;
+    return level;
+  }
 
   static Color colorOf(ReminderLevel level) => switch (level) {
     ReminderLevel.blocksOnline => red,
@@ -333,8 +344,8 @@ class _ImportantRemindersBoxState extends State<ImportantRemindersBox> {
                   item.kind == 'email_not_verified' &&
                           item.level != ReminderLevel.blocksOnline ||
                       color == ImportantRemindersBox.grey
-                  ? HomeSheetLook.status
-                  : color,
+                  ? MoveraTokens.of(context).textSecond
+                  : ImportantRemindersBox.drawn(context, color),
               spoken: [words.title, ?words.detail].join('\n'),
             ),
           ),
@@ -386,8 +397,8 @@ class _ImportantRemindersBoxState extends State<ImportantRemindersBox> {
         status: row.status,
         statusKey: ValueKey('home-reminder-$index-${item.level.name}'),
         statusColor: color == ImportantRemindersBox.grey
-            ? HomeSheetLook.status
-            : color,
+            ? MoveraTokens.of(context).textSecond
+            : ImportantRemindersBox.drawn(context, color),
         detail: row.detail,
         spoken: [words.title, ?words.detail].join('\n'),
         button: canFix ? row.action : null,

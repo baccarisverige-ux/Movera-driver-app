@@ -176,14 +176,15 @@ class _MoveraPageState extends State<MoveraPage> {
   @override
   Widget build(BuildContext context) {
     final children = widget.children;
+    final k = MoveraTokens.of(context);
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
+      value: moveraStatusBar(context),
       child: Scaffold(
-        backgroundColor: widget.white ? Colors.white : MoveraPageColors.body,
+        backgroundColor: widget.white ? k.surfaceRaised : k.surface,
         resizeToAvoidBottomInset: widget.resizeToAvoidBottomInset,
         bottomNavigationBar: widget.bottom,
         body: DefaultTextStyle.merge(
-          style: MoveraPageText.style(15),
+          style: MoveraPageText.style(15, color: k.text),
           // Bottom up: the header is painted last, over the content.
           child: Column(
             verticalDirection: VerticalDirection.up,
@@ -267,15 +268,16 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final still = MediaQuery.disableAnimationsOf(context);
+    final k = MoveraTokens.of(context);
     // As much room left and right, so the title stands in the middle.
     const side = 52.0;
     return AnimatedContainer(
       duration: still ? Duration.zero : const Duration(milliseconds: 160),
       padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: k.surfaceRaised,
         border: page.flat
-            ? const Border(bottom: BorderSide(color: MoveraPageColors.thinLine))
+            ? Border(bottom: BorderSide(color: k.thinLine))
             : null,
         boxShadow: page.flat
             ? null
@@ -286,10 +288,7 @@ class _Header extends StatelessWidget {
                   blurRadius: 16.3,
                   spreadRadius: 3.3,
                 ),
-                const BoxShadow(
-                  color: MoveraPageColors.headerLine,
-                  spreadRadius: 1.63,
-                ),
+                BoxShadow(color: k.headerLine, spreadRadius: 1.63),
               ],
       ),
       child: Material(
@@ -309,10 +308,10 @@ class _Header extends StatelessWidget {
                           minHeight: 48,
                         ),
                         onPressed: page.onBack ?? () => maybePopOwned(context),
-                        icon: const MoveraStrokeIcon(
+                        icon: MoveraStrokeIcon(
                           MoveraStroke.back,
                           size: 21.5,
-                          color: MoveraPageColors.ink,
+                          color: k.text,
                         ),
                       )
                     : null,
@@ -326,7 +325,7 @@ class _Header extends StatelessWidget {
                   child: KeepWordsText(
                     page.title,
                     textAlign: TextAlign.center,
-                    style: MoveraPageText.title,
+                    style: MoveraPageText.title.copyWith(color: k.text),
                     from: 0,
                   ),
                 ),
@@ -349,10 +348,10 @@ class _Header extends StatelessWidget {
                           ),
                           onPressed:
                               page.onClose ?? () => closeMoveraPages(context),
-                          icon: const MoveraStrokeIcon(
+                          icon: MoveraStrokeIcon(
                             MoveraStroke.close,
                             size: 21.5,
-                            color: MoveraPageColors.ink,
+                            color: k.text,
                           ),
                         )
                       : null,
@@ -375,7 +374,12 @@ class MoveraSection extends StatelessWidget {
   Widget build(BuildContext context) => MoveraInset(
     child: Semantics(
       header: true,
-      child: KeepWordsText(text, style: MoveraPageText.section),
+      child: KeepWordsText(
+        text,
+        style: MoveraPageText.section.copyWith(
+          color: MoveraTokens.of(context).label,
+        ),
+      ),
     ),
   );
 }
@@ -394,7 +398,9 @@ class MoveraNotice extends StatelessWidget {
       text,
       textKey: textKey,
       textAlign: center ? TextAlign.center : TextAlign.start,
-      style: MoveraPageText.notice,
+      style: MoveraPageText.notice.copyWith(
+        color: MoveraTokens.of(context).notice,
+      ),
     ),
   );
 }
@@ -445,19 +451,17 @@ class MoveraButtons extends StatelessWidget {
 
 /// The bar that stays at the bottom of a page, with its button in it.
 class MoveraBottomBar extends StatelessWidget {
-  const MoveraBottomBar({
-    super.key,
-    required this.child,
-    this.color = MoveraPageColors.body,
-  });
+  const MoveraBottomBar({super.key, required this.child, this.color});
 
   final Widget child;
-  final Color color;
+
+  /// The page ground ([MoveraTokens.surface]) when not given.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      color: color,
+      color: color ?? MoveraTokens.of(context).surface,
       boxShadow: const [
         BoxShadow(
           color: Color.fromRGBO(40, 44, 56, .22),
@@ -482,11 +486,14 @@ class MoveraLoadingLine extends StatelessWidget {
   const MoveraLoadingLine({super.key});
 
   @override
-  Widget build(BuildContext context) => const LinearProgressIndicator(
-    minHeight: 3,
-    color: MoveraPageColors.blue,
-    backgroundColor: MoveraPageColors.track,
-  );
+  Widget build(BuildContext context) {
+    final k = MoveraTokens.of(context);
+    return LinearProgressIndicator(
+      minHeight: 3,
+      color: k.brand,
+      backgroundColor: k.track,
+    );
+  }
 }
 
 /// A few plain sentences in a white band, beside an icon (PIN
@@ -504,7 +511,14 @@ class MoveraSentenceRow extends StatelessWidget {
       children: [
         MoveraPageIcon(icon),
         const SizedBox(width: 15),
-        Expanded(child: KeepWordsText(text, style: MoveraPageText.sentence)),
+        Expanded(
+          child: KeepWordsText(
+            text,
+            style: MoveraPageText.sentence.copyWith(
+              color: MoveraTokens.of(context).text,
+            ),
+          ),
+        ),
       ],
     ),
   );

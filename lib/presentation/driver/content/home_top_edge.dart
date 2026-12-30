@@ -8,6 +8,7 @@ import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/presentation/driver/content/driver_online_strip.dart';
 import 'package:movera/presentation/driver/content/stale_position_banner.dart';
 import 'package:movera/widgets/layout_viewport.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 
 // Owner 2026-12-23: on Home the map goes up to the top edge of the screen,
 // behind the time, the signal and the battery. A ride has its own
@@ -221,7 +222,7 @@ class _DriverPageTopState extends State<DriverPageTop> {
       // Dark time, signal and battery over a light page; a dark page (camera,
       // SOS) gives its own style inside.
       child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: HomeEdgeFrame.darkStatusBar,
+        value: HomeEdgeFrame.statusBarFor(context),
         child: banner
             ? _under(
                 context,
@@ -322,12 +323,28 @@ class HomeEdgeFrame extends StatefulWidget {
   final Widget child;
 
   /// Dark time, signal and battery, over the map.
-  static const SystemUiOverlayStyle darkStatusBar = SystemUiOverlayStyle(
+  static final SystemUiOverlayStyle darkStatusBar = SystemUiOverlayStyle(
     // A web page has no see-through bar: there this is the bar's colour.
-    statusBarColor: kIsWeb ? Color(0xFFFFFFFF) : Colors.transparent,
+    statusBarColor: kIsWeb
+        ? MoveraTokens.light.surfaceRaised
+        : Colors.transparent,
     statusBarBrightness: Brightness.light,
     statusBarIconBrightness: Brightness.dark,
   );
+
+  /// Dark mode G1: light time, signal and battery over a dark page or map.
+  static final SystemUiOverlayStyle lightStatusBar = SystemUiOverlayStyle(
+    statusBarColor: kIsWeb ? MoveraTokens.dark.surface : Colors.transparent,
+    statusBarBrightness: Brightness.dark,
+    statusBarIconBrightness: Brightness.light,
+  );
+
+  /// The status bar of Home and of the pages: it follows the mode. A page
+  /// with a white picture of its own (the waybill) keeps [darkStatusBar].
+  static SystemUiOverlayStyle statusBarFor(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark
+      ? lightStatusBar
+      : darkStatusBar;
 
   /// Home's own top inset, for a [context] above this frame.
   static double topOf(BuildContext context, {required bool map}) {
@@ -353,7 +370,7 @@ class _HomeEdgeFrameState extends State<HomeEdgeFrame> with _OwnTop {
       minHeight: space.height,
       maxHeight: space.height,
       child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: HomeEdgeFrame.darkStatusBar,
+        value: HomeEdgeFrame.statusBarFor(context),
         child: Column(
           children: [
             MediaQuery(
@@ -396,14 +413,18 @@ class HomeTopFade extends StatelessWidget {
     right: 0,
     top: 0,
     height: MediaQuery.paddingOf(context).top + 48,
-    child: const IgnorePointer(
+    child: IgnorePointer(
       child: DecoratedBox(
-        key: ValueKey<String>('home-top-fade'),
+        key: const ValueKey<String>('home-top-fade'),
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0x8CFFFFFF), Color(0x00FFFFFF)],
+            // White at 55 % in light (0x8CFFFFFF), the raised dark in dark.
+            colors: [
+              MoveraTokens.of(context).surfaceRaised.withAlpha(0x8C),
+              MoveraTokens.of(context).surfaceRaised.withAlpha(0),
+            ],
           ),
         ),
       ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/constants/appassets.dart';
 import 'package:movera/core/contracts/driver_app_config.dart';
 import 'package:movera/core/dispatch/offer_rules.dart';
@@ -162,9 +163,9 @@ class _HomeOfflineCardState extends State<HomeOfflineCard> {
         if (results == null && !beside)
           _button('offline-card-check', tr.offlineCheckPhone, _checkAll),
         if (results != null) ...[
-          const ColoredBox(
-            color: HomeSheetLook.line,
-            child: SizedBox(height: 1),
+          ColoredBox(
+            color: MoveraTokens.of(context).line,
+            child: const SizedBox(height: 1),
           ),
           for (final kind in PhoneCheckKind.values) ...[
             if (kind.index > 0) const HomeSheetLine(),
@@ -204,8 +205,8 @@ class _CheckLine extends StatelessWidget {
     PhoneCheckKind.notifications => AppAssets.homeBoldBell,
   };
 
+  // The colour is set where it is drawn (MoveraTokens.text).
   static const TextStyle _style = TextStyle(
-    color: HomeSheetLook.ink,
     fontSize: 15.3,
     height: 1.25,
     fontWeight: FontWeight.w500,
@@ -237,24 +238,24 @@ class _CheckLine extends StatelessWidget {
       null =>
         MediaQuery.disableAnimationsOf(context)
             ? null
-            : const SizedBox.square(
+            : SizedBox.square(
                 dimension: 16,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: HomeSheetLook.chevron,
+                  color: MoveraTokens.of(context).chevronStrong,
                 ),
               ),
       PhoneCheckState.ok => const _GoodMark(
         key: ValueKey<String>('offline-check-good'),
       ),
-      PhoneCheckState.problem when action == null => const Icon(
+      PhoneCheckState.problem when action == null => Icon(
         Icons.cancel_rounded,
-        color: HomeSheetLook.red,
+        color: MoveraTokens.of(context).danger,
         size: 20,
       ),
-      PhoneCheckState.unknown => const Icon(
+      PhoneCheckState.unknown => Icon(
         Icons.remove_circle_outline_rounded,
-        color: HomeSheetLook.chevron,
+        color: MoveraTokens.of(context).chevronStrong,
         size: 20,
       ),
       _ => null,
@@ -263,9 +264,17 @@ class _CheckLine extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        KeepWordsText(_label, from: 1, style: _style),
+        KeepWordsText(
+          _label,
+          from: 1,
+          style: _style.copyWith(color: MoveraTokens.of(context).text),
+        ),
         if (note != null)
-          KeepWordsText(note, from: 1, style: HomeSheetLook.statusStyle),
+          KeepWordsText(
+            note,
+            from: 1,
+            style: HomeSheetLook.statusStyle(context),
+          ),
       ],
     );
     final fix = action == null || result == null
@@ -341,8 +350,8 @@ class _FixPill extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
 
+  // The colour is set where it is drawn (MoveraTokens.text).
   static const TextStyle _style = TextStyle(
-    color: HomeSheetLook.ink,
     fontSize: 12.4,
     height: 1.2,
     fontWeight: FontWeight.w500,
@@ -372,10 +381,14 @@ class _FixPill extends StatelessWidget {
               vertical: 7,
             ),
             decoration: BoxDecoration(
-              color: HomeSheetLook.body,
+              color: MoveraTokens.of(context).surface,
               borderRadius: BorderRadius.circular(15),
             ),
-            child: KeepWordsText(label, from: 1, style: _style),
+            child: KeepWordsText(
+              label,
+              from: 1,
+              style: _style.copyWith(color: MoveraTokens.of(context).text),
+            ),
           ),
         ),
       ),

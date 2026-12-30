@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/widgets/movera_radar_orb.dart';
 
 /// The hollow round the radar (owner 26 Dec): a real circle of this radius
@@ -63,20 +64,21 @@ Path radarSheetTopEdge(
 /// wide), and a soft shadow upwards.
 class RadarSheetOutline extends StatelessWidget {
   final double notchDepth;
-  final Color color;
 
-  const RadarSheetOutline({
-    super.key,
-    this.notchDepth = 58,
-    this.color = const Color(0xFFC8CED7),
-  });
+  /// Null: the mode's [MoveraTokens.sheetEdge].
+  final Color? color;
+
+  const RadarSheetOutline({super.key, this.notchDepth = 58, this.color});
 
   /// The line's width.
   static const double edgeLine = .8;
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-    painter: _RadarSheetOutlinePainter(notchDepth: notchDepth, color: color),
+    painter: _RadarSheetOutlinePainter(
+      notchDepth: notchDepth,
+      color: color ?? MoveraTokens.of(context).sheetEdge,
+    ),
     child: const SizedBox.expand(),
   );
 }

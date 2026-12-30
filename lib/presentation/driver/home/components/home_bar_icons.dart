@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 
 /// T18 (owner approved, APPROVED-driver-home.png): the flat bar's two thin
 /// icons, drawn on the picture's sizes (px / 3.069): left two horizontal
 /// arrows (Preferences), right a 3 x 3 keypad of small rings (the quick
 /// pages).
 abstract final class HomeBarLook {
-  static const Color ink = Color(0xFF16171A);
   static const double icon = 20.2;
 
   /// The bar's height over the phone's own bottom edge.
@@ -19,22 +19,24 @@ class HomeArrowsIcon extends StatelessWidget {
   const HomeArrowsIcon({super.key});
 
   @override
-  Widget build(BuildContext context) => const CustomPaint(
-    key: ValueKey<String>('home-bar-arrows-icon'),
-    size: Size.square(HomeBarLook.icon),
-    painter: _ArrowsPainter(),
+  Widget build(BuildContext context) => CustomPaint(
+    key: const ValueKey<String>('home-bar-arrows-icon'),
+    size: const Size.square(HomeBarLook.icon),
+    painter: _ArrowsPainter(MoveraTokens.of(context).barIcon),
   );
 }
 
 class _ArrowsPainter extends CustomPainter {
-  const _ArrowsPainter();
+  const _ArrowsPainter(this.ink);
+
+  final Color ink;
 
   @override
   void paint(Canvas canvas, Size size) {
     // Drawn on 20 pt.
     canvas.scale(size.width / 20);
     final line = Paint()
-      ..color = HomeBarLook.ink
+      ..color = ink
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.9
       ..strokeCap = StrokeCap.round
@@ -62,28 +64,30 @@ class _ArrowsPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_ArrowsPainter oldDelegate) => false;
+  bool shouldRepaint(_ArrowsPainter oldDelegate) => oldDelegate.ink != ink;
 }
 
 class HomeKeypadIcon extends StatelessWidget {
   const HomeKeypadIcon({super.key});
 
   @override
-  Widget build(BuildContext context) => const CustomPaint(
-    key: ValueKey<String>('home-bar-keypad-icon'),
-    size: Size.square(HomeBarLook.icon),
-    painter: _KeypadPainter(),
+  Widget build(BuildContext context) => CustomPaint(
+    key: const ValueKey<String>('home-bar-keypad-icon'),
+    size: const Size.square(HomeBarLook.icon),
+    painter: _KeypadPainter(MoveraTokens.of(context).barIcon),
   );
 }
 
 class _KeypadPainter extends CustomPainter {
-  const _KeypadPainter();
+  const _KeypadPainter(this.ink);
+
+  final Color ink;
 
   @override
   void paint(Canvas canvas, Size size) {
     canvas.scale(size.width / 20);
     final ring = Paint()
-      ..color = HomeBarLook.ink
+      ..color = ink
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.6;
     for (final x in const [3.2, 10.0, 16.8]) {
@@ -94,5 +98,5 @@ class _KeypadPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_KeypadPainter oldDelegate) => false;
+  bool shouldRepaint(_KeypadPainter oldDelegate) => oldDelegate.ink != ink;
 }

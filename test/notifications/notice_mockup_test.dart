@@ -215,8 +215,10 @@ void main() {
             find.descendant(of: mark, matching: find.byType(MoveraPageIcon)),
           )
           .color,
-      MoveraPageColors.icon,
+      // Null: the mode's icon grey (dark mode G1), today's in light.
+      isNull,
     );
+    expect(MoveraTokens.light.icon, MoveraPageColors.icon);
     expect(
       tester.widget<Text>(find.text('Läst')).style!.color,
       NoticeTile.readTitle,

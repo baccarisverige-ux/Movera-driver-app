@@ -2,6 +2,7 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/constants/appassets.dart';
 import 'package:movera/widgets/movera_radar_orb.dart';
 import 'package:movera/core/scheduled/scheduled_clock.dart';
@@ -77,7 +78,7 @@ class _DrivingTimeRowState extends State<DrivingTimeRow> {
             : '${tr.drivingTime} ${DrivingTimeClock.hoursMinutes(clock.worked)}',
       null => tr.timeLeftToDrive(DrivingTimeClock.hoursMinutes(clock.left)),
     };
-    const leftStyle = HomeSheetLook.rowStyle;
+    final leftStyle = HomeSheetLook.rowStyle(context);
     final dot = Container(
       width: 6,
       height: 6,
@@ -85,14 +86,14 @@ class _DrivingTimeRowState extends State<DrivingTimeRow> {
         shape: BoxShape.circle,
         color: widget.running
             ? MoveraRadarOrb.onlineGreen
-            : const Color(0xFFA9AFB9),
+            : MoveraTokens.of(context).dotIdle,
       ),
     );
     final worked = Text(
       widget.running ? DrivingTimeClock.clock(clock.worked) : tr.paused,
-      style: HomeSheetLook.valueStyle.copyWith(
-        fontFeatures: const [FontFeature.tabularFigures()],
-      ),
+      style: HomeSheetLook.valueStyle(
+        context,
+      ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
     );
     return InkWell(
       key: const ValueKey<String>('home-sheet-driving-time'),

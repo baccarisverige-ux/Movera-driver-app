@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 
 /// The approved look of the open Home sheet (owner 2026-12-24, "Today",
 /// whome5.png and whome4.png): a white head, a light grey body, full-width
@@ -8,19 +9,11 @@ import 'package:movera/widgets/large_text.dart';
 /// [HomeSheetRow] in a [HomeSheetBand] ("any message come on this sheet
 /// must be like this design").
 abstract final class HomeSheetLook {
-  static const Color ink = Color(0xFF1B1C20);
-  static const Color text = Color(0xFF54575E);
-  static const Color section = Color(0xFF5B5F68);
-  static const Color sub = Color(0xFF7A818C);
-  static const Color status = Color(0xFF777C86);
-  static const Color body = Color(0xFFF1F2F7);
-  static const Color headLine = Color(0xFFE3E5EA);
-  static const Color line = Color(0xFFE4E6EB);
-  static const Color chevron = Color(0xFF8A919C);
-  static const Color handle = Color(0xFFC9CDD5);
-  static const Color blue = Color(0xFF058CFF);
-  static const Color red = Color(0xFFC2352A);
-  static const Color amber = Color(0xFFB0700B);
+  // Dark mode G1: the colours are MoveraTokens (light = the approved
+  // whome5 colours exactly): ink = text, text = notice, section = label,
+  // sub = textValue, status = textSecond, body = surface, headLine =
+  // headerLine, line = line, chevron = chevronStrong, handle =
+  // handleStrong, blue = brand, red = danger, amber = warning.
 
   /// From the screen's edges, the icon, and from it to the words.
   static const double pad = 15.6;
@@ -33,33 +26,38 @@ abstract final class HomeSheetLook {
   static const double statusRowHeight = 56;
   static const double shortRowHeight = 49;
 
-  static const TextStyle rowStyle = TextStyle(
-    color: ink,
+  static const TextStyle _row = TextStyle(
     fontSize: 15.6,
     height: 1.29,
     fontWeight: FontWeight.w500,
     letterSpacing: -0.2,
   );
-  static const TextStyle valueStyle = TextStyle(
-    color: sub,
+  static const TextStyle _value = TextStyle(
     fontSize: 13.7,
     fontWeight: FontWeight.w500,
     letterSpacing: 0,
   );
-  static const TextStyle statusStyle = TextStyle(
-    color: status,
+  static const TextStyle _status = TextStyle(
     fontSize: 13,
     height: 1.3,
     fontWeight: FontWeight.w400,
     letterSpacing: 0,
   );
-  static const TextStyle sectionStyle = TextStyle(
-    color: section,
+  static const TextStyle _section = TextStyle(
     fontSize: 14,
     height: 1.21,
     fontWeight: FontWeight.w500,
     letterSpacing: -0.13,
   );
+
+  static TextStyle rowStyle(BuildContext context) =>
+      _row.copyWith(color: MoveraTokens.of(context).text);
+  static TextStyle valueStyle(BuildContext context) =>
+      _value.copyWith(color: MoveraTokens.of(context).textValue);
+  static TextStyle statusStyle(BuildContext context) =>
+      _status.copyWith(color: MoveraTokens.of(context).textSecond);
+  static TextStyle sectionStyle(BuildContext context) =>
+      _section.copyWith(color: MoveraTokens.of(context).label);
 }
 
 /// A full-width white band on the sheet's grey body.
@@ -70,9 +68,9 @@ class HomeSheetBand extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: Colors.white,
-    shape: const Border.symmetric(
-      horizontal: BorderSide(color: HomeSheetLook.line),
+    color: MoveraTokens.of(context).surfaceRaised,
+    shape: Border.symmetric(
+      horizontal: BorderSide(color: MoveraTokens.of(context).line),
     ),
     clipBehavior: Clip.hardEdge,
     child: Padding(
@@ -105,7 +103,7 @@ class HomeSheetSection extends StatelessWidget {
             label,
             textKey: textKey,
             from: 1,
-            style: HomeSheetLook.sectionStyle,
+            style: HomeSheetLook.sectionStyle(context),
           ),
         ),
         if (trailing case final trailing?) ...[
@@ -136,15 +134,15 @@ class HomeSheetLine extends StatelessWidget {
   const HomeSheetLine({super.key});
 
   @override
-  Widget build(BuildContext context) => const Padding(
-    padding: EdgeInsets.only(
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(
       left: HomeSheetLook.textStart,
       right: HomeSheetLook.pad,
     ),
     child: SizedBox(
       height: 1,
       width: double.infinity,
-      child: ColoredBox(color: HomeSheetLook.line),
+      child: ColoredBox(color: MoveraTokens.of(context).line),
     ),
   );
 }
@@ -157,21 +155,26 @@ class HomeSheetChevron extends StatelessWidget {
     this.quarterTurns = 0,
     this.size = 14.3,
     this.stroke = 1.43,
-    this.color = HomeSheetLook.chevron,
+    this.color,
   });
 
   /// 0 right, 1 down, 3 up.
   final int quarterTurns;
   final double size;
   final double stroke;
-  final Color color;
+
+  /// [MoveraTokens.chevronStrong] when not given.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => RotatedBox(
     quarterTurns: quarterTurns,
     child: CustomPaint(
       size: Size.square(size),
-      painter: _ChevronPainter(stroke, color),
+      painter: _ChevronPainter(
+        stroke,
+        color ?? MoveraTokens.of(context).chevronStrong,
+      ),
     ),
   );
 }
@@ -243,15 +246,21 @@ class HomeSheetButton extends StatelessWidget {
         vertical: wide ? 10 : 6.8,
       ),
       decoration: BoxDecoration(
-        color: primary ? HomeSheetLook.blue : Colors.white,
-        border: primary ? null : Border.all(color: const Color(0xFFDDE0E7)),
+        color: primary
+            ? MoveraTokens.of(context).brand
+            : MoveraTokens.of(context).surfaceRaised,
+        border: primary
+            ? null
+            : Border.all(color: MoveraTokens.of(context).whiteButtonLine),
         borderRadius: BorderRadius.circular(wide ? 24 : 15),
       ),
       child: KeepWordsText(
         label,
         textAlign: TextAlign.center,
         style: (wide ? _small.copyWith(fontSize: 15.6) : _small).copyWith(
-          color: primary ? Colors.white : HomeSheetLook.ink,
+          color: primary
+              ? MoveraTokens.of(context).onBrand
+              : MoveraTokens.of(context).text,
         ),
       ),
     );
@@ -269,7 +278,7 @@ class HomeSheetRow extends StatelessWidget {
     this.nameKey,
     this.status,
     this.statusKey,
-    this.statusColor = HomeSheetLook.status,
+    this.statusColor,
     this.detail,
     this.button,
     this.buttons = const [],
@@ -283,7 +292,9 @@ class HomeSheetRow extends StatelessWidget {
   final Key? nameKey;
   final String? status;
   final Key? statusKey;
-  final Color statusColor;
+
+  /// [MoveraTokens.textSecond] when not given.
+  final Color? statusColor;
   final String? detail;
 
   /// The label of the row's button; the whole row takes the tap.
@@ -307,14 +318,16 @@ class HomeSheetRow extends StatelessWidget {
           name,
           textKey: nameKey,
           from: 1,
-          style: HomeSheetLook.rowStyle,
+          style: HomeSheetLook.rowStyle(context),
         ),
         if (status case final status?)
           KeepWordsText(
             status,
             textKey: statusKey,
             from: 1,
-            style: HomeSheetLook.statusStyle.copyWith(color: statusColor),
+            style: HomeSheetLook.statusStyle(context).copyWith(
+              color: statusColor ?? MoveraTokens.of(context).textSecond,
+            ),
           ),
         if (detail case final detail?)
           Padding(
@@ -322,7 +335,7 @@ class HomeSheetRow extends StatelessWidget {
             child: KeepWordsText(
               detail,
               from: 1,
-              style: HomeSheetLook.statusStyle,
+              style: HomeSheetLook.statusStyle(context),
             ),
           ),
       ],
