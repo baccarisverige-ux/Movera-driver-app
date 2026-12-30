@@ -66,20 +66,17 @@ void main() {
     });
   }
 
-  /// Dark reads (4.5:1, icons 3:1). Light is today exactly, so a text that
-  /// reads below that today stays and is named in [lightToday] (reported to
-  /// the owner, not changed here); [bothModes] = drawn the same in both
-  /// modes on purpose (the islands).
+  /// Dark reads (4.5:1, icons 3:1) but for the named [_darkExceptions].
+  /// Light is today exactly: a text below 4.5:1 today is allowed only when
+  /// it is written in [_lightToday] with its ratio.
+  /// [hidden]: texts covered by something else in this state (both modes).
   void expectDarkReadsLightIsToday(
     List<ContrastIssue> issues, {
-    Set<String> lightToday = const {},
-    Set<String> bothModes = const {},
+    Set<String> hidden = const {},
   }) {
     final unexpected = [
       for (final i in issues)
-        if (!bothModes.contains(i.text) &&
-            (i.mode == ThemeMode.dark || !lightToday.contains(i.text)))
-          i,
+        if (!hidden.contains(i.text) && !_allowed(i)) i,
     ];
     expect(unexpected, isEmpty, reason: unexpected.join('\n'));
   }
@@ -92,8 +89,6 @@ void main() {
         light: light,
         dark: dark,
       ),
-      // The build tag under the version (#A9AEB8), today.
-      lightToday: {'dev'},
     );
     for (final mode in const [ThemeMode.light, ThemeMode.dark]) {
       await contrastIssuesIn(
@@ -135,11 +130,7 @@ void main() {
       light: light,
       dark: dark,
     );
-    expectDarkReadsLightIsToday(
-      issues,
-      // Today's warning orange #E08A00 on white (2.7:1): its words and icon.
-      lightToday: {'Fix', 'icon U+F815'},
-    );
+    expectDarkReadsLightIsToday(issues);
   });
 
   testWidgets('a kit page reads in both modes; Call 112 stays red with '
@@ -170,8 +161,6 @@ void main() {
     );
     expectDarkReadsLightIsToday(
       await contrastIssuesInBothModes(t, page, light: light, dark: dark),
-      // MoveraPageColors.second #777C86 on white (4.19:1), today.
-      lightToday: {'With one contact', 'On'},
     );
 
     // The last pump was dark.
@@ -278,11 +267,9 @@ void main() {
       await shot(t, key, 'g1-home-${mode.name}');
       expectDarkReadsLightIsToday(
         await contrastIssuesOnScreen(t, key, mode: mode),
-        // The top island keeps its own white face in both modes (G1
-        // report); its grey label is today's (#8F9197, 3.15:1). The
-        // sheet's heading, under the Go button while the sheet is
-        // down (it is read with the sheet open below).
-        bothModes: {'LAST TRIP', 'Today'},
+        // The sheet's heading lies under the Go button while the sheet is
+        // down (not visible); it is checked with the sheet open below.
+        hidden: {'Today'},
       );
       // Dark: the heading too, once the sheet is open.
       final panel = t.widget<SlidingUpPanel>(find.byType(SlidingUpPanel));
@@ -293,9 +280,6 @@ void main() {
       await shot(t, key, 'g1-home-sheet-${mode.name}');
       expectDarkReadsLightIsToday(
         await contrastIssuesOnScreen(t, key, mode: mode),
-        bothModes: {'LAST TRIP'},
-        // The sheet's grey values (#7A818C on white, 3.93:1), today.
-        lightToday: {'Paused', 'None yet'},
       );
       await t.pumpWidget(const SizedBox());
       await t.pump(const Duration(seconds: 1));
@@ -307,3 +291,30 @@ void main() {
 GlobalKey _menuKey(WidgetTester t) =>
     t.widget<RepaintBoundary>(find.byType(RepaintBoundary).first).key!
         as GlobalKey;
+
+/// LIGHT, below 4.5:1 today (icons: 3:1). Kept: light as it is today;
+/// owner decides. Text -> (ratio today, colours).
+const _lightToday = <String, (double, String)>{
+  'dev': (2.23, 'menu build tag #A9AEB8 on white'),
+  'Fix': (2.69, 'reason card warning action #E08A00 on white'),
+  'icon U+F815': (2.69, 'reason card warning icon #E08A00 on white'),
+  'With one contact': (4.19, 'kit textSecond #777C86 on white'),
+  'On': (4.19, 'kit textSecond #777C86 on white'),
+  'Paused': (3.93, 'Home sheet value #7A818C on white'),
+  'None yet': (3.93, 'Home sheet value #7A818C on white'),
+  'LAST TRIP': (3.15, 'top island label #8F9197 on white'),
+};
+
+/// DARK, named exceptions only. Text -> why.
+const _darkExceptions = <String, String>{
+  // Open question to the owner (G1 report): the top island keeps its white
+  // face over the map in both modes, so its label is today's light one.
+  'LAST TRIP': 'top island stays white in dark, owner decides (3.15:1)',
+};
+
+bool _allowed(ContrastIssue i) {
+  if (i.mode == ThemeMode.dark) return _darkExceptions.containsKey(i.text);
+  final today = _lightToday[i.text];
+  // Light as it is today: the same ratio, not a worse one.
+  return today != null && i.ratio >= today.$1 - .01;
+}
