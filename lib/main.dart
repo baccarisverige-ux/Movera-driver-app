@@ -27,7 +27,6 @@ import 'package:movera/core/account/driver_account_session.dart';
 import 'package:movera/core/admin/driver_home_admin_content.dart';
 import 'package:movera/widgets/movera_app_theme.dart';
 import 'package:movera/core/appearance/driver_appearance.dart';
-import 'package:movera/core/location/driver_start_position.dart';
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/auth/auth_controller.dart';
 import 'package:movera/core/auth/auth_repository.dart';
@@ -141,9 +140,10 @@ Future<void> main() async {
   // (nothing new saved, no permission asked). With the build flag off
   // (every release until the owner's yes) this does nothing: always light.
   if (DriverAppearance.isOn) {
-    DriverAppearance.position = () =>
-        LiveDriverServices.instance?.reporter.lastKnownPoint ??
-        DriverStartPosition.cached;
+    // TestFlight 123: then Home's own fix, then the known zone or country.
+    DriverAppearance.position = () => DriverAppearance.knownPosition(
+      live: LiveDriverServices.instance?.reporter.lastKnownPoint,
+    );
     try {
       await DriverAppearance.start().timeout(const Duration(seconds: 2));
     } catch (_) {

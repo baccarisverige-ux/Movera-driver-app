@@ -440,3 +440,29 @@ These are the colours the guard (`test/dark_mode/hard_coded_colours_test.dart`) 
   plugin (a dependency override with native changes), not a small line.
   Before the map exists, the Flutter loading ground is already night land
   1C242C.
+
+### Bug 2: Auto stayed light at night (Sweden, 18:40)
+
+- Cause: Auto read the sun only at the live reporter's fix (online drivers)
+  or the saved start position. On a fresh install, offline, neither exists,
+  and Auto fell back to the phone's own setting (light on the owner's phone).
+- Fix: Auto reads the sun at the first known of:
+  1. the live reporter's fix;
+  2. the start position of this run (`DriverStartPosition.cached`);
+  3. Home's own GPS fix (memory only, nothing saved, no new permission);
+  4. the centre of the zone or country the phone already knows (the last
+     working zone, else the zone's, the last fix's or the phone region's
+     country: Sweden, France or Tunisia). Enough for sunset within about
+     half an hour. No city is made up for another country.
+- Auto re-checks at once when a position first becomes known (a second
+  listener on `DriverStartPosition`; the live services keep `onMoved`)
+  and when the app comes back from the background. The minute timer
+  still runs while the app is open.
+- **PROPOSAL (for the owner):** only when nothing at all is known, the
+  phone's clock decides: dark from 18:00 to 07:00 local
+  (`DriverAppearance.isFallbackNight`). The phone's own light/dark
+  setting is no longer used by Auto.
+- The Settings row says only "Auto" / "Light" / "Dark", nothing about
+  following the phone, so its words stay.
+- Tests: `appearance_sources_test.dart`. Two older tests that pinned "no
+  position = the phone's setting" now pin the clock rule (owner's decision).

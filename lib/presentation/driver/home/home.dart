@@ -65,6 +65,7 @@ import 'package:movera/core/routing/offer_routes.dart';
 import 'package:movera/core/routing/route_maps.dart';
 import 'package:movera/core/location/driver_location_repository.dart';
 import 'package:movera/core/location/driver_location_service.dart';
+import 'package:movera/core/appearance/driver_appearance.dart';
 import 'package:movera/core/auth/phone_country_default.dart';
 import 'package:movera/core/location/driver_start_centre.dart';
 import 'package:movera/core/location/driver_start_position.dart';

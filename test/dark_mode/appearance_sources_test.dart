@@ -95,6 +95,7 @@ void main() {
     await DriverStartPosition.save(stockholm);
     expect(DriverAppearance.themeMode.value, ThemeMode.dark, reason: 'at once');
     expect(liveTold, 1, reason: 'not stolen from the live services');
+    DriverAppearance.resetForTest(); // the minute timer
   });
 
   testWidgets("Home's own GPS fix turns the app at once", (t) async {
@@ -108,6 +109,7 @@ void main() {
     DriverAppearance.noteHomeFix(stockholm);
     expect(DriverAppearance.knownPosition(), stockholm);
     expect(DriverAppearance.themeMode.value, ThemeMode.dark);
+    DriverAppearance.resetForTest(); // the minute timer
   });
 
   testWidgets('coming back from the background re-checks at once', (t) async {
@@ -125,6 +127,7 @@ void main() {
     t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     expect(DriverAppearance.themeMode.value, ThemeMode.dark);
+    DriverAppearance.resetForTest(); // the minute timer
   });
 
   testWidgets('the order: live fix, then the saved position, then Home', (
