@@ -91,7 +91,13 @@ class DocumentLine extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (hasNote) KeepWordsText(note!, style: MoveraPageText.second),
+              if (hasNote)
+                KeepWordsText(
+                  note!,
+                  style: MoveraPageText.second.copyWith(
+                    color: MoveraTokens.of(context).textSecond,
+                  ),
+                ),
               // From text 1.6, and when it is long, the status stands under
               // the name.
               if (large) ...[const SizedBox(height: 2), statusText],
@@ -103,8 +109,8 @@ class DocumentLine extends StatelessWidget {
         documentSolidIconOf(type),
         width: 27.4,
         height: 27.4,
-        colorFilter: const ColorFilter.mode(
-          MoveraPageColors.icon,
+        colorFilter: ColorFilter.mode(
+          MoveraTokens.of(context).icon,
           BlendMode.srcIn,
         ),
         excludeFromSemantics: true,
@@ -137,7 +143,7 @@ class DocumentRenewalLine extends StatelessWidget {
                 : '${tr.docRenewalRejected}: $note')
           : tr.docRenewalWaiting,
       style: MoveraPageText.second.copyWith(
-        color: rejected ? MoveraPageColors.red : null,
+        color: rejected ? MoveraTokens.of(context).danger : null,
       ),
     ),
   );

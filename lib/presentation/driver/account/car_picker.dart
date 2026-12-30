@@ -6,6 +6,7 @@ import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/vehicle/car_catalogue.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
+import 'package:movera/widgets/movera_auth_colours.dart';
 
 /// v0.18.178, now only the demo's Add vehicle: the black and white look
 /// (owner 2026-11-28): white ground, black text, thin light-grey borders,
@@ -18,34 +19,47 @@ abstract final class CarFormStyle {
   static const disabled = Color(0xFFE6E6E6);
   static const disabledText = Color(0xFF8A8A8A);
 
-  static TextStyle label() =>
-      AuthText.urbanist(size: 14, weight: FontWeight.w600, color: ink);
-  static TextStyle text() => AuthText.urbanist(size: 15, color: ink);
-  static TextStyle hintText() =>
-      AuthText.urbanist(size: 13.5, height: 1.4, color: hint);
+  static TextStyle label(BuildContext context) => AuthText.urbanist(
+    size: 14,
+    weight: FontWeight.w600,
+    color: AuthPalette.of(context).carInk,
+  );
+  static TextStyle text(BuildContext context) =>
+      AuthText.urbanist(size: 15, color: AuthPalette.of(context).carInk);
+  static TextStyle hintText(BuildContext context) => AuthText.urbanist(
+    size: 13.5,
+    height: 1.4,
+    color: AuthPalette.of(context).carHint,
+  );
 
   static OutlineInputBorder _b(Color c, [double w = 1]) => OutlineInputBorder(
     borderRadius: BorderRadius.circular(12),
     borderSide: BorderSide(color: c, width: w),
   );
 
-  static InputDecoration decoration({String? hint, Widget? suffix}) =>
-      InputDecoration(
-        hintText: hint,
-        hintStyle: AuthText.urbanist(size: 15, color: CarFormStyle.hint),
-        filled: true,
-        fillColor: Colors.white,
-        isDense: true,
-        suffixIcon: suffix,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 14,
-          vertical: 14,
-        ),
-        border: _b(border),
-        enabledBorder: _b(border),
-        disabledBorder: _b(border),
-        focusedBorder: _b(ink, 1.4),
-      );
+  static InputDecoration decoration(
+    BuildContext context, {
+    String? hint,
+    Widget? suffix,
+  }) => _decoration(AuthPalette.of(context), hint: hint, suffix: suffix);
+
+  static InputDecoration _decoration(
+    AuthPalette p, {
+    String? hint,
+    Widget? suffix,
+  }) => InputDecoration(
+    hintText: hint,
+    hintStyle: AuthText.urbanist(size: 15, color: p.carHint),
+    filled: true,
+    fillColor: p.card,
+    isDense: true,
+    suffixIcon: suffix,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+    border: _b(p.carBorder),
+    enabledBorder: _b(p.carBorder),
+    disabledBorder: _b(p.carBorder),
+    focusedBorder: _b(p.carInk, 1.4),
+  );
 }
 
 /// Full-width black call to action, #E6E6E6 with grey text while off.
@@ -63,40 +77,43 @@ class CarFormButton extends StatelessWidget {
 
   @override
   // Job 35: from text 1.6 the button grows with its words.
-  Widget build(BuildContext context) => HeightOrMore(
-    width: double.infinity,
-    height: 52,
-    child: FilledButton(
-      onPressed: busy ? null : onPressed,
-      style: FilledButton.styleFrom(
-        backgroundColor: CarFormStyle.ink,
-        foregroundColor: Colors.white,
-        disabledBackgroundColor: CarFormStyle.disabled,
-        disabledForegroundColor: CarFormStyle.disabledText,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+  Widget build(BuildContext context) {
+    final p = AuthPalette.of(context);
+    return HeightOrMore(
+      width: double.infinity,
+      height: 52,
+      child: FilledButton(
+        onPressed: busy ? null : onPressed,
+        style: FilledButton.styleFrom(
+          backgroundColor: p.carInk,
+          foregroundColor: p.onButton,
+          disabledBackgroundColor: p.carDisabled,
+          disabledForegroundColor: p.carDisabledText,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+        ),
+        child: busy
+            ? SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.2,
+                  color: p.onButton,
+                ),
+              )
+            : KeepWordsText(
+                label,
+                textAlign: TextAlign.center,
+                style: AuthText.urbanist(
+                  size: 16,
+                  weight: FontWeight.w700,
+                  color: onPressed == null ? p.carDisabledText : p.onButton,
+                ),
+              ),
       ),
-      child: busy
-          ? const SizedBox(
-              width: 20,
-              height: 20,
-              child: CircularProgressIndicator(
-                strokeWidth: 2.2,
-                color: Colors.white,
-              ),
-            )
-          : KeepWordsText(
-              label,
-              textAlign: TextAlign.center,
-              style: AuthText.urbanist(
-                size: 16,
-                weight: FontWeight.w700,
-                color: onPressed == null
-                    ? CarFormStyle.disabledText
-                    : Colors.white,
-              ),
-            ),
-    ),
-  );
+    );
+  }
 }
 
 /// Fuel chip: selected = black with white text; others white + grey border.
@@ -113,23 +130,24 @@ class CarFuelChip extends StatelessWidget {
   final ValueChanged<bool>? onSelected;
 
   @override
-  Widget build(BuildContext context) => ChoiceChip(
-    label: Text(label),
-    selected: selected,
-    onSelected: onSelected,
-    showCheckmark: false,
-    selectedColor: CarFormStyle.ink,
-    backgroundColor: Colors.white,
-    labelStyle: AuthText.urbanist(
-      size: 13,
-      weight: FontWeight.w600,
-      color: selected ? Colors.white : CarFormStyle.ink,
-    ),
-    side: BorderSide(
-      color: selected ? CarFormStyle.ink : CarFormStyle.chipBorder,
-    ),
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-  );
+  Widget build(BuildContext context) {
+    final p = AuthPalette.of(context);
+    return ChoiceChip(
+      label: Text(label),
+      selected: selected,
+      onSelected: onSelected,
+      showCheckmark: false,
+      selectedColor: p.carInk,
+      backgroundColor: p.card,
+      labelStyle: AuthText.urbanist(
+        size: 13,
+        weight: FontWeight.w600,
+        color: selected ? p.onButton : p.carInk,
+      ),
+      side: BorderSide(color: selected ? p.carInk : p.carChip),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+    );
+  }
 }
 
 enum CarPickKind { make, model }
@@ -307,9 +325,9 @@ class _CarNameFieldState extends State<CarNameField> {
             focusNode: _focus,
             enabled: widget.enabled,
             textCapitalization: widget.capitalization,
-            style: CarFormStyle.text(),
-            cursorColor: CarFormStyle.ink,
-            decoration: CarFormStyle.decoration(hint: widget.hint),
+            style: CarFormStyle.text(context),
+            cursorColor: AuthPalette.of(context).carInk,
+            decoration: CarFormStyle.decoration(context, hint: widget.hint),
             onChanged: (_) => widget.id.value = null,
           ),
           if (widget.options != null)
@@ -317,7 +335,7 @@ class _CarNameFieldState extends State<CarNameField> {
               key: ValueKey('${widget.fieldKey}-back-to-list'),
               style: TextButton.styleFrom(
                 padding: const EdgeInsets.only(top: 4),
-                foregroundColor: CarFormStyle.ink,
+                foregroundColor: AuthPalette.of(context).carInk,
               ),
               onPressed: () {
                 setState(() => _typing = false);
@@ -328,7 +346,7 @@ class _CarNameFieldState extends State<CarNameField> {
                 style: AuthText.urbanist(
                   size: 13,
                   weight: FontWeight.w600,
-                  color: CarFormStyle.ink,
+                  color: AuthPalette.of(context).carInk,
                 ).copyWith(decoration: TextDecoration.underline),
               ),
             ),
@@ -343,13 +361,16 @@ class _CarNameFieldState extends State<CarNameField> {
       child: InputDecorator(
         isEmpty: text.isEmpty,
         decoration: CarFormStyle.decoration(
+          context,
           hint: widget.hint,
           suffix: Icon(
             Icons.keyboard_arrow_down_rounded,
-            color: widget.enabled ? CarFormStyle.ink : CarFormStyle.hint,
+            color: widget.enabled
+                ? AuthPalette.of(context).carInk
+                : AuthPalette.of(context).carHint,
           ),
         ),
-        child: Text(text, style: CarFormStyle.text()),
+        child: Text(text, style: CarFormStyle.text(context)),
       ),
     );
   }
@@ -482,7 +503,7 @@ class _CarPickerSheetState extends State<CarPickerSheet> {
                       textKey: const ValueKey('car-attribution'),
                       style: MoveraPageText.style(
                         11,
-                        color: MoveraPageColors.second,
+                        color: MoveraTokens.of(context).textSecond,
                       ),
                     ),
                   ),

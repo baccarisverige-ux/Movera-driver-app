@@ -176,10 +176,20 @@ class _SignupChecklistScreenState extends State<SignupChecklistScreen> {
                 children: [
                   Semantics(
                     header: true,
-                    child: Text(st('listTitle'), style: signupHeading),
+                    child: Text(
+                      st('listTitle'),
+                      style: signupHeading.copyWith(
+                        color: MoveraTokens.of(context).text,
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 4),
-                  Text(st('listBody'), style: MoveraPageText.notice),
+                  Text(
+                    st('listBody'),
+                    style: MoveraPageText.notice.copyWith(
+                      color: MoveraTokens.of(context).notice,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -198,13 +208,16 @@ class _SignupChecklistScreenState extends State<SignupChecklistScreen> {
                               style: MoveraPageText.style(
                                 15.64,
                                 weight: FontWeight.w600,
+                                color: MoveraTokens.of(context).text,
                               ),
                             ),
                           ),
                           Text(
                             '$_done/3',
                             key: const ValueKey('signup-progress'),
-                            style: MoveraPageText.value,
+                            style: MoveraPageText.value.copyWith(
+                              color: MoveraTokens.of(context).textSecond,
+                            ),
                           ),
                         ],
                       ),
@@ -214,8 +227,8 @@ class _SignupChecklistScreenState extends State<SignupChecklistScreen> {
                         child: LinearProgressIndicator(
                           value: _done / 3,
                           minHeight: 4,
-                          color: MoveraPageColors.blue,
-                          backgroundColor: MoveraPageColors.track,
+                          color: MoveraTokens.of(context).brand,
+                          backgroundColor: MoveraTokens.of(context).track,
                         ),
                       ),
                     ],
@@ -278,7 +291,7 @@ class _SignupChecklistScreenState extends State<SignupChecklistScreen> {
                   key: const ValueKey('signup-send-error'),
                   style: MoveraPageText.style(
                     13.7,
-                    color: MoveraPageColors.red,
+                    color: MoveraTokens.of(context).danger,
                   ),
                 ),
               ),

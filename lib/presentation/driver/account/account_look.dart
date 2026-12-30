@@ -282,16 +282,23 @@ class FleetWords extends StatelessWidget {
     line: 18.2,
   );
 
+  /// [small] in the colours of the theme around [context] (dark mode G6).
+  static TextStyle smallIn(BuildContext context) =>
+      small.copyWith(color: MoveraTokens.of(context).textSecond);
+
   @override
   Widget build(BuildContext context) {
+    final ink = MoveraTokens.of(context).text;
+    final small = smallIn(context);
     final style = strong
         ? MoveraPageText.style(
             16.9,
             weight: FontWeight.w600,
             line: 22.2,
             spacing: -.16,
+            color: ink,
           )
-        : MoveraPageText.row.copyWith(height: 22.2 / 15.64);
+        : MoveraPageText.row.copyWith(height: 22.2 / 15.64, color: ink);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,

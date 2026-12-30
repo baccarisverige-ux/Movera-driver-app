@@ -48,7 +48,62 @@ class AuthPalette {
     required this.bioTile,
     required this.bioText,
     required this.bioChevron,
-    required this.codeBox,
+    required this.tile,
+    required this.photoLine,
+    required this.boxField,
+    required this.amber,
+    required this.carInk,
+    required this.carBorder,
+    required this.carChip,
+    required this.carHint,
+    required this.carDisabled,
+    required this.carDisabledText,
+    required this.detailsField,
+    required this.detailsHint,
+    required this.docGreen,
+    required this.docGrey,
+    required this.docGreyDot,
+    required this.docBlack,
+    required this.docRed,
+    required this.docChevron,
+    required this.page,
+    required this.tagGreen,
+    required this.tagGreenText,
+    required this.solarInk,
+    required this.docsInk,
+    required this.docsMuted,
+    required this.docsLine,
+    required this.docsGreen,
+    required this.docsTile,
+    required this.docsTrack,
+    required this.docsAmber,
+    required this.docsRed,
+    required this.docsChevron,
+    required this.docCardLine,
+    required this.amberLine,
+    required this.grip,
+    required this.chosenLine,
+    required this.idleLine,
+    required this.plainRed,
+    required this.providerTag,
+    required this.chosenCard,
+    required this.radioOff,
+    required this.gripSoft,
+    required this.rowLine,
+    required this.soonGround,
+    required this.vehInk,
+    required this.vehLine,
+    required this.vehError,
+    required this.vehRed,
+    required this.removeGround,
+    required this.vehGreen,
+    required this.vehBlue,
+    required this.vehTile,
+    required this.vehIcon,
+    required this.vehChevron,
+    required this.sheetInk,
+    required this.sheetPill,
+    required this.fleetGrey,
   });
 
   /// The cool pale page.
@@ -148,8 +203,174 @@ class AuthPalette {
   /// The chevron of a choice card.
   final Color bioChevron;
 
-  /// An SMS code box that is not being typed in (the page kit's grey).
-  final Color codeBox;
+  /// A grey tile on a white band: an SMS code box not being typed in, a
+  /// photo box, the empty profile photo (the page kit's grey).
+  final Color tile;
+
+  /// The line around a document photo box.
+  final Color photoLine;
+
+  /// The boxed field of the account screens (AccountStyle).
+  final Color boxField;
+
+  /// Their amber word (waiting, expiring).
+  final Color amber;
+
+  /// Car form (CarFormStyle): its black, words and chosen chip.
+  final Color carInk;
+
+  /// Car form: a field's line.
+  final Color carBorder;
+
+  /// Car form: a chip's line.
+  final Color carChip;
+
+  /// Car form: hints and grey words.
+  final Color carHint;
+
+  /// Car form: a button that cannot be used.
+  final Color carDisabled;
+
+  /// Car form: its words.
+  final Color carDisabledText;
+
+  /// Details step (DetailsStyle): its soft grey box.
+  final Color detailsField;
+
+  /// Details step: the hint in a box.
+  final Color detailsHint;
+
+  /// Document row: approved.
+  final Color docGreen;
+
+  /// Document row: in review, waiting.
+  final Color docGrey;
+
+  /// Document row: their dot.
+  final Color docGreyDot;
+
+  /// Document row: the title, needed and expiring.
+  final Color docBlack;
+
+  /// Document row: rejected, expired.
+  final Color docRed;
+
+  /// Document row: its chevron.
+  final Color docChevron;
+
+  /// A white page (sign-up, details, documents).
+  final Color page;
+
+  /// A small green tag's ground (saved).
+  final Color tagGreen;
+
+  /// Its words.
+  final Color tagGreenText;
+
+  /// The sign-up Solar icons' own ink (SolarIcon with no colour).
+  final Color solarInk;
+
+  /// The demo documents list (DriverDocuments): its ink.
+  final Color docsInk;
+
+  /// Its grey words.
+  final Color docsMuted;
+
+  /// Its lines.
+  final Color docsLine;
+
+  /// Approved, and the progress bar.
+  final Color docsGreen;
+
+  /// Its grey note box.
+  final Color docsTile;
+
+  /// The progress bar's track.
+  final Color docsTrack;
+
+  /// In review.
+  final Color docsAmber;
+
+  /// Needed.
+  final Color docsRed;
+
+  /// Its chevron.
+  final Color docsChevron;
+
+  /// The live documents card's line.
+  final Color docCardLine;
+
+  /// The line round an amber note (camera blocked).
+  final Color amberLine;
+
+  /// A sheet's grip.
+  final Color grip;
+
+  /// The line round a chosen row (country).
+  final Color chosenLine;
+
+  /// The line round a row not chosen.
+  final Color idleLine;
+
+  /// A plain error word (Material red today).
+  final Color plainRed;
+
+  /// The 'from Apple/Google' tag's ground.
+  final Color providerTag;
+
+  /// A chosen account-type card.
+  final Color chosenCard;
+
+  /// A radio not chosen.
+  final Color radioOff;
+
+  /// The details sheet's grip.
+  final Color gripSoft;
+
+  /// A picker row's line.
+  final Color rowLine;
+
+  /// A 'soon' tag's ground (its words are soon).
+  final Color soonGround;
+
+  /// Vehicle documents and photo pages: their ink.
+  final Color vehInk;
+
+  /// Their lines.
+  final Color vehLine;
+
+  /// Add vehicle: an error word.
+  final Color vehError;
+
+  /// Remove vehicle: its red word on removeGround.
+  final Color vehRed;
+
+  /// The remove-vehicle button's ground (DC665D reads 4.5 on it).
+  final Color removeGround;
+
+  /// A done note.
+  final Color vehGreen;
+
+  /// A to-do note.
+  final Color vehBlue;
+
+  /// The photo box.
+  final Color vehTile;
+
+  /// Its camera icon.
+  final Color vehIcon;
+
+  /// A row's chevron.
+  final Color vehChevron;
+
+  /// The virtual session sheet's words.
+  final Color sheetInk;
+
+  /// Its state pill.
+  final Color sheetPill;
+
+  /// A fleet car row's grey words (plate, colour, seats, categories).
+  final Color fleetGrey;
 
   static const light = AuthPalette._(
     ground: Color(0xFFEEF1E8),
@@ -185,7 +406,62 @@ class AuthPalette {
     bioTile: Color(0xFFF4F4F5),
     bioText: Color(0xFF4A524E),
     bioChevron: Color(0xFF9AA19D),
-    codeBox: Color(0xFFF1F2F7),
+    tile: Color(0xFFF1F2F7),
+    photoLine: Color(0xFFD5DCE6),
+    boxField: Color(0xFFF6F7F5),
+    amber: Color(0xFFB8740F),
+    carInk: Color(0xFF000000),
+    carBorder: Color(0xFFE3E3E3),
+    carChip: Color(0xFFD6D6D6),
+    carHint: Color(0xFF6B6B6B),
+    carDisabled: Color(0xFFE6E6E6),
+    carDisabledText: Color(0xFF8A8A8A),
+    detailsField: Color(0xFFF5F7F4),
+    detailsHint: Color(0xFF9AA49D),
+    docGreen: Color(0xFF1F9D55),
+    docGrey: Color(0xFF8A8A8A),
+    docGreyDot: Color(0xFFB5B5B5),
+    docBlack: Color(0xFF111111),
+    docRed: Color(0xFFC8372D),
+    docChevron: Color(0xFFB0B0B0),
+    page: Color(0xFFFFFFFF),
+    tagGreen: Color(0xFFE6F4EA),
+    tagGreenText: Color(0xFF1E7B3A),
+    solarInk: Color(0xFF12201C),
+    docsInk: Color(0xFF111614),
+    docsMuted: Color(0xFF7D898F),
+    docsLine: Color(0xFFECEEEF),
+    docsGreen: Color(0xFF1FA463),
+    docsTile: Color(0xFFF4F6F6),
+    docsTrack: Color(0xFFEDEFF0),
+    docsAmber: Color(0xFFD08A1E),
+    docsRed: Color(0xFFC2453A),
+    docsChevron: Color(0xFFB4BBB8),
+    docCardLine: Color(0xFFECECEC),
+    amberLine: Color(0xFFF0D2A6),
+    grip: Color(0xFFDDE0E6),
+    chosenLine: Color(0xFF000000),
+    idleLine: Color(0x42000000),
+    plainRed: Color(0xFFF44336),
+    providerTag: Color(0xFFE6F2EC),
+    chosenCard: Color(0xFFF1F6F2),
+    radioOff: Color(0xFFC7CFC9),
+    gripSoft: Color(0xFFDDE3DE),
+    rowLine: Color(0xFFEEF1EC),
+    soonGround: Color(0xFFFBF1DD),
+    vehInk: Color(0xFF252E3A),
+    vehLine: Color(0xFFE6E8EA),
+    vehError: Color(0xFFB84F3D),
+    vehRed: Color(0xFFC4473A),
+    removeGround: Color(0xFFF4F6F7),
+    vehGreen: Color(0xFF1F7A4D),
+    vehBlue: Color(0xFF3D5A80),
+    vehTile: Color(0xFFF4F6F7),
+    vehIcon: Color(0xFF8A949A),
+    vehChevron: Color(0xFFB0B8BC),
+    sheetInk: Color(0xFF1B1D21),
+    sheetPill: Color(0xFFEFF0F5),
+    fleetGrey: Color(0xFF666A73),
   );
 
   /// PROPOSAL: see the class comment.
@@ -223,7 +499,62 @@ class AuthPalette {
     bioTile: Color(0xFF303A3F),
     bioText: Color(0xFFB4B8C0),
     bioChevron: Color(0xFF8E939C),
-    codeBox: Color(0xFF303A3F),
+    tile: Color(0xFF303A3F),
+    photoLine: Color(0xFF303A3F),
+    boxField: Color(0xFF303A3F),
+    amber: Color(0xFFD7890D),
+    carInk: Color(0xFFF1F2F7),
+    carBorder: Color(0xFF303A3F),
+    carChip: Color(0xFF303A3F),
+    carHint: Color(0xFFB4B8C0),
+    carDisabled: Color(0xFF303A3F),
+    carDisabledText: Color(0xFFB4B8C0),
+    detailsField: Color(0xFF303A3F),
+    detailsHint: Color(0xFFB4B8C0),
+    docGreen: Color(0xFF39AF68),
+    docGrey: Color(0xFFB4B8C0),
+    docGreyDot: Color(0xFF8E939C),
+    docBlack: Color(0xFFF1F2F7),
+    docRed: Color(0xFFDC665D),
+    docChevron: Color(0xFF8E939C),
+    page: Color(0xFF111518),
+    tagGreen: Color(0xFF203734),
+    tagGreenText: Color(0xFF39AF68),
+    solarInk: Color(0xFFF1F2F7),
+    docsInk: Color(0xFFF1F2F7),
+    docsMuted: Color(0xFFB4B8C0),
+    docsLine: Color(0xFF303A3F),
+    docsGreen: Color(0xFF39AF68),
+    docsTile: Color(0xFF303A3F),
+    docsTrack: Color(0xFF303A3F),
+    docsAmber: Color(0xFFD7890D),
+    docsRed: Color(0xFFDC665D),
+    docsChevron: Color(0xFF8E939C),
+    docCardLine: Color(0xFF303A3F),
+    amberLine: Color(0xFF5A4A2A),
+    grip: Color(0xFF303A3F),
+    chosenLine: Color(0xFFF1F2F7),
+    idleLine: Color(0xFF303A3F),
+    plainRed: Color(0xFFDC665D),
+    providerTag: Color(0xFF203734),
+    chosenCard: Color(0xFF203734),
+    radioOff: Color(0xFF8E939C),
+    gripSoft: Color(0xFF303A3F),
+    rowLine: Color(0xFF303A3F),
+    soonGround: Color(0xFF363227),
+    vehInk: Color(0xFFF1F2F7),
+    vehLine: Color(0xFF303A3F),
+    vehError: Color(0xFFDC665D),
+    vehRed: Color(0xFFDC665D),
+    removeGround: Color(0xFF1C242C),
+    vehGreen: Color(0xFF39AF68),
+    vehBlue: Color(0xFF058CFF),
+    vehTile: Color(0xFF303A3F),
+    vehIcon: Color(0xFF8E939C),
+    vehChevron: Color(0xFF8E939C),
+    sheetInk: Color(0xFFF1F2F7),
+    sheetPill: Color(0xFF303A3F),
+    fleetGrey: Color(0xFFB4B8C0),
   );
 
   /// The set of the theme around [context].

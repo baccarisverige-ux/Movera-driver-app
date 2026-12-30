@@ -67,7 +67,9 @@ class _DriverVehiclesState extends State<DriverVehicles> {
         tooltip: tr.addVehicle,
         onPressed: off ? null : () => _open(const AddVehicle()),
         icon: PlusIcon(
-          color: off ? MoveraPageColors.off : MoveraPageColors.ink,
+          color: off
+              ? MoveraTokens.of(context).textMuted
+              : MoveraTokens.of(context).text,
         ),
       ),
       children: [

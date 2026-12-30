@@ -10,6 +10,7 @@ import 'package:movera/widgets/car_picture.dart';
 import 'package:movera/widgets/color_picker.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/movera_page.dart';
+import 'package:movera/widgets/movera_auth_colours.dart';
 
 /// A car of My fleet in the new design (approved picture wfle1): our car in
 /// its own colour, the make's logo and name, plate, colour and seats, its
@@ -42,17 +43,19 @@ class FleetCarRow extends StatelessWidget {
   /// uses the car, only the words.
   final bool ownBand;
 
-  static final _grey = MoveraPageText.style(
+  static TextStyle _greyIn(BuildContext context) => MoveraPageText.style(
     13.7,
-    color: const Color(0xFF666A73),
+    color: AuthPalette.of(context).fleetGrey,
     line: 18.9,
   );
-  static final _strong = MoveraPageText.style(
+  static TextStyle _strongIn(BuildContext context) => MoveraPageText.style(
     14.3,
     weight: FontWeight.w500,
     line: 18.9,
+    color: MoveraTokens.of(context).text,
   );
-  static final _red = _strong.copyWith(color: MoveraPageColors.red);
+  static TextStyle _redIn(BuildContext context) =>
+      _strongIn(context).copyWith(color: MoveraTokens.of(context).danger);
 
   @override
   Widget build(BuildContext context) {
@@ -94,6 +97,7 @@ class FleetCarRow extends StatelessWidget {
                   weight: FontWeight.w600,
                   line: 20.9,
                   spacing: -.2,
+                  color: MoveraTokens.of(context).text,
                 ),
               ),
             ),
@@ -106,16 +110,16 @@ class FleetCarRow extends StatelessWidget {
             localizedCarColor(vehicle.color),
             tr.fleetCarSeatsCount(vehicle.seats),
           ].where((s) => s.isNotEmpty).join(' · '),
-          style: _grey,
+          style: _greyIn(context),
         ),
         if (large) ...[
-          if (types.isNotEmpty) KeepWordsText(types, style: _grey),
+          if (types.isNotEmpty) KeepWordsText(types, style: _greyIn(context)),
           status,
         ] else
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Expanded(child: KeepWordsText(types, style: _grey)),
+              Expanded(child: KeepWordsText(types, style: _greyIn(context))),
               const SizedBox(width: 10),
               status,
             ],
@@ -130,47 +134,49 @@ class FleetCarRow extends StatelessWidget {
       if (mine)
         Row(
           children: [
-            const MoveraPageIcon(
+            MoveraPageIcon(
               MoveraIcon.checkCircle,
               size: 18.2,
-              color: MoveraPageColors.green,
+              color: MoveraTokens.of(context).success,
             ),
             const SizedBox(width: 5.9),
-            Expanded(child: KeepWordsText(tr.fleetYourCar, style: _strong)),
+            Expanded(
+              child: KeepWordsText(tr.fleetYourCar, style: _strongIn(context)),
+            ),
           ],
         )
       else if (inUse)
         KeepWordsText(
           tr.fleetInUse,
           textKey: ValueKey('car-in-use-${vehicle.vehicleId}'),
-          style: _grey,
+          style: _greyIn(context),
         )
       else if (takenByOther && pickedByName != null)
-        KeepWordsText(tr.fleetPickedBy(pickedByName!), style: _grey),
+        KeepWordsText(tr.fleetPickedBy(pickedByName!), style: _greyIn(context)),
       if (!owner && vehicle.cantDriveReason == 'vehicle_not_approved')
         KeepWordsText(
           tr.vehNotApprovedCantDrive,
           textKey: ValueKey('car-not-approved-${vehicle.vehicleId}'),
-          style: _red,
+          style: _redIn(context),
         ),
       if (!owner && vehicle.cantDriveReason == 'vehicle_documents_not_approved')
         KeepWordsText(
           tr.vehDocsMissingOwnerUploads,
           textKey: ValueKey('car-docs-missing-${vehicle.vehicleId}'),
-          style: _red,
+          style: _redIn(context),
         ),
       if (vehicle.isApproved && vehicle.missingDocuments.isNotEmpty && owner)
         Column(
           key: ValueKey('car-docs-missing-${vehicle.vehicleId}'),
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            KeepWordsText(tr.vehDocsMissingCantDrive, style: _red),
+            KeepWordsText(tr.vehDocsMissingCantDrive, style: _redIn(context)),
             KeepWordsText(
               {
                 for (final type in vehicle.missingDocuments)
                   OnboardingSettingsStore.instance.nameOf(type, tr.localeName),
               }.join(', '),
-              style: _grey,
+              style: _greyIn(context),
             ),
           ],
         ),
@@ -204,11 +210,11 @@ class FleetCarRow extends StatelessWidget {
               ],
             ),
           if (below.isNotEmpty) ...[
-            if (!(ownBand && choose && below.length == 1)) ...const [
+            if (!(ownBand && choose && below.length == 1)) ...[
               SizedBox(height: 11),
               SizedBox(
                 height: .98,
-                child: ColoredBox(color: MoveraPageColors.separator),
+                child: ColoredBox(color: MoveraTokens.of(context).line),
               ),
             ],
             for (final part in below) ...[const SizedBox(height: 10.4), part],

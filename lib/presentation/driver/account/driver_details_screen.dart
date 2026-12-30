@@ -28,6 +28,7 @@ import 'package:movera/presentation/driver/auth/auth_navigation.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_scaffold.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
 import 'package:movera/widgets/keep_above_keyboard.dart';
+import 'package:movera/widgets/movera_auth_colours.dart';
 
 /// Step 3 of the sign-in (round 4b): the details Movera needs once
 /// (contract v0.5.3 §14, `POST /driver/onboarding`), on one scrollable
@@ -566,7 +567,9 @@ class _DriverDetailsScreenState extends State<DriverDetailsScreen> {
             FilledButton(
               key: const ValueKey('details-sign-out'),
               onPressed: () => Navigator.of(dialog).pop(true),
-              style: FilledButton.styleFrom(backgroundColor: AccountStyle.ink),
+              style: FilledButton.styleFrom(
+                backgroundColor: AccountStyle.of(context).ink,
+              ),
               child: Text(tr.logOut),
             ),
           ],
@@ -619,7 +622,7 @@ class _DriverDetailsScreenState extends State<DriverDetailsScreen> {
         if (!didPop) unawaited(_back());
       },
       child: Scaffold(
-        backgroundColor: AuthColors.ground,
+        backgroundColor: AuthPalette.of(context).ground,
         // Bug 2026-11-25: signing out shows a spinner (never a still screen).
         floatingActionButton: _leaving
             ? const CircularProgressIndicator(key: ValueKey('details-leaving'))
@@ -662,12 +665,12 @@ class _DriverDetailsScreenState extends State<DriverDetailsScreen> {
                 hasScrollBody: false,
                 child: Container(
                   padding: EdgeInsets.fromLTRB(20, 12, 20, 28 + bottomInset),
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.vertical(
+                  decoration: BoxDecoration(
+                    color: AuthPalette.of(context).card,
+                    borderRadius: const BorderRadius.vertical(
                       top: Radius.circular(28),
                     ),
-                    boxShadow: [
+                    boxShadow: const [
                       BoxShadow(
                         color: Color(0x14000000),
                         blurRadius: 30,
@@ -696,7 +699,7 @@ class _DriverDetailsScreenState extends State<DriverDetailsScreen> {
             width: 40,
             height: 4,
             decoration: BoxDecoration(
-              color: const Color(0xFFDDE3DE),
+              color: AuthPalette.of(context).gripSoft,
               borderRadius: BorderRadius.circular(4),
             ),
           ),
@@ -763,9 +766,9 @@ class _DriverDetailsScreenState extends State<DriverDetailsScreen> {
             key: const ValueKey('details-pick-date'),
             tooltip: tr.acctPickDate,
             onPressed: _busy ? null : _pickDate,
-            icon: const Icon(
+            icon: Icon(
               Icons.calendar_today_outlined,
-              color: AccountStyle.ink,
+              color: AccountStyle.of(context).ink,
               size: 20,
             ),
           ),
@@ -926,7 +929,9 @@ class _DriverDetailsScreenState extends State<DriverDetailsScreen> {
               child: TextButton(
                 key: const ValueKey('details-log-out'),
                 onPressed: _leaving ? null : _logOut,
-                style: TextButton.styleFrom(foregroundColor: AccountStyle.ink),
+                style: TextButton.styleFrom(
+                  foregroundColor: AccountStyle.of(context).ink,
+                ),
                 child: Text(tr.logOut),
               ),
             ),
@@ -939,7 +944,9 @@ class _DriverDetailsScreenState extends State<DriverDetailsScreen> {
     padding: const EdgeInsets.only(bottom: 8),
     child: Row(
       children: [
-        Flexible(child: Text(text.toUpperCase(), style: DetailsStyle.label())),
+        Flexible(
+          child: Text(text.toUpperCase(), style: DetailsStyle.label(context)),
+        ),
         if (chip != null) ...[const SizedBox(width: 8), chip],
       ],
     ),
@@ -974,9 +981,12 @@ class _DriverDetailsScreenState extends State<DriverDetailsScreen> {
             textCapitalization: capitalization,
             autofillHints: autofill == null ? null : [autofill],
             inputFormatters: formatters,
-            style: AuthText.urbanist(size: 16, weight: FontWeight.w600),
-            cursorColor: AccountStyle.ink,
+            style: AuthText.of(
+              context,
+            ).urbanist(size: 16, weight: FontWeight.w600),
+            cursorColor: AccountStyle.of(context).ink,
             decoration: DetailsStyle.decoration(
+              context,
               hint: hint,
               error: error,
               white: white,
@@ -994,14 +1004,15 @@ abstract final class DetailsStyle {
   static const field = Color(0xFFF5F7F4);
   static const label_ = Color(0xFF65716B);
 
-  static TextStyle label() => AuthText.urbanist(
+  static TextStyle label(BuildContext context) => AuthText.urbanist(
     size: 11.5,
     weight: FontWeight.w800,
     letterSpacing: 1.2,
-    color: label_,
+    color: AuthPalette.of(context).muted,
   );
 
-  static InputDecoration decoration({
+  static InputDecoration decoration(
+    BuildContext context, {
     String? hint,
     String? error,
     bool white = false,
@@ -1011,7 +1022,8 @@ abstract final class DetailsStyle {
           borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide(color: color, width: width),
         );
-    final fill = white ? Colors.white : field;
+    final p = AuthPalette.of(context);
+    final fill = white ? p.card : p.detailsField;
     return InputDecoration(
       // One line, smaller where it does not fit (large text).
       hint: hint == null
@@ -1021,14 +1033,13 @@ abstract final class DetailsStyle {
               alignment: AlignmentDirectional.centerStart,
               child: Text(
                 hint,
-                style: AuthText.urbanist(
-                  size: 16,
-                  color: const Color(0xFF9AA49D),
-                ),
+                style: AuthText.urbanist(size: 16, color: p.detailsHint),
               ),
             ),
       errorText: error,
-      errorStyle: AuthText.urbanist(size: 12.5, color: AccountStyle.error),
+      errorStyle: AuthText.of(
+        context,
+      ).urbanist(size: 12.5, color: AccountStyle.of(context).error),
       filled: true,
       fillColor: fill,
       isDense: true,
@@ -1036,9 +1047,9 @@ abstract final class DetailsStyle {
       border: border(fill),
       enabledBorder: border(fill),
       disabledBorder: border(fill),
-      focusedBorder: border(AccountStyle.ink),
-      errorBorder: border(AccountStyle.error),
-      focusedErrorBorder: border(AccountStyle.error),
+      focusedBorder: border(AccountStyle.of(context).ink),
+      errorBorder: border(AccountStyle.of(context).error),
+      focusedErrorBorder: border(AccountStyle.of(context).error),
     );
   }
 }
@@ -1059,7 +1070,7 @@ class _ReadOnlyBox extends StatelessWidget {
       constraints: large ? const BoxConstraints(minHeight: 52) : null,
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
-        color: DetailsStyle.field,
+        color: AuthPalette.of(context).detailsField,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
@@ -1067,15 +1078,15 @@ class _ReadOnlyBox extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: AuthText.urbanist(
+              style: AuthText.of(context).urbanist(
                 size: 16,
                 weight: FontWeight.w600,
-                color: AuthColors.muted,
+                color: AuthPalette.of(context).muted,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
           ),
-          Icon(icon, size: 18, color: AuthColors.muted),
+          Icon(icon, size: 18, color: AuthPalette.of(context).muted),
         ],
       ),
     );
@@ -1114,7 +1125,7 @@ class _PickBox extends StatelessWidget {
           onTap: onTap,
           excludeSemantics: true,
           child: Material(
-            color: DetailsStyle.field,
+            color: AuthPalette.of(context).detailsField,
             borderRadius: BorderRadius.circular(14),
             child: InkWell(
               borderRadius: BorderRadius.circular(14),
@@ -1127,7 +1138,7 @@ class _PickBox extends StatelessWidget {
                     : BoxDecoration(
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
-                          color: AccountStyle.error,
+                          color: AccountStyle.of(context).error,
                           width: 1.5,
                         ),
                       ),
@@ -1144,28 +1155,28 @@ class _PickBox extends StatelessWidget {
                         children: [
                           Text(
                             title,
-                            style: AuthText.urbanist(
+                            style: AuthText.of(context).urbanist(
                               size: 16,
                               weight: FontWeight.w600,
                               color: muted
-                                  ? const Color(0xFF9AA49D)
-                                  : AuthColors.ink,
+                                  ? AuthPalette.of(context).detailsHint
+                                  : AuthPalette.of(context).ink,
                             ),
                           ),
                           if (subtitle != null)
                             Text(
                               subtitle!,
-                              style: AuthText.urbanist(
+                              style: AuthText.of(context).urbanist(
                                 size: 12,
-                                color: AuthColors.muted,
+                                color: AuthPalette.of(context).muted,
                               ),
                             ),
                         ],
                       ),
                     ),
-                    const Icon(
+                    Icon(
                       Icons.expand_more_rounded,
-                      color: AuthColors.muted,
+                      color: AuthPalette.of(context).muted,
                     ),
                   ],
                 ),
@@ -1192,7 +1203,7 @@ class _ProviderChip extends StatelessWidget {
       key: ValueKey('details-from-$provider'),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: const Color(0xFFE6F2EC),
+        color: AuthPalette.of(context).providerTag,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
@@ -1200,14 +1211,18 @@ class _ProviderChip extends StatelessWidget {
         children: [
           // Branding rule: Apple/Google logos only on their sign-in
           // buttons; here the provider is named in text.
-          const Icon(Icons.link_rounded, size: 13, color: AuthColors.green),
+          Icon(
+            Icons.link_rounded,
+            size: 13,
+            color: AuthPalette.of(context).green,
+          ),
           const SizedBox(width: 5),
           Text(
             tr.acctFromProvider(label),
-            style: AuthText.urbanist(
+            style: AuthText.of(context).urbanist(
               size: 11,
               weight: FontWeight.w800,
-              color: AuthColors.green,
+              color: AuthPalette.of(context).green,
             ),
           ),
         ],
@@ -1246,10 +1261,14 @@ class _TypeCard extends StatelessWidget {
           duration: const Duration(milliseconds: 160),
           padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
           decoration: BoxDecoration(
-            color: selected ? const Color(0xFFF1F6F2) : Colors.white,
+            color: selected
+                ? AuthPalette.of(context).chosenCard
+                : AuthPalette.of(context).card,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: selected ? AccountStyle.ink : AccountStyle.line,
+              color: selected
+                  ? AccountStyle.of(context).ink
+                  : AccountStyle.of(context).line,
               width: selected ? 2 : 1.5,
             ),
           ),
@@ -1259,10 +1278,16 @@ class _TypeCard extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: selected ? AuthColors.green : AccountStyle.ink,
+                  color: selected
+                      ? AuthPalette.of(context).green
+                      : AccountStyle.of(context).ink,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(icon, color: Colors.white, size: 22),
+                child: Icon(
+                  icon,
+                  color: AuthPalette.of(context).onButton,
+                  size: 22,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -1271,13 +1296,12 @@ class _TypeCard extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: AuthText.urbanist(
-                        size: 16,
-                        weight: FontWeight.w800,
-                      ),
+                      style: AuthText.of(
+                        context,
+                      ).urbanist(size: 16, weight: FontWeight.w800),
                     ),
                     const SizedBox(height: 2),
-                    Text(body, style: AccountStyle.hint()),
+                    Text(body, style: AccountStyle.of(context).hint()),
                   ],
                 ),
               ),
@@ -1286,7 +1310,9 @@ class _TypeCard extends StatelessWidget {
                 selected
                     ? Icons.radio_button_checked_rounded
                     : Icons.radio_button_off_rounded,
-                color: selected ? AccountStyle.ink : const Color(0xFFC7CFC9),
+                color: selected
+                    ? AccountStyle.of(context).ink
+                    : AuthPalette.of(context).radioOff,
               ),
             ],
           ),
@@ -1312,7 +1338,7 @@ class _JoinBox extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: DetailsStyle.field,
+        color: AuthPalette.of(context).detailsField,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -1332,15 +1358,14 @@ class _JoinBox extends StatelessWidget {
                       children: [
                         Text(
                           tr.acctJoinNow,
-                          style: AuthText.urbanist(
-                            size: 15,
-                            weight: FontWeight.w800,
-                          ),
+                          style: AuthText.of(
+                            context,
+                          ).urbanist(size: 15, weight: FontWeight.w800),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           open ? tr.acctJoinNowShort : tr.acctJoinNowBody,
-                          style: AccountStyle.hint(),
+                          style: AccountStyle.of(context).hint(),
                         ),
                       ],
                     ),
@@ -1348,13 +1373,15 @@ class _JoinBox extends StatelessWidget {
                   const SizedBox(width: 8),
                   Text(
                     open ? tr.now : tr.later,
-                    style: AuthText.urbanist(size: 14, weight: FontWeight.w800),
+                    style: AuthText.of(
+                      context,
+                    ).urbanist(size: 14, weight: FontWeight.w800),
                   ),
                   Icon(
                     open
                         ? Icons.expand_less_rounded
                         : Icons.expand_more_rounded,
-                    color: AccountStyle.ink,
+                    color: AccountStyle.of(context).ink,
                   ),
                 ],
               ),

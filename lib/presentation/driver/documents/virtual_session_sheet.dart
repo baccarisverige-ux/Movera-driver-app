@@ -7,6 +7,7 @@ import 'package:movera/presentation/driver/accept%20ride/cancel_sheets.dart';
 import 'package:movera/presentation/driver/accept%20ride/ride_sheet_style.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/movera_page_style.dart';
+import 'package:movera/widgets/movera_auth_colours.dart';
 
 /// The virtual session's state in words: "Waiting for approval" until
 /// Movera approves it, else the document's own word.
@@ -34,17 +35,17 @@ class VirtualSessionSheet extends StatelessWidget {
 
   final String status;
 
-  static final _title = MoveraPageText.style(
+  static TextStyle _title(BuildContext context) => MoveraPageText.style(
     20.5,
     weight: FontWeight.w700,
-    color: RideSheet.ink,
+    color: AuthPalette.of(context).sheetInk,
     line: 24.8,
     spacing: -.44,
   );
-  static final _state = MoveraPageText.style(
+  static TextStyle _state(BuildContext context) => MoveraPageText.style(
     14,
     weight: FontWeight.w700,
-    color: RideSheet.ink,
+    color: AuthPalette.of(context).sheetInk,
     line: 16.9,
   );
 
@@ -77,7 +78,7 @@ class VirtualSessionSheet extends StatelessWidget {
       child: RideLetters(
         child: Material(
           key: const ValueKey<String>('virtual-session'),
-          color: Colors.white,
+          color: AuthPalette.of(context).card,
           child: Padding(
             padding: EdgeInsets.fromLTRB(
               19.2,
@@ -89,11 +90,15 @@ class VirtualSessionSheet extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Center(
-                  child: RideQuestionGrip(36.7, 3.5, Color(0xFFDDE0E6)),
+                Center(
+                  child: RideQuestionGrip(
+                    36.7,
+                    3.5,
+                    AuthPalette.of(context).grip,
+                  ),
                 ),
                 const SizedBox(height: 21),
-                Flexible(child: SingleChildScrollView(child: _what())),
+                Flexible(child: SingleChildScrollView(child: _what(context))),
                 const SizedBox(height: 21.8),
                 MediaQuery.withClampedTextScaling(
                   maxScaleFactor: 2,
@@ -114,7 +119,7 @@ class VirtualSessionSheet extends StatelessWidget {
     );
   }
 
-  Widget _what() => Row(
+  Widget _what(BuildContext context) => Row(
     children: [
       SvgPicture.string(
         _picture,
@@ -134,13 +139,13 @@ class VirtualSessionSheet extends StatelessWidget {
                   OnboardingSettings.virtualSession,
                   tr.localeName,
                 ),
-                style: _title,
+                style: _title(context),
               ),
             ),
             const SizedBox(height: 7),
             DecoratedBox(
               decoration: BoxDecoration(
-                color: RideSheet.grey,
+                color: AuthPalette.of(context).sheetPill,
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Padding(
@@ -151,7 +156,7 @@ class VirtualSessionSheet extends StatelessWidget {
                 child: KeepWordsText(
                   virtualSessionWord(status),
                   textKey: const ValueKey<String>('virtual-session-state'),
-                  style: _state,
+                  style: _state(context),
                 ),
               ),
             ),

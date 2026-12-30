@@ -14,6 +14,7 @@ import 'package:movera/core/vehicle/car_catalogue.dart';
 import 'package:movera/presentation/driver/account/car_picker.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/button_label.dart';
+import 'package:movera/widgets/movera_auth_colours.dart';
 
 // Mounted routes can still be closing or covered by another route.
 void _popVehicleRoute<T>(BuildContext context, [T? result]) {
@@ -40,9 +41,6 @@ class AddVehicle extends StatefulWidget {
 }
 
 class _AddVehicleState extends State<AddVehicle> {
-  static const Color _ink = CarFormStyle.ink;
-  static const Color _muted = CarFormStyle.hint;
-  static const Color _line = CarFormStyle.border;
 
   final _makeId = ValueNotifier<String?>(null);
   final _modelId = ValueNotifier<String?>(null);
@@ -169,7 +167,7 @@ class _AddVehicleState extends State<AddVehicle> {
     }
     final picked = await showModalBottomSheet<String>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: AuthPalette.of(context).card,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -185,7 +183,7 @@ class _AddVehicleState extends State<AddVehicle> {
               child: Text(
                 tr.year,
                 style: TextStyle(
-                  color: _ink,
+                  color: AuthPalette.of(context).carInk,
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
                 ),
@@ -220,15 +218,15 @@ class _AddVehicleState extends State<AddVehicle> {
     final showPlate = showYear && _year != null;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AuthPalette.of(context).page,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AuthPalette.of(context).page,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
           tooltip: tr.back,
           onPressed: () => maybePopOwned(context),
-          icon: const Icon(Icons.arrow_back_rounded, color: _ink),
+          icon: Icon(Icons.arrow_back_rounded, color: AuthPalette.of(context).carInk),
         ),
       ),
       body: Column(
@@ -242,7 +240,7 @@ class _AddVehicleState extends State<AddVehicle> {
                   KeepWordsText(
                     tr.vehRequirements,
                     style: TextStyle(
-                      color: _ink,
+                      color: AuthPalette.of(context).carInk,
                       fontSize: 28,
                       fontWeight: FontWeight.w900,
                       letterSpacing: -0.6,
@@ -252,7 +250,7 @@ class _AddVehicleState extends State<AddVehicle> {
                   Text(
                     tr.vehRequirementsBody,
                     style: TextStyle(
-                      color: _ink,
+                      color: AuthPalette.of(context).carInk,
                       fontSize: 16,
                       height: 1.35,
                       fontWeight: FontWeight.w500,
@@ -262,7 +260,7 @@ class _AddVehicleState extends State<AddVehicle> {
                   KeepWordsText(
                     tr.vehEnterInformation,
                     style: TextStyle(
-                      color: _ink,
+                      color: AuthPalette.of(context).carInk,
                       fontSize: 20,
                       fontWeight: FontWeight.w800,
                       letterSpacing: -0.3,
@@ -315,15 +313,15 @@ class _AddVehicleState extends State<AddVehicle> {
                                 child: Text(
                                   _year ?? tr.selectEllipsis,
                                   style: TextStyle(
-                                    color: _year == null ? _muted : _ink,
+                                    color: _year == null ? AuthPalette.of(context).carHint : AuthPalette.of(context).carInk,
                                     fontSize: 16,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ),
-                              const Icon(
+                              Icon(
                                 Icons.keyboard_arrow_down_rounded,
-                                color: _muted,
+                                color: AuthPalette.of(context).carHint,
                               ),
                             ],
                           ),
@@ -346,7 +344,7 @@ class _AddVehicleState extends State<AddVehicle> {
                   Text(
                     tr.requiredMark,
                     style: TextStyle(
-                      color: Color(0xFFB84F3D),
+                      color: AuthPalette.of(context).vehError,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                     ),
@@ -363,10 +361,10 @@ class _AddVehicleState extends State<AddVehicle> {
               child: FilledButton(
                 onPressed: _ready && !_saving ? _save : null,
                 style: FilledButton.styleFrom(
-                  backgroundColor: _ink,
-                  disabledBackgroundColor: CarFormStyle.disabled,
-                  disabledForegroundColor: CarFormStyle.disabledText,
-                  foregroundColor: Colors.white,
+                  backgroundColor: AuthPalette.of(context).carInk,
+                  disabledBackgroundColor: AuthPalette.of(context).carDisabled,
+                  disabledForegroundColor: AuthPalette.of(context).carDisabledText,
+                  foregroundColor: AuthPalette.of(context).onButton,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),
@@ -390,15 +388,15 @@ class _AddVehicleState extends State<AddVehicle> {
         Text.rich(
           TextSpan(
             text: label,
-            style: const TextStyle(
-              color: _ink,
+            style: TextStyle(
+              color: AuthPalette.of(context).carInk,
               fontSize: 14,
               fontWeight: FontWeight.w700,
             ),
-            children: const [
+            children: [
               TextSpan(
                 text: ' *',
-                style: TextStyle(color: Color(0xFFB84F3D)),
+                style: TextStyle(color: AuthPalette.of(context).vehError),
               ),
             ],
           ),
@@ -412,21 +410,21 @@ class _AddVehicleState extends State<AddVehicle> {
   InputDecoration _input(String hint) {
     return InputDecoration(
       hintText: hint.isEmpty ? null : hint,
-      hintStyle: const TextStyle(color: _muted, fontWeight: FontWeight.w500),
+      hintStyle: TextStyle(color: AuthPalette.of(context).carHint, fontWeight: FontWeight.w500),
       filled: true,
-      fillColor: Colors.white,
+      fillColor: AuthPalette.of(context).card,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: _line),
+        borderSide: BorderSide(color: AuthPalette.of(context).carBorder),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: _ink, width: 1.4),
+        borderSide: BorderSide(color: AuthPalette.of(context).carInk, width: 1.4),
       ),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: _line),
+        borderSide: BorderSide(color: AuthPalette.of(context).carBorder),
       ),
     );
   }
@@ -459,8 +457,6 @@ class VehicleDocuments extends StatefulWidget {
 }
 
 class _VehicleDocumentsState extends State<VehicleDocuments> {
-  static const Color _ink = Color(0xFF252E3A);
-  static const Color _line = Color(0xFFE6E8EA);
 
   late final _store = widget.store ?? LocalVehicleStore();
   Map<String, dynamic>? _draft;
@@ -608,7 +604,7 @@ class _VehicleDocumentsState extends State<VehicleDocuments> {
     final remove = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AuthPalette.of(context).card,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
@@ -626,7 +622,7 @@ class _VehicleDocumentsState extends State<VehicleDocuments> {
               Text(
                 tr.vehRemoveDraftQ,
                 style: TextStyle(
-                  color: _ink,
+                  color: AuthPalette.of(context).vehInk,
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
                 ),
@@ -634,8 +630,8 @@ class _VehicleDocumentsState extends State<VehicleDocuments> {
               const SizedBox(height: 14),
               Text(
                 tr.vehRemovesNameAndPhotos(_name),
-                style: const TextStyle(
-                  color: _ink,
+                style: TextStyle(
+                  color: AuthPalette.of(context).vehInk,
                   fontSize: 15,
                   height: 1.35,
                   fontWeight: FontWeight.w500,
@@ -651,7 +647,7 @@ class _VehicleDocumentsState extends State<VehicleDocuments> {
                 child: FilledButton(
                   onPressed: () => _popVehicleRoute(context, false),
                   style: FilledButton.styleFrom(
-                    backgroundColor: _ink,
+                    backgroundColor: AuthPalette.of(context).vehInk,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
@@ -672,6 +668,7 @@ class _VehicleDocumentsState extends State<VehicleDocuments> {
                 child: FilledButton(
                   onPressed: () => _popVehicleRoute(context, true),
                   style: FilledButton.styleFrom(
+                    // White on this red stays as today in both modes (5.0:1).
                     backgroundColor: const Color(0xFFC4473A),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
@@ -712,15 +709,15 @@ class _VehicleDocumentsState extends State<VehicleDocuments> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AuthPalette.of(context).page,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AuthPalette.of(context).page,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
           tooltip: tr.back,
           onPressed: () => maybePopOwned(context),
-          icon: const Icon(Icons.arrow_back_rounded, color: _ink),
+          icon: Icon(Icons.arrow_back_rounded, color: AuthPalette.of(context).vehInk),
         ),
       ),
       body: ListView(
@@ -728,8 +725,8 @@ class _VehicleDocumentsState extends State<VehicleDocuments> {
         children: [
           Text(
             _name,
-            style: const TextStyle(
-              color: _ink,
+            style: TextStyle(
+              color: AuthPalette.of(context).vehInk,
               fontSize: 32,
               fontWeight: FontWeight.w900,
               letterSpacing: -0.8,
@@ -739,7 +736,7 @@ class _VehicleDocumentsState extends State<VehicleDocuments> {
           Text(
             tr.vehPhotosStayOnDevice,
             style: TextStyle(
-              color: _ink,
+              color: AuthPalette.of(context).vehInk,
               fontSize: 16,
               height: 1.35,
               fontWeight: FontWeight.w500,
@@ -762,8 +759,8 @@ class _VehicleDocumentsState extends State<VehicleDocuments> {
                 ? tr.vehSavedLocallyNotVerified
                 : tr.vehRecommendedNextStep,
             noteColor: _registrationDone
-                ? const Color(0xFF1F7A4D)
-                : const Color(0xFF3D5A80),
+                ? AuthPalette.of(context).vehGreen
+                : AuthPalette.of(context).vehBlue,
             onTap: !_canEdit
                 ? null
                 : () => _openPhoto(
@@ -772,11 +769,11 @@ class _VehicleDocumentsState extends State<VehicleDocuments> {
                     registration: true,
                   ),
           ),
-          const Divider(height: 1, color: _line),
+          Divider(height: 1, color: AuthPalette.of(context).vehLine),
           _docRow(
             title: tr.vehInsuranceLetter,
             note: _insuranceDone ? tr.vehSavedLocallyNotVerified : null,
-            noteColor: const Color(0xFF1F7A4D),
+            noteColor: AuthPalette.of(context).vehGreen,
             onTap: !_canEdit
                 ? null
                 : () => _openPhoto(
@@ -811,8 +808,8 @@ class _VehicleDocumentsState extends State<VehicleDocuments> {
             child: TextButton(
               onPressed: _canEdit ? _confirmRemove : null,
               style: TextButton.styleFrom(
-                backgroundColor: const Color(0xFFF4F6F7),
-                foregroundColor: const Color(0xFFC4473A),
+                backgroundColor: AuthPalette.of(context).removeGround,
+                foregroundColor: AuthPalette.of(context).vehRed,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
@@ -846,8 +843,8 @@ class _VehicleDocumentsState extends State<VehicleDocuments> {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
-                      color: _ink,
+                    style: TextStyle(
+                      color: AuthPalette.of(context).vehInk,
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
                     ),
@@ -866,7 +863,7 @@ class _VehicleDocumentsState extends State<VehicleDocuments> {
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right_rounded, color: Color(0xFFB0B8BC)),
+            Icon(Icons.chevron_right_rounded, color: AuthPalette.of(context).vehChevron),
           ],
         ),
       ),
@@ -894,7 +891,6 @@ class _VehiclePhotoPageState extends State<_VehiclePhotoPage> {
   String? _captureError;
   bool get _ownsRoute => mounted && ModalRoute.of(context)?.isCurrent == true;
 
-  static const Color _ink = Color(0xFF252E3A);
 
   Future<void> _take() async {
     if (_taking || !_ownsRoute) return;
@@ -938,15 +934,15 @@ class _VehiclePhotoPageState extends State<_VehiclePhotoPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AuthPalette.of(context).page,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AuthPalette.of(context).page,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
           tooltip: tr.back,
           onPressed: () => maybePopOwned(context),
-          icon: const Icon(Icons.arrow_back_rounded, color: _ink),
+          icon: Icon(Icons.arrow_back_rounded, color: AuthPalette.of(context).vehInk),
         ),
       ),
       body: Column(
@@ -957,8 +953,8 @@ class _VehiclePhotoPageState extends State<_VehiclePhotoPage> {
               children: [
                 Text(
                   widget.title,
-                  style: const TextStyle(
-                    color: _ink,
+                  style: TextStyle(
+                    color: AuthPalette.of(context).vehInk,
                     fontSize: 30,
                     height: 1.05,
                     fontWeight: FontWeight.w900,
@@ -970,13 +966,13 @@ class _VehiclePhotoPageState extends State<_VehiclePhotoPage> {
                   height: 220,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF4F6F7),
+                    color: AuthPalette.of(context).vehTile,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFFE6E8EA)),
+                    border: Border.all(color: AuthPalette.of(context).vehLine),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.description_outlined,
-                    color: Color(0xFF8A949A),
+                    color: AuthPalette.of(context).vehIcon,
                     size: 54,
                   ),
                 ),
@@ -984,7 +980,7 @@ class _VehiclePhotoPageState extends State<_VehiclePhotoPage> {
                 Text(
                   tr.vehBeforeSavingCheck,
                   style: TextStyle(
-                    color: _ink,
+                    color: AuthPalette.of(context).vehInk,
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                   ),
@@ -996,12 +992,12 @@ class _VehiclePhotoPageState extends State<_VehiclePhotoPage> {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('•  ', style: TextStyle(color: _ink)),
+                        Text('•  ', style: TextStyle(color: AuthPalette.of(context).vehInk)),
                         Expanded(
                           child: Text(
                             check,
-                            style: const TextStyle(
-                              color: _ink,
+                            style: TextStyle(
+                              color: AuthPalette.of(context).vehInk,
                               fontSize: 15,
                               height: 1.35,
                             ),
@@ -1038,7 +1034,7 @@ class _VehiclePhotoPageState extends State<_VehiclePhotoPage> {
                   child: FilledButton(
                     onPressed: _taking ? null : _take,
                     style: FilledButton.styleFrom(
-                      backgroundColor: _ink,
+                      backgroundColor: AuthPalette.of(context).vehInk,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),

@@ -116,3 +116,52 @@ The colours of these screens are in `lib/widgets/movera_support_colours.dart` (`
 - Support field hints #8A93A0 on #F1F4F8, 2.82:1; "Movera Support" #737984, 4.38:1; "Closed" #6E7683 on #F4F5F8, 4.20:1; the initial #0573E0 on #E6F3FF, 4.11:1.
 - Buttons that cannot be used: the rating "Send" 2.14:1, days to come in the calendar 1.87:1, a failed call's Mute / End / Speaker 2.60:1 (marks 2.20:1).
 - White on the blue button or bubble, 3.39:1; the demo's white mark on green #2FBE7B, 2.39:1 (asked).
+
+## G6 (sign-in, sign-up, documents, details, cars, vehicles, PIN)
+
+Each picture has a `-light.png` and a `-dark.png`. They come from `test/dark_mode/g6_signin_screens_test.dart` and `test/dark_mode/g6_onboarding_screens_test.dart`. Run them with `DARK_SHOTS=<folder>` to make them again; CI does not make them.
+
+| Picture | Screen |
+|---|---|
+| `g6-sign-in`, `g6-sign-in-ready` | Sign-in: the phone step; terms ticked and a number typed |
+| `g6-sign-in-face-id`, `g6-sign-in-signing` | Welcome back with Face ID (with an error line); signing in after the scan |
+| `g6-code` | The SMS code step |
+| `g6-face-id-choice` | Face ID: the choice after the first sign-in |
+| `g6-gate` | Signed in, the account does not load |
+| `g6-need-help`, `g6-country-sheet`, `g6-language-sheet` | The Need help? sheet, the country list, the language sheet |
+| `g6-signup-checklist`, `g6-signup-profile`, `g6-signup-details` | Sign-up: the checklist, your profile, your details |
+| `g6-signup-documents`, `g6-signup-add-sheet` | Sign-up: your documents, and the add sheet |
+| `g6-details`, `g6-country` | The details step (account type cards, boxes) and the country |
+| `g6-documents`, `g6-document-guide` | Documents when signed in, and a document's guide |
+| `g6-documents-demo`, `g6-virtual-session`, `g6-info-session` | Documents in the demo, the virtual session sheet, the info session |
+| `g6-add-car`, `g6-vehicles`, `g6-vehicles-demo`, `g6-add-vehicle`, `g6-vehicle-documents` | Add a car, Vehicles (signed in and demo), add vehicle and its documents (demo) |
+| `g6-contact-change`, `g6-pin` | Change e-mail, PIN verification |
+
+Sign-in is seen **before** a driver is signed in. Auto with no position follows the phone's own setting, so a phone set to dark shows sign-in dark. The test checks this.
+
+The colours of these screens are in `lib/widgets/movera_auth_colours.dart` (`AuthPalette`), read with `AuthPalette.of(context)`, `AuthText.of(context)` and `AccountStyle.of(context)`. The static `AuthColors`, `AuthText` and `AccountStyle` stay exactly as today for the screens not yet moved. Light is today's colour exactly. Every dark value is a **PROPOSAL** (the Fable's rules): for the owner, keep it or change it?
+
+**Proposals to look at first:**
+
+- The Movera wordmark: only its black follows the mode (white in dark). Its green "vera", pin and balloon stay the brand green.
+- Black buttons and black chosen chips are turned round in dark: #F1F2F7 ground, #111518 words (Continue, Sign in with Face ID, Add car, the fuel chips).
+- Green words in dark #39AF68; the done step bar #2F6B4E; amber words #D7890D on #363227; a grey tile #303A3F (the code boxes, photo boxes, fields).
+- The account-type card in dark: chosen #203734 with a #39AF68 tile and a dark mark.
+
+**The same in both modes on purpose:**
+
+- The drawn sign-in scene (the city, the car, the sun) keeps its light ground: a picture with a baked white ground.
+- The document capture view stays dark in both modes (it already was), with its white words and white button.
+- Photos of documents, licence and ID pictures, the camera view and scanned pages are pictures and stay as they are.
+- The guide's drawn examples (`guide_example_drawing.dart`) and the virtual session camera picture keep their white ground.
+- The remove-vehicle red button #C4473A with white words (5.0:1).
+- The blue buttons: white on #058CFF, 3.39:1, as today.
+- The "discard changes" dialogs of the details and country steps follow `MoveraDialogTheme`, which is light today (dialogs are G7).
+
+**Light texts that read below 4.5:1 today.** They are kept, as the rule says, and named in the tests:
+
+- Page grey #777C86 on white, 4.19:1 (field labels, hints, "Resend code in…", "2 / 3"); the old grey #7D898F, 3.59:1; "DRIVER" #65716B on #EEF1E8, 4.45:1.
+- Hints #9AA79F on white, 2.50:1 (the phone field), on #F1F4F2, 2.26:1 (country search); "YYYY-MM-DD" #9AA49D on #F5F7F4, 2.39:1.
+- "Added" and "Approved" #2F8F55, 4.05:1; "In review" #B0700B, 4.06:1; "Waiting for Movera" #B8740F on #F6EEE2, 3.29:1; the blue links #0A73E0 on #F1F2F7, 4.14:1.
+- Buttons that cannot be used: Continue #A6A7A9, 2.11:1; Verify and Add car, white on #8ECBFF, 1.73:1; Material's disabled Continue and Remove vehicle.
+- Chevrons #B4BBB8 (1.96:1), #B4B8C0 (1.99:1) and a radio not chosen #C7CFC9 (1.59:1) are decoration.

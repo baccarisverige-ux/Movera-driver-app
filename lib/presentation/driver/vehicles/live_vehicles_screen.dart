@@ -119,7 +119,7 @@ class _LiveVehiclesScreenState extends State<LiveVehiclesScreen>
             )
           : null,
       body: RefreshIndicator(
-        color: MoveraPageColors.ink,
+        color: MoveraTokens.of(context).text,
         onRefresh: _load,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),

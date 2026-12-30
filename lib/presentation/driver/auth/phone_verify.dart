@@ -471,7 +471,7 @@ class _DriverPhoneVerificationState extends State<DriverPhoneVerification> {
       decoration: BoxDecoration(
         color: focused
             ? MoveraTokens.of(context).surfaceRaised
-            : AuthPalette.of(context).codeBox,
+            : AuthPalette.of(context).tile,
         borderRadius: BorderRadius.circular(8.5),
         border: Border.all(
           color: error
