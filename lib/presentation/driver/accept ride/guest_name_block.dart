@@ -24,6 +24,10 @@ class GuestNameBlock extends StatelessWidget {
   final CrossAxisAlignment crossAxisAlignment;
   final TextAlign? textAlign;
 
+  /// The light value of MoveraTokens.guestGrey, for pages not yet on
+  /// the tokens.
+  static const Color grey = Color(0xFF6B7280);
+
   /// The holder's first name, as "Guest of" shows it.
   static String firstOf(String name) {
     final trimmed = name.trim();

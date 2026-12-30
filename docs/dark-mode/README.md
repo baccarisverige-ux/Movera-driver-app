@@ -403,9 +403,9 @@ These are the colours the guard (`test/dark_mode/hard_coded_colours_test.dart`) 
 **B1, the sweep** (on the join with builder 2's G4–G6b, merge 6e99685):
 
 - The 32 "to move in sweep" colours are done; `hard-coded-colours.md` now has none left:
-  - `TextWidget` with no colour reads the token `legacyTitle` (light 333333, as before). The unused `AppColor` colours are gone (secondary, red, green, textfieldFill, liteBlue, liteGrey).
+  - `TextWidget` with no colour reads the token `legacyTitle` (light 333333, as before). The unused `AppColor` colours (secondary, red, green, textfieldFill, liteBlue, liteGrey) are kept and listed as not used (Rule 21: nothing is deleted without the owner).
   - New tokens (light = today): `sheetGround` F7F9F9 (the driver suspended sheet was light in dark: fixed, now tested), `versionLine` A9AEB8 (the menu's version line), `riderShareTint` E8F5EC (the rider-sharing chip on the live ride).
-  - Ride completed's "Guest of" reads `guestGrey` (the static `GuestNameBlock.grey` is gone). The demo banner and `LiveSoonNotice` read tokens.
+  - Ride completed's "Guest of" reads `guestGrey`; `GuestNameBlock.grey` is kept, not used (Rule 21). `StalePositionBanner.amber` / `.ink` (not used since G7 (12)) are back too. The demo banner and `LiveSoonNotice` read tokens.
   - Kept, with the reason in the list: `TripCard`'s marks read on both grounds; `CustomTextField` is not used anywhere; `AppColor`'s last readers are the light theme ground, `CustomButton`'s blue with white words, and unused widgets.
 - Cleaning fee no longer reads the static `AuthText` / `AuthColors`: `AuthText.of(context)`, and the error red is `AuthPalette.of(context).error` (light B3261E as before, dark DC665D).
 - Legal and delete account read `bandSentenceOf(context)`.
