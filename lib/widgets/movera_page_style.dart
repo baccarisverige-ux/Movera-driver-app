@@ -164,6 +164,7 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     required this.islandBlue,
     required this.islandGreen,
     required this.islandFee,
+    required this.islandFill,
     required this.routeFar,
     required this.profileMeta,
     required this.dialogBox,
@@ -741,6 +742,9 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
 
   /// Top island fee green (darkWithApp). Dark: PROPOSAL (hue lifted to 4.5:1).
   final Color islandFee;
+
+  /// TestFlight 123 (owner, option B): the ONE fill of every island face, the offer pills and Home's round buttons. Light: today's white. Dark: the dark sheet colour (as sheetGround).
+  final Color islandFill;
 
   /// The route line's far end. Dark: PROPOSAL (the offer motion's light Movera green).
   final Color routeFar;

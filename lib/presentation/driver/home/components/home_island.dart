@@ -51,11 +51,13 @@ abstract final class HomeIslandLook {
   static const Color edge = Color(0xFFE4E6EB);
   static const Color topIcons = Color(0xFF35383F);
 
-  /// Dark mode G3, THE ONE-LINE SETTING (the owner decides from the
-  /// pictures in docs/dark-mode): false = the top island and Home's four
-  /// round buttons keep their white face on the night map, as today; true =
-  /// they turn dark with the app. "LAST TRIP" follows it.
-  static bool darkWithApp = false;
+  /// Dark mode G3, THE ONE-LINE SETTING. DECIDED (owner, TestFlight 123,
+  /// 30 Dec: "All island must same color and also icons in home page"):
+  /// true = every island face, the offer pills and Home's round buttons
+  /// turn dark with the app, in the one fill [MoveraTokens.islandFill];
+  /// false = their white face on the night map (the old look). "LAST TRIP"
+  /// follows it. By day nothing changes either way.
+  static bool darkWithApp = true;
 
   /// Whether the island is drawn dark here.
   static bool nightOf(BuildContext context) =>
@@ -63,9 +65,19 @@ abstract final class HomeIslandLook {
 
   /// The island's colours by night: MoveraTokens.dark (PROPOSAL: the app's
   /// dark card, line and texts; island* = hues lifted); by day as today.
-  static Color faceOf(BuildContext c) => nightOf(c)
-      ? MoveraTokens.dark.surfaceRaised
-      : MoveraTokens.light.surfaceRaised;
+  static Color faceOf(BuildContext c) =>
+      nightOf(c) ? MoveraTokens.dark.islandFill : MoveraTokens.light.islandFill;
+
+  /// The offer ring (radar offers, an Exclusive): 2 px by day as today; by
+  /// night the owner's option B, a thin 1.5 px brand-blue edge.
+  static const double ringDay = 2;
+  static const double ringNight = 1.5;
+  static double ringOf(BuildContext c) => nightOf(c) ? ringNight : ringDay;
+
+  /// An offer pill's icon: its own colour by day; by night light blue
+  /// (option B; 6.1:1 on the fill).
+  static Color offerIconOf(BuildContext c, Color day) =>
+      nightOf(c) ? MoveraTokens.dark.islandBlue : day;
   static Color edgeOf(BuildContext c) =>
       nightOf(c) ? MoveraTokens.dark.line : edge;
   static Color inkOf(BuildContext c) =>
@@ -230,7 +242,7 @@ class HomeTopSurface extends StatelessWidget {
     ),
     child: CustomPaint(
       foregroundPainter: switch (ring) {
-        final ring? => _RingPainter(ring),
+        final ring? => IslandRingPainter(ring, HomeIslandLook.ringOf(context)),
         null => null,
       },
       child: ClipRRect(borderRadius: _radius, child: child),
@@ -239,25 +251,29 @@ class HomeTopSurface extends StatelessWidget {
 }
 
 /// The blue ring while offers are up.
-class _RingPainter extends CustomPainter {
-  const _RingPainter(this.ring);
+class IslandRingPainter extends CustomPainter {
+  const IslandRingPainter(this.ring, [this.width = HomeIslandLook.ringDay]);
 
   final Color ring;
+
+  /// The line's width (TestFlight 123: 1.5 by night, 2 by day).
+  final double width;
 
   @override
   void paint(Canvas canvas, Size size) => canvas.drawRRect(
     RRect.fromRectAndRadius(
       Offset.zero & size,
       Radius.circular(size.height / 2),
-    ).deflate(1),
+    ).deflate(width / 2),
     Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
+      ..strokeWidth = width
       ..color = ring,
   );
 
   @override
-  bool shouldRepaint(_RingPainter oldDelegate) => oldDelegate.ring != ring;
+  bool shouldRepaint(IslandRingPainter oldDelegate) =>
+      oldDelegate.ring != ring || oldDelegate.width != width;
 }
 
 /// The island in the middle. Only its width changes, with a soft glide. It

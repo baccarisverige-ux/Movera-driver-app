@@ -856,8 +856,8 @@ void _webShell() {
       DriverAppearance.mode.value = AppearanceMode.light;
       DriverAppearance.refresh();
       DriverAppearance.mode.value = AppearanceMode.auto;
-      // TestFlight 123: no position at all, the phone's clock (PROPOSAL,
-      // dark 18:00 to 07:00), no longer the phone's own setting.
+      // TestFlight 123: no position at all, the sun at the time-zone point
+      // (20:00 is night), no longer the phone's own setting.
       DriverAppearance.refresh(now: DateTime(2026, 12, 30, 20));
       expect(looks, ['dark', 'light', 'dark']);
     });

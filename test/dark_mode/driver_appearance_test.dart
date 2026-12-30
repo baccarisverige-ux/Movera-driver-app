@@ -31,8 +31,8 @@ void main() {
     expect(at(evening), ThemeMode.dark);
   });
 
-  test('Auto without any position: the phone clock (PROPOSAL, TestFlight '
-      '123), no longer the phone setting', () {
+  test('Auto without any position: the sun at the time-zone point '
+      '(TestFlight 123), no longer the phone setting', () {
     ThemeMode at(DateTime t) => DriverAppearance.themeModeFor(
       AppearanceMode.auto,
       now: t,

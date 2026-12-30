@@ -112,10 +112,13 @@ They read on the night map as they are (see `g3-ride-dark.png`).
 - `true`: by night the island and the buttons are dark (1C242C, edge 303A3F), words F1F2F7 / B4B8C0, menu and search icons C9CCD3, blue 79A2ED, green 1EB958, fee green 26B950. "LAST TRIP" becomes 8E939C on 1C242C (5.0:1).
 - By day it is white either way.
 
-**With a cloud Map ID the map stays light in dark mode until the owner decides.** When a build has a Google cloud Map ID (`--dart-define=MOVERA_GOOGLE_MAP_ID` in the app; the TestFlight workflow passes `vars.DRIVER_MAP_ID`; on the web the `movera-google-map-id` tag), Google draws the map with the style saved in the Google Cloud console, and the app's style is not used. The map package in the app (google_maps_flutter 2.13) cannot switch a cloud map to dark while it runs. So with a Map ID nothing is drawn for a night map: the map, the route lines, the marks and the loading ground stay exactly as by day, in both modes (tested: dark app + Map ID → no app style, the day line colours, the day loading ground). The dark app around the map (sheets, island setting) still follows the mode. The two ways, for the owner to choose:
+**Phones: by day the cloud map, by night the app's own night map (owner, 30 Dec, TestFlight 123).** When a build has a Google cloud Map ID (`--dart-define=MOVERA_GOOGLE_MAP_ID`; the TestFlight workflow passes `vars.DRIVER_MAP_ID`), the light app shows the usual cloud map (the Map ID, no app style). The dark app shows the map exactly as build 123: no Map ID, the in-app night style, night lines and marks, the night loading ground.
 
-- (a) builds without a Map ID use the in-app night style above;
-- (b) a second, dark cloud style / Map ID, made by the owner in the Google Cloud console (not built here; it is the owner's decision and his console).
+A Map ID is fixed when a map is created (iOS `GoogleMapController.m` reads it once at creation; Android `GoogleMapOptions` likewise), so the map is rebuilt once at sunset or sunrise (Auto) or when the driver picks Light / Dark. Only then: zooming, panning and every other rebuild keep the same map (the map's key is its Map ID). Without a Map ID in the build, nothing is rebuilt (the night style is put on the same map, as before).
+
+On a rebuild the new map opens on the last camera, gets the same marks and lines, and every screen that kept the old map's controller drops it before the new one arrives (`CustomGoogleMap.onMapGone`; the camera's `DriverCameraController.detach()`), so nothing is sent to a map taken down. The holders: Home (`home_map_sheet.dart`: `_mapController`, the camera port, both map places), the running ride (`accept_ride.dart` via `accept_ride_widgets.dart`: the camera port), the reservation route map (`reservation_route_map.dart`), trip details (`trip_details_map.dart`, `history_detail_legacy.dart`). Destination confirm (`destination_confirm.dart`) keeps no controller (it moves the camera once, on creation). Tested: `test/dark_mode/map_mode_test.dart` (day + Map ID, night + Map ID, day -> night -> day, no Map ID, zoom day and night) and `g3_night_map_test.dart` (a running ride, day -> night -> day).
+
+**Web: unchanged.** The page's Map ID (the `movera-google-map-id` tag) cannot change while the page runs; with one, the web map stays as by day in both modes, as before.
 
 On the web the lines and marks are drawn by the map package as on the phone; `web/driver_map_camera.js` drops the app's style when a Map ID is set and draws no line itself; it draws the car's layers (fixed colours, the same in both modes and with or without a Map ID). The app reads the same tag (`driver_map_web_bridge.dart`, `cloudMapId`) so the web follows the same rule.
 
@@ -414,7 +417,7 @@ These are the colours the guard (`test/dark_mode/hard_coded_colours_test.dart`) 
 
 **B2, the switch.** `test/dark_mode/build_flag_test.dart` reads the real flag (nothing faked) and runs both ways. In the default build there is no Auto / Light / Dark row, and the app stays light even with Dark picked. Built with `--dart-define=MOVERA_DARK_MODE=true`, the row is on Settings with Auto by default. Both runs are green. CI runs the default build only, so the flag-on run is by hand: `flutter test test/dark_mode/build_flag_test.dart --dart-define=MOVERA_DARK_MODE=true`.
 
-**B3, TestFlight.** `ios-testflight.yml` has one new manual input, `dark_mode` (off by default). On: that build adds `--dart-define=MOVERA_DARK_MODE=true` and an empty Map ID (owner 2026-12-30: "Build without Map ID"). Off: the build command is exactly as before. Nothing was removed and no build was started. Checked by `test/dark_mode/testflight_dark_input_test.dart`, which runs the new shell lines with the input off and on.
+**B3, TestFlight.** `ios-testflight.yml` has one new manual input, `dark_mode` (off by default). On: that build adds `--dart-define=MOVERA_DARK_MODE=true`, nothing else; the Map ID is passed as in every build (owner 2026-12-30, 18:50 UTC; at first, "Build without Map ID" emptied it, now the app drops the Map ID by night itself). Off: the build command is exactly as before. Nothing was removed and no build was started. Checked by `test/dark_mode/testflight_dark_input_test.dart`, which runs the new shell lines with the input off and on (on: the flag, and the Map ID kept).
 
 **B4, the web limit** (owner 2026-12-30, "Raise the limit"). The demo `main.dart.js` measured on the final code is 6,022,254 raw and 1,772,481 gzip. The demo gzip limit is now 1,772,481 (old: budget 1,760,256, hard 1,760,000). Not crossed, so not changed: the demo raw limits (6,188,032 / 6,200,000) and the live variant (1,818,091 gzip of 1,828,864; 6,186,840 raw of 6,423,552).
 
@@ -441,28 +444,229 @@ These are the colours the guard (`test/dark_mode/hard_coded_colours_test.dart`) 
   Before the map exists, the Flutter loading ground is already night land
   1C242C.
 
-### Bug 2: Auto stayed light at night (Sweden, 18:40)
+### Bug 2: Auto stayed light at night, flipped, and started light
 
-- Cause: Auto read the sun only at the live reporter's fix (online drivers)
-  or the saved start position. On a fresh install, offline, neither exists,
-  and Auto fell back to the phone's own setting (light on the owner's phone).
+- Owner: Auto stayed light at 18:40; "sometimes dark sometimes white";
+  "dark, close and reopen: white again, then dark". His answer: always the
+  real sunset ("coucher de soleil"), never fixed hours, never the phone's
+  setting.
+- Cause: Auto read the sun only at the live reporter's fix or the start
+  position of this run. Without either (fresh install, offline, a reporter
+  restart, logout clearing the memory, every cold start before GPS) it fell
+  back to the phone's own setting, light on the owner's phone, and turned
+  dark only at the next minute tick with a position. So it flipped, and
+  every start showed light first.
 - Fix: Auto reads the sun at the first known of:
   1. the live reporter's fix;
   2. the start position of this run (`DriverStartPosition.cached`);
   3. Home's own GPS fix (memory only, nothing saved, no new permission);
-  4. the centre of the zone or country the phone already knows (the last
+  4. the last of 1-3 seen in this run: a fix lost later never sends Auto
+     back;
+  5. the centre of the zone or country the phone already knows (the last
      working zone, else the zone's, the last fix's or the phone region's
-     country: Sweden, France or Tunisia). Enough for sunset within about
-     half an hour. No city is made up for another country.
+     country: Sweden, France or Tunisia), enough for sunset within about
+     half an hour;
+  6. the point of the phone's time zone (`DriverAppearance.timeZonePoint`).
+  Auto never answers "the phone's setting" any more.
+- The time-zone point: the app has no time-zone NAME (no package for it;
+  none added), only the UTC offset. Longitude = 15 degrees per hour of the
+  zone's standard offset (the smaller of January's and July's, so the
+  summer hour is off); latitude = the centre of the app's default country
+  (Sweden unless the phone says France or Tunisia). Sunset moves 4 minutes
+  per degree: in the UTC+1 zone (longitude 15) Stockholm is about 12
+  minutes off, Tunis about 19, Paris about 50; the latitude adds more far
+  from the default country. Used only with no fix and no hint at all.
+- Before the first frame: `DriverAppearance.boot()` (main.dart, before
+  runApp) restores the pick, reads the saved start position from the
+  phone (0.8 s at most) and decides; if the pick does not load in time it
+  still decides by the sun. A night start is dark from its first frame.
 - Auto re-checks at once when a position first becomes known (a second
-  listener on `DriverStartPosition`; the live services keep `onMoved`)
-  and when the app comes back from the background. The minute timer
-  still runs while the app is open.
-- **PROPOSAL (for the owner):** only when nothing at all is known, the
-  phone's clock decides: dark from 18:00 to 07:00 local
-  (`DriverAppearance.isFallbackNight`). The phone's own light/dark
-  setting is no longer used by Auto.
-- The Settings row says only "Auto" / "Light" / "Dark", nothing about
-  following the phone, so its words stay.
-- Tests: `appearance_sources_test.dart`. Two older tests that pinned "no
-  position = the phone's setting" now pin the clock rule (owner's decision).
+  listener on `DriverStartPosition`; the live services keep `onMoved`) and
+  when the app comes back from the background. The minute timer still runs
+  while the app is open.
+- The 18:00-07:00 clock PROPOSAL of the first fix is gone (owner's answer).
+- Looked at for the flipping, clean: no screen or dialog forces light (each
+  local `Theme` copies the app's theme: home_top_edge, ride_sheet_style,
+  year_statement, upload_guide_screen, MoveraDialogTheme; one MaterialApp;
+  nothing reads `platformBrightness`); the status-bar styles set per screen
+  change only the bar's icons (G1); the web loading ground follows the
+  look the app last showed; the sun maths reads `toUtc()`.
+- Tests: `appearance_sources_test.dart`, `appearance_night_test.dart`
+  (stays dark through a lost fix, a new fix, pause and resume, 30 ticks; a
+  night cold start is dark from the first frame, with a saved position and
+  with only the time zone; dialogs and sheets read dark), and the walk
+  (`every_page_dark_test.dart`: inside all 33 pages one app, every Theme
+  and Material dark).
+- What only a phone can show: the native start screen (dark 111518 at
+  night, set by the phone's dark setting, not by Auto) handing over to the
+  first Flutter frame. The tests prove the first Flutter frame is dark;
+  on a phone set to light at night the start screen itself is still white
+  before that frame (the native screen cannot know the sun).
+
+## When this branch meets main (colour guard)
+
+- DONE in the real join (merge of main 5da613e, 30 Dec): the recount on the
+  joined tree, not the patch below, sets the guard. Main's radarGreen counts
+  in home/components, and one island literal left with the islands work
+  (the hidden money dots now read the island's amount colour), so
+  home/components stays 121; home went 16 -> 15 (the location dot's border
+  is the island fill). `join-with-main.patch`: applied in the merge f47bf50 (by its recount on the joined tree, not by `git apply`), kept for the record (Rule 21).
+
+- Apply `join-with-main.patch` (git apply) in the commit that merges main into the dark-mode work, not before. Main's `new_year_island.dart:45` `NoticeLook.radarGreen = Color(0xFF22C55E)` (train D, #855) is a fixed colour (the island stays light in both modes).
+- It raises `lib/presentation/driver/home/components` from 121 to 122 (total 840 → 841) and regenerates hard-coded-colours.md (fixed 502 → 503, all 703 → 704).
+- Proven on a local trial merge with origin/main of 30 Dec: the guard is green with the patch. If main changes before the join, recount instead of applying blindly.
+
+## Islands and Home's round buttons by night (TestFlight 123, owner option B)
+
+- Owner, 30 Dec: "All island must same color and also icons in home page",
+  "All same as B but don't add edge only to those who already have".
+- `HomeIslandLook.darkWithApp` is now `true` (kept as a setting, Rule 21):
+  by night every island face (the home island and its faces: money / LAST
+  TRIP, reservation, Exclusive, radar offers, destination, New Year
+  faces), the trip island and Home's round buttons take ONE fill, the new
+  token `MoveraTokens.islandFill` (light FFFFFF as today, dark 1C242C, the
+  dark sheet colour).
+- Edges: the offer ring (radar offers, an Exclusive; the only blue edge
+  today) is 1.5 px by night, 2 px by day as today, brand blue 058CFF (4.6:1
+  on the fill). No edge is added anywhere else. Edges of another kind keep
+  their kind in a dark token colour: the 0.5 px grey edge of the island and
+  the round buttons, and the trip island's white contour, become
+  `MoveraTokens.line` (303A3F); the location dot's white border becomes the
+  island fill.
+- Words: the island's dark text (white-ish); pill icons light blue
+  `islandBlue` 79A2ED (6.1:1). "LAST TRIP" reads `textMuted` 8E939C (5.1:1
+  on the fill) and is no longer an exception.
+- Shared code: every face draws on `HomeTopSurface` / `HomeIslandShell`
+  (one place for fill, edge and ring); the trip island has its own shell
+  (`DigitalIslandShell`), set to the same token.
+- Unchanged: light mode everywhere; the black navigation banner; safety
+  reds; main's green radar (22C55E, fixed, 6.9:1 on the fill).
+- Tests: `island_fill_test.dart` (each kind and the round buttons, day and
+  night: fill token, edge kind and width, ring 2 / 1.5, words and icon
+  colours). Pictures, day | night: `pictures/islands/island-*.png`.
+
+## Main's designs merged on 30 Dec (driver main 5da613e)
+
+Main's new content since this branch's base: the New Year Go button
+(`home_go_button.dart`: green "ON" with a white outline, the red stop
+button, the radar light following the button), the New Year islands
+(`new_year_island.dart`: the island radar now green, the eye on the
+money island), the island eye on Home (`home_map_island.dart`), and
+sound-only changes (`accept_ride_offer_sound.dart`, trip cover). No logic
+of main's was changed.
+
+- Light: main's look exactly.
+- Dark: every island face takes the one island fill (above); words read
+  (4.5:1). Fixed colours, the same in both modes, named:
+  `HomeGoLook.onGreen` 22C55E and its white outline (on the blue button,
+  not a surface), `HomeGoLook.stopRed`, the radar light (`stopRed` /
+  `blue`, follows the button), `NoticeLook.radarGreen` 22C55E (6.9:1 on
+  the night fill), main's reversed red / green islands with white words
+  (the red one 3.08:1 in both modes, main's design).
+- One literal changed for dark: the hidden money dots read the island's
+  amount colour (was 111111, unreadable on the night fill).
+- Tests: `test/dark_mode/main_designs_dark_test.dart` (the Go button ON
+  and OFF, ten island faces, the searching island with the green radar;
+  both modes, dark contrast). Pictures, day | night:
+  `pictures/main/main-*.png`.
+- Colour guard: recounted on the joined tree (radarGreen and onGreen are
+  counted as fixed colours in home/components).
+
+## The phone's start screen after a dark app (TestFlight 124)
+
+Owner, TestFlight 124: "when close and reopen its black but for less than
+second its white". Cause: everything white is native, before Flutter's
+first frame (the first frame is dark: `appearance_night_test.dart`). The
+start screen followed the phone (iOS colour `LaunchBackground`, white
+unless the phone is dark; Android `values` / `values-night`), and his
+phone is light.
+
+**Owner's answer (about 21:35 UTC): "Start With the color of the mode in
+that moment".** So the start shows the app's own look BOTH ways: dark at
+night and light by day, whatever the phone's setting.
+
+**Fixed (phones):** the app saves the look it shows, `dark` or `light`
+(`lib/core/appearance/boot_ground_stub.dart`, shared_preferences key
+`movera.bootLook`; native `flutter.movera.bootLook`), at boot and on every
+change, written only when it changes and only with the dark-mode flag on.
+- iOS (`AppDelegate.swift`): before the window shows (after the crash
+  catcher), a saved `dark` sets the window's look to dark and a saved
+  `light` to light, so Flutter's splash view (the launch storyboard until
+  the first frame, which covers the engine start and everything main()
+  waits for) draws 111518 or white whatever the phone's setting. Right
+  after the first frame the look is given back (`.unspecified`), so system
+  dialogs and the keyboard follow the phone as before.
+- Android (`MainActivity.kt`, `MoveraBootLook.kt`): after `super.onCreate`,
+  the window background behind Flutter's first frame is 111518
+  (`movera_launch_dark`) after a dark app and white (`movera_launch_light`,
+  fixed, never taken from `values-night`) after a light one. Android 13+:
+  when the app goes to the background, `SplashScreen.setSplashScreenTheme`
+  picks `LaunchThemeDark` or `LaunchThemeLight` for the NEXT launch's
+  splash; the system remembers it. Nothing saved: 0, the phone's setting.
+- Web: unchanged (`movera.bootGround`, above); the phone code is behind the
+  same conditional import, so the web builds did not grow (measured with a
+  Sentry DSN of the real shape, as CI does: demo 1,773,731, live 1,829,084
+  gzip, the same as before).
+
+**The limit (still follows the phone):** the system's own start picture,
+drawn before any app code runs.
+- iOS: the launch screen is a storyboard the system renders itself
+  (Info.plist `UILaunchStoryboardName`); Apple offers no run-time API to
+  change it, and the system keeps its own snapshot of it per light / dark
+  appearance. The only supported choice is fixed in the build (follow the
+  phone, or one fixed colour).
+- Android below 13: the starting window is drawn from the theme in the
+  manifest before the app's code (`values` / `values-night`); Android 12
+  (API 31, 32): the system splash reads the same theme. Android 13+: the app
+  picks the next splash itself (above), so only the first start after the
+  look changed still shows the old one.
+- For the owner, one sentence: "When the phone's own setting and the app's
+  look differ (a light phone at night, or a dark phone by day), the very
+  first picture can still show the phone's colour for a short moment, then
+  the app's colour until the app appears; how long that moment lasts only a
+  phone can measure."
+- **The look of that moment, not the last one shown.** With Auto, the app
+  also saves the next two moments it will turn (the next sunset and
+  sunrise at the known position, epoch ms; the very moments its own rule
+  turns, to the second; keys `movera.bootLookSwitch1` / `2`). A Light or
+  Dark pick saves none and takes old ones away; they are saved again with
+  every look and on resume, and removed with the flag off. At the start,
+  iOS (`AppDelegate.bootLookNow`) and Android (`MoveraBootLook.lookAt`,
+  JVM-tested with a table) pick by the phone's clock only (no position, no
+  network): before the first moment the saved look, from the first until
+  the second the other one, from the second on the saved look again.
+- Honest fallback: when the moments are missing, unreadable, not in order,
+  or the first is more than 36 h old (the app closed for over a day and a
+  half), the start uses the last look shown, then turns at the first frame.
+  A position change while the app was closed is not seen.
+- Android 13+: the next launch's splash is fixed in advance when the app
+  goes to the background, so it stays the LAST look shown; the window
+  behind the first frame follows the moment. iOS: the clock decision is
+  proven only on a phone.
+
+**The question pictures** (kept as the record, Rule 21): `pictures/start/
+start-A.png` (follows the phone), `start-B.png` (always dark),
+`start-C.png` (one neutral middle colour). The owner answered otherwise
+("Start With the color of the mode in that moment"); none of A/B/C was
+built.
+
+**Flag off:** nothing is written, and main() takes a saved look away
+(`DriverAppearance.bootOff`), so the start screen follows the phone as in
+every build before dark mode. Known limit (accepted, TestFlight testers
+only): a phone that moves from a dark-flag build to a flag-off build shows
+the old saved look in the native splash on its FIRST cold start, before
+Dart has taken it away; from the second start on, the phone's setting. To
+remember for the day dark mode leaves the flag.
+
+**Boot trace:** one trace line before runApp, `app` / `start` with `kind`
+`boot` and `ms` = the milliseconds main() spent before runApp (no position,
+nothing personal; the trace's own allow-list, unchanged).
+
+**Tests:** `test/dark_mode/boot_look_test.dart` (saved at boot and on every
+change, flag off, main()'s wiring, the trace line, both phones read the
+same key); `android/app/src/test/.../MoveraBootLookTest.kt` (JVM, run by
+CI's testDebugUnitTest). **Only a phone can prove:** that the splash view
+draws dark on a light iPhone and that the look is given back after the
+first frame; the Android window and the 13+ splash; how long each part
+lasts (the boot trace gives main()'s share). iOS's RunnerTests are empty
+and not run by CI.

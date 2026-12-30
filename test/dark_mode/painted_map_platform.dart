@@ -28,6 +28,42 @@ class PaintedMapPlatform extends HeadlessMapPlatform {
   /// How many times the markers or the lines were all taken away.
   int cleared = 0;
 
+  /// TestFlight 123 (light = cloud Map ID, dark = own night style): each
+  /// map's Map ID and opening camera, the maps taken down, the camera calls
+  /// per map, and every call that reached a map already taken down.
+  final Map<int, String?> mapIdOf = {};
+  final Map<int, CameraPosition> openedAt = {};
+  final Set<int> disposed = {};
+  final Map<int, int> cameraCalls = {};
+  final List<String> callsAfterDispose = [];
+
+  void _camera(String what, int mapId) {
+    if (disposed.contains(mapId)) callsAfterDispose.add('$what on map $mapId');
+    cameraCalls[mapId] = (cameraCalls[mapId] ?? 0) + 1;
+  }
+
+  @override
+  void dispose({required int mapId}) => disposed.add(mapId);
+
+  @override
+  Future<void> animateCamera(
+    CameraUpdate cameraUpdate, {
+    required int mapId,
+  }) async => _camera('animateCamera', mapId);
+
+  @override
+  Future<void> animateCameraWithConfiguration(
+    CameraUpdate cameraUpdate,
+    CameraUpdateAnimationConfiguration configuration, {
+    required int mapId,
+  }) async => _camera('animateCamera', mapId);
+
+  @override
+  Future<void> moveCamera(
+    CameraUpdate cameraUpdate, {
+    required int mapId,
+  }) async => _camera('moveCamera', mapId);
+
   final _repaint = ChangeNotifier();
   final Map<Uint8List, ui.Image> _images = {};
 
@@ -41,6 +77,8 @@ class PaintedMapPlatform extends HeadlessMapPlatform {
   }) {
     if (!created.contains(creationId)) {
       created.add(creationId);
+      mapIdOf[creationId] = mapConfiguration.mapId;
+      openedAt[creationId] = widgetConfiguration.initialCameraPosition;
       style[creationId] = mapConfiguration.style;
       styles[creationId] = [mapConfiguration.style];
       markers[creationId] = {for (final m in mapObjects.markers) m.markerId: m};

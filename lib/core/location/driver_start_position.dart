@@ -40,6 +40,23 @@ class DriverStartPosition {
   static void removeMovedListener(void Function() listener) =>
       _movedListeners.remove(listener);
 
+  static final List<void Function(GeoPoint)> _seenListeners = [];
+
+  /// Home read [point] from its own GPS: listeners are told, nothing is
+  /// kept here and nothing is saved (dark mode Auto, TestFlight 123).
+  static void seen(GeoPoint point) {
+    if (!point.isValid) return;
+    for (final listener in List.of(_seenListeners)) {
+      listener(point);
+    }
+  }
+
+  static void addSeenListener(void Function(GeoPoint) listener) =>
+      _seenListeners.add(listener);
+
+  static void removeSeenListener(void Function(GeoPoint) listener) =>
+      _seenListeners.remove(listener);
+
   /// Saved position first, then the platform's last known fix.
   static Future<GeoPoint?> load({
     Future<SharedPreferences> Function()? prefs,

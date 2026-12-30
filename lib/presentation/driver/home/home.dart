@@ -65,7 +65,6 @@ import 'package:movera/core/routing/offer_routes.dart';
 import 'package:movera/core/routing/route_maps.dart';
 import 'package:movera/core/location/driver_location_repository.dart';
 import 'package:movera/core/location/driver_location_service.dart';
-import 'package:movera/core/appearance/driver_appearance.dart';
 import 'package:movera/core/auth/phone_country_default.dart';
 import 'package:movera/core/location/driver_start_centre.dart';
 import 'package:movera/core/location/driver_start_position.dart';
@@ -1229,7 +1228,7 @@ class _DriverHomeState extends State<DriverHome>
         if (_isOnline) {
           face = sheetUp
               ? HomeGoStatus(tr.orbGoOff, hand: true)
-              : HomeGoStatus(tr.orbGoOn);
+              : HomeGoStatus(tr.orbGoOn, on: true);
           // A Match or Accept already sent is answered first, as before
           // (_confirmGoOffline). Sheet down a tap does nothing, except
           // with trips waiting: then it opens the Radar list as today,

@@ -33,9 +33,6 @@ const _trip = {
   'paymentStatus': _ownKind,
   'ratingStatus': _ownKind,
   'leg': 'covered: eta.legVersion on the location event',
-  // Contract 0.18.346 copy: only in the answer of admin actions
-  // (adminApproval.partB.bonusInside), never in the driver's trip.
-  'bonusApproval': _notDriver,
   'tripId': _identity,
   'rideId': _identity,
   'kind': _identity,
@@ -101,6 +98,10 @@ const _trip = {
   'walletFirst': _notDriver,
   'cancelPreview': _notDriver,
   'lostDriverPaid': _notDriver,
+  // Contract 0.18.341 (v0.18.298 text): only in the answer of the four admin
+  // trip actions (assign, radar group, cancel, reassign), when the bonus
+  // waits for a second admin. Never sent to a driver.
+  'bonusApproval': _notDriver,
   'driverAssigned': _notDriver,
   'routePolyline': _notDriver,
   'legRoute': _notDriver,

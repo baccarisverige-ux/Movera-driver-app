@@ -358,6 +358,8 @@ class _ReservationRouteMapState extends State<ReservationRouteMap> {
         final step = DriverRouteStyle.stepZoom(position.zoom);
         if (step != _routeZoomStep) setState(() => _routeZoomStep = step);
       },
+      // TestFlight 123: the map built again (day / night with a Map ID).
+      onMapGone: () => _controller = null,
       onMapCreated: (controller) {
         _controller = controller;
         _fit();

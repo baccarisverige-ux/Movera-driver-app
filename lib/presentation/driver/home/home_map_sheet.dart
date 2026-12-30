@@ -747,6 +747,13 @@ extension _HomeMapSheet on _DriverHomeState {
               },
               onCameraMove: (position) => _cameraPort?.onMove(position),
               mapType: MapType.normal,
+              // TestFlight 123: the map built again (day / night with a Map
+              // ID): nothing goes to the old one.
+              onMapGone: () {
+                _camera.detach();
+                _cameraPort = null;
+                _mapController = null;
+              },
               onMapCreated: (GoogleMapController controller) {
                 _mapController = controller;
                 _cameraPort = GoogleDriverCameraPort(
@@ -872,6 +879,13 @@ extension _HomeMapSheet on _DriverHomeState {
                     tiltGesturesEnabled: false,
                     mapType: MapType.normal,
                     padding: _HomeOfferRoute(this)._homeMapPadding(context),
+                    // TestFlight 123: the map built again (day / night with a Map
+                    // ID): nothing goes to the old one.
+                    onMapGone: () {
+                      _camera.detach();
+                      _cameraPort = null;
+                      _mapController = null;
+                    },
                     onMapCreated: (GoogleMapController controller) {
                       _mapController = controller;
                       _cameraPort = GoogleDriverCameraPort(

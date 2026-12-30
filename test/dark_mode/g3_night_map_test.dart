@@ -59,7 +59,7 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   tearDown(() {
     DriverAppearance.resetForTest();
-    HomeIslandLook.darkWithApp = false;
+    HomeIslandLook.darkWithApp = true; // the default (TestFlight 123)
   });
 
   Future<void> shot(WidgetTester t, GlobalKey key, String name) async {
@@ -211,6 +211,37 @@ void main() {
     await t.pumpWidget(const SizedBox());
   });
 
+  testWidgets('a running ride with a Map ID, day -> night -> day: a new '
+      'map each change, same marker and line ids, the ride keeps steering '
+      'the NEW map, nothing sent to a map taken down', (t) async {
+    final maps = paintedMaps();
+    CustomGoogleMap.debugMapId = 'movera-test-map';
+    addTearDown(() => CustomGoogleMap.debugMapId = null);
+    final (_, theme) = await pumpRide(t, maps, ThemeMode.light);
+    final day = maps.created.single;
+    expect(maps.mapIdOf[day], 'movera-test-map');
+    final markers = maps.markers[day]!.keys.toSet();
+    final lines = maps.polylines[day]!.keys.toSet();
+
+    theme.value = ThemeMode.dark; // the sun sets
+    await settle(t, maps);
+    expect(maps.created, hasLength(2));
+    final night = maps.created.last;
+    expect(maps.mapIdOf[night], isNull);
+    expect(maps.style[night], moveraNightStyle);
+    expect(maps.markers[night]!.keys.toSet(), markers);
+    expect(maps.polylines[night]!.keys.toSet(), lines);
+    // The ride's camera was attached to the NEW map (it moves it at once).
+    expect(maps.cameraCalls[night] ?? 0, greaterThan(0));
+
+    theme.value = ThemeMode.light; // and back at sunrise
+    await settle(t, maps);
+    expect(maps.created, hasLength(3));
+    expect(maps.mapIdOf[maps.created.last], 'movera-test-map');
+    expect(maps.callsAfterDispose, isEmpty);
+    await t.pumpWidget(const SizedBox());
+  });
+
   Future<void> pumpMap(
     WidgetTester t,
     ThemeMode mode, {
@@ -238,24 +269,27 @@ void main() {
     await t.pump(const Duration(milliseconds: 50));
   }
 
-  testWidgets('a cloud Map ID: in dark mode the map, its lines and its '
-      'loading ground stay as by day', (t) async {
+  testWidgets('a cloud Map ID (owner 18:50 UTC, TestFlight 123): by night '
+      'the own night map, lines and loading ground anyway; by day the cloud '
+      'map with the day lines and ground', (t) async {
     final maps = paintedMaps();
     await pumpMap(t, ThemeMode.dark, cloudMapId: 'cloud-map-id');
     final id = maps.created.single;
-    // No in-app style (the plugin sends null as ''), as by day today.
-    expect(maps.style[id], anyOf(isNull, isEmpty));
-    expect(lineColours(maps), {DriverRouteStyle.destinationColor});
+    expect(maps.mapIdOf[id], isNull, reason: 'no Map ID by night');
+    expect(maps.style[id], moveraNightStyle);
+    expect(lineColours(maps), {MoveraNightMap.routeEnd});
     await t.pumpWidget(const SizedBox());
 
-    // Without a Map ID the same dark app gets the night map (control).
-    final night = paintedMaps();
-    await pumpMap(t, ThemeMode.dark);
-    expect(night.style[night.created.single], anyOf(_nightStyles));
-    expect(lineColours(night), {MoveraNightMap.routeEnd});
+    // By day the same build keeps its cloud map (no in-app style; the
+    // plugin sends null as '').
+    final day = paintedMaps();
+    await pumpMap(t, ThemeMode.light, cloudMapId: 'cloud-map-id');
+    expect(day.mapIdOf[day.created.single], 'cloud-map-id');
+    expect(day.style[day.created.single], anyOf(isNull, isEmpty));
+    expect(lineColours(day), {DriverRouteStyle.destinationColor});
     await t.pumpWidget(const SizedBox());
 
-    // The loading ground (Maps not ready yet): day with a Map ID.
+    // The loading ground (Maps not ready yet) follows the mode.
     final ready = CustomGoogleMap.mapsReadyProbe;
     CustomGoogleMap.mapsReadyProbe = () => false;
     addTearDown(() => CustomGoogleMap.mapsReadyProbe = ready);
@@ -270,9 +304,10 @@ void main() {
         )
         .color;
     await pumpMap(t, ThemeMode.dark, cloudMapId: 'cloud-map-id');
-    expect(ground(), MoveraMapPalette.land);
-    await pumpMap(t, ThemeMode.dark);
     expect(ground(), MoveraMapPalette.nightLand);
+    await t.pumpWidget(const SizedBox());
+    await pumpMap(t, ThemeMode.light, cloudMapId: 'cloud-map-id');
+    expect(ground(), MoveraMapPalette.land);
     await t.pumpWidget(const SizedBox());
   });
 

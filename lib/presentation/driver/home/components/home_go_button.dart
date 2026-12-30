@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:movera/widgets/movera_radar_orb.dart';
 
 /// T18 (owner approved 27 Dec, APPROVED-driver-home.png): Home's radar is a
 /// blue round button half over the flat white bar. Offline it says "Go";
@@ -11,7 +10,8 @@ import 'package:movera/widgets/movera_radar_orb.dart';
 /// the approved picture's px / 3.069.
 ///
 /// New Year designs (owner approved 29 Dec 2026, plan/NEW-YEAR-DESIGN.md):
-/// 19 (+ update) going online, 20 the green dot, 21 + 26 the red button,
+/// 19 (+ update) going online, 21 + 26 the red button, 29 the green
+/// "ON" (it removes design 20's green dot),
 /// 22 + 25 going offline with the sheet up, 27 the sound timing. The light
 /// turning around the edge while online (the radar's own animation) is
 /// today's, sheet up or down (owner's RULE).
@@ -58,10 +58,15 @@ abstract final class HomeGoLook {
   static const double spinner = 15;
   static const double spinnerStroke = 1.6;
 
-  /// Design 20: today's green status dot, top centre, slightly higher than
-  /// the white circle line (sheet-down-on-greendot2-fr.gif: its middle
-  /// 3.3 pt under the button's edge; the ring line is at 8.8 pt).
-  static const double dotMiddle = 3.3;
+  /// Design 29 (on-green-ai11-fr.png): "ON" flat solid green #22C55E with
+  /// a thin clean white outline (1.5 outside the letters), sharp, no
+  /// shadow. 14, so the word is 60 px wide on the 1206 px screenshot as
+  /// in the design, and very slightly above the middle (9 px = 3 pt).
+  /// Design 20's green dot is removed.
+  static const Color onGreen = Color(0xFF22C55E);
+  static const double onOutline = 1.5;
+  static const double onGreenFont = 14;
+  static const double onLift = 3;
 
   /// Design 26 (sheet-open-red-opt6-light6-fr.png): red #D42020, dark red
   /// option 6 made 6 % lighter (replaces design 21's #EB4446).
@@ -103,8 +108,12 @@ final class HomeGoWord extends HomeGoFace {
 
 /// One small, letter-spaced word ("ON", or a short status word).
 final class HomeGoStatus extends HomeGoFace {
-  const HomeGoStatus(this.word, {this.hand = false});
+  const HomeGoStatus(this.word, {this.hand = false, this.on = false});
   final String word;
+
+  /// Online with the sheet down (design 29): [word] is "ON", green with a
+  /// white outline. Other status words stay white.
+  final bool on;
 
   /// Online with the sheet up (designs 21 + 26): the red button, "OFF"
   /// with a small line under its first letter and the white stop hand.
@@ -360,6 +369,54 @@ class _HomeGoButtonState extends State<HomeGoButton>
     letterSpacing: 1.4,
   );
 
+  /// Design 29: the white outline is a stroke under the green letters
+  /// (its width doubled: half of it is hidden under the fill).
+  static Widget _greenOn(BuildContext context, String word) {
+    final inherited = DefaultTextStyle.of(context);
+    final green = _statusStyle.copyWith(
+      color: HomeGoLook.onGreen,
+      fontSize: HomeGoLook.onGreenFont,
+    );
+    // The same inherited style as the fill's Text, so the letters match
+    // (Text also turns bold with the phone's Bold Text).
+    var base = inherited.style.merge(green);
+    if (MediaQuery.boldTextOf(context)) {
+      base = base.merge(const TextStyle(fontWeight: FontWeight.bold));
+    }
+    final outline = base.copyWith(
+      color: null,
+      foreground: Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = HomeGoLook.onOutline * 2
+        ..strokeJoin = StrokeJoin.round
+        ..color = Colors.white,
+    );
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        // A plain RichText, out of the semantics: the word is read, found
+        // and tapped once, as before; the outline is only paint.
+        ExcludeSemantics(
+          child: RichText(
+            key: const ValueKey<String>('home-go-status-outline'),
+            maxLines: 1,
+            textScaler: TextScaler.noScaling,
+            textWidthBasis: inherited.textWidthBasis,
+            textHeightBehavior: inherited.textHeightBehavior,
+            text: TextSpan(text: word, style: outline),
+          ),
+        ),
+        Text(
+          word,
+          key: const ValueKey<String>('home-go-status'),
+          maxLines: 1,
+          textScaler: TextScaler.noScaling,
+          style: green,
+        ),
+      ],
+    );
+  }
+
   Widget _button(BuildContext context) {
     final charging = _charging;
     final stopping = widget.face is HomeGoStopping;
@@ -458,11 +515,16 @@ class _HomeGoButtonState extends State<HomeGoButton>
             ),
           ),
         ];
-      case HomeGoStatus(:final word, :final hand):
+      case HomeGoStatus(:final word, :final hand, :final on):
         if (hand) _lastStopWord = word;
         final come = Curves.easeOut.transform(_in.value);
         final status = hand
             ? _stopFace(context, word)
+            : on
+            ? Transform.translate(
+                offset: const Offset(0, -HomeGoLook.onLift),
+                child: _greenOn(context, word),
+              )
             : Transform.translate(
                 offset: const Offset(0, -HomeGoLook.lift),
                 child: Text(
@@ -478,22 +540,6 @@ class _HomeGoButtonState extends State<HomeGoButton>
             offset: Offset(0, -HomeGoLook.wordDrop * (1 - come)),
             child: Opacity(opacity: come, child: status),
           ),
-          // Design 20: online, sheet down: the green dot. Not on red.
-          if (!hand && widget._online)
-            Positioned(
-              top: HomeGoLook.dotMiddle - RadarStatusDot.diameter / 2,
-              left: 0,
-              right: 0,
-              child: Center(
-                child: Opacity(
-                  opacity: come,
-                  child: const RadarStatusDot(
-                    key: ValueKey<String>('home-go-dot'),
-                    online: true,
-                  ),
-                ),
-              ),
-            ),
         ];
     }
 
@@ -549,7 +595,11 @@ class _HomeGoButtonState extends State<HomeGoButton>
                 builder: (context, _) => CustomPaint(
                   key: const ValueKey<String>('home-go-light'),
                   size: const Size.square(HomeGoLook.size),
-                  painter: HomeGoLightPainter(turn: _turn.value),
+                  // Design 30: the button's own colour, red or blue.
+                  painter: HomeGoLightPainter(
+                    turn: _turn.value,
+                    color: red ? HomeGoLook.stopRed : HomeGoLook.blue,
+                  ),
                 ),
               ),
             ),
@@ -663,11 +713,19 @@ class _HomeGoButtonState extends State<HomeGoButton>
 
 /// The light around the edge: a thin soft arc that fades behind its lead,
 /// today's radar sweep made lighter.
+///
+/// New Year design 30 (owner approved 29 Dec 2026, radar-red-blue.mp4):
+/// today's animation exactly (size, speed, opacity, timing); only its
+/// colour follows the button: the red of the STOP button with the sheet
+/// up (design 26), the button's blue with the sheet down.
 class HomeGoLightPainter extends CustomPainter {
-  const HomeGoLightPainter({required this.turn});
+  const HomeGoLightPainter({required this.turn, required this.color});
 
   /// The lead, as a fraction of a turn from twelve o'clock.
   final double turn;
+
+  /// The button's colour: [HomeGoLook.stopRed] or [HomeGoLook.blue].
+  final Color color;
 
   static const double tail = math.pi * 0.55;
   static const double stroke = 3.2;
@@ -689,17 +747,15 @@ class HomeGoLightPainter extends CustomPainter {
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.2)
       ..shader = SweepGradient(
         endAngle: tail,
-        colors: [
-          const Color(0xFF8DB2F2).withValues(alpha: 0),
-          const Color(0xFF8DB2F2).withValues(alpha: 0.85),
-        ],
+        colors: [color.withValues(alpha: 0), color.withValues(alpha: 0.85)],
       ).createShader(rect);
     canvas.drawArc(rect, 0, tail, false, paint);
     canvas.restore();
   }
 
   @override
-  bool shouldRepaint(HomeGoLightPainter old) => old.turn != turn;
+  bool shouldRepaint(HomeGoLightPainter old) =>
+      old.turn != turn || old.color != color;
 }
 
 /// Design 19 update: the soft white light going once around the button's

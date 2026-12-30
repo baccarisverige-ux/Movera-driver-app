@@ -154,8 +154,12 @@ class _IslandOfferFace extends StatelessWidget {
             key: iconKey,
             width: DigitalReservationFace._icon,
             height: DigitalReservationFace._icon,
+            // TestFlight 123 (option B): light blue by night on every pill.
             colorFilter: ColorFilter.mode(
-              iconColor ?? HomeIslandLook.iconsOf(context),
+              HomeIslandLook.offerIconOf(
+                context,
+                iconColor ?? HomeIslandLook.iconsOf(context),
+              ),
               BlendMode.srcIn,
             ),
           ),

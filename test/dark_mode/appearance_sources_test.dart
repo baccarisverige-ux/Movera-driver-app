@@ -77,8 +77,7 @@ void main() {
       night,
       offsetAt: stockholmZone,
     );
-    expect(point, isNotNull);
-    expect(point!.longitude, 15, reason: '15 degrees an hour, summer hour off');
+    expect(point.longitude, 15, reason: '15 degrees an hour, summer hour off');
     expect(point.latitude, closeTo(59.33, .01), reason: 'Sweden by default');
     ThemeMode at(DateTime when) => DriverAppearance.themeModeFor(
       AppearanceMode.auto,
@@ -92,7 +91,7 @@ void main() {
       DriverAppearance.timeZonePoint(
         DateTime.utc(2026, 7, 1, 12),
         offsetAt: stockholmZone,
-      )!.longitude,
+      ).longitude,
       15,
     );
     // No position given at all: Auto still never answers "the phone".
@@ -167,5 +166,21 @@ void main() {
     await DriverStartPosition.save(paris);
     expect(DriverAppearance.knownPosition(), paris);
     expect(DriverAppearance.knownPosition(live: stockholm), stockholm);
+  });
+
+  testWidgets("Home tells its fix through DriverStartPosition.seen: Auto "
+      'turns, nothing is kept there or saved', (t) async {
+    DriverAppearance.clock = () => betweenSunsets;
+    t.platformDispatcher.localeTestValue = const Locale('en', 'US');
+    addTearDown(t.platformDispatcher.clearLocaleTestValue);
+    wireLikeMain();
+    await DriverAppearance.start();
+    expect(DriverAppearance.themeMode.value, ThemeMode.light);
+    DriverStartPosition.seen(stockholm);
+    expect(DriverAppearance.themeMode.value, ThemeMode.dark);
+    expect(DriverStartPosition.cached, isNull);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString(DriverStartPosition.key), isNull);
+    DriverAppearance.resetForTest(); // the minute timer
   });
 }

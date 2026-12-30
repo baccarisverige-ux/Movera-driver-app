@@ -77,8 +77,8 @@ extension _HomeStartPosition on _DriverHomeState {
 
   void _applyDriverLocation(DriverLocation location) {
     // TestFlight 123: dark mode Auto reads the sun here before the driver
-    // goes online (memory only, nothing saved).
-    DriverAppearance.noteHomeFix(location.point);
+    // goes online (told only; nothing kept or saved).
+    DriverStartPosition.seen(location.point);
     _HomeOfferRadar(this)._feedMotion(location); // §3.3 Radar limits
     if (!mounted || !_liveVisible) {
       return;

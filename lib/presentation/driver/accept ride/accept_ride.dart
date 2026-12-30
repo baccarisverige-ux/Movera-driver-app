@@ -179,6 +179,7 @@ part 'accept_ride_trip_drive.dart';
 part 'accept_ride_trip_next.dart';
 part 'accept_ride_server_next.dart';
 part 'accept_ride_server_next_check.dart';
+part 'accept_ride_offer_sound.dart';
 part 'accept_ride_trip_cover.dart';
 part 'accept_ride_panel.dart';
 part 'accept_ride_panel_clean.dart';
@@ -653,6 +654,13 @@ class _AcceptRideState extends State<AcceptRide>
   bool _onTripRadarDeclined = false;
   late final _serverNext = _ServerNextOffers(this); // 2026-11-08
 
+  /// Owner 2026-12-29: the next-trip offer rings like a ride offer on Home
+  /// (accept_ride_offer_sound.dart).
+  late final RadarOfferSound _offerSound = RadarOfferSound(
+    onNewOffer: OfferVibration.forNewOffer,
+  );
+  bool _offerSoundQueued = false;
+
   /// R10-2: a next-trip offer came while a Ride check was open; it waits
   /// for the answer from this moment, and drops once its time has passed.
   DateTime? _nextTripOfferHeldAt;
@@ -975,6 +983,7 @@ class _AcceptRideState extends State<AcceptRide>
     _nextTripRadarMatchTimer?.cancel();
     _nextTripOfferExpiry?.cancel();
     _serverNext.dispose();
+    _offerSound.dispose();
     _radarPulseController.dispose();
     _radarSweepController.dispose();
     _positionSubscription?.cancel();
@@ -1014,6 +1023,8 @@ class _AcceptRideState extends State<AcceptRide>
         // driver-u41: no background capture; inactive (a shade) still records.
         unawaited(_rideCheck.appBackgrounded());
     }
+    // Away: the push rings; back: the same offer rings again.
+    _AcceptRideOfferSound(this)._syncOfferSoundNow();
   }
 
   static const double _arrivalApproachThresholdMeters = 300;
@@ -1028,6 +1039,7 @@ class _AcceptRideState extends State<AcceptRide>
 
   @override
   Widget build(BuildContext context) {
+    _AcceptRideOfferSound(this)._syncOfferSound();
     return RideEdgeFrame(
       // Back never leaves an active trip. canPop false also beats the open
       // side menu (a drawer), so Back closes the menu here, as Home does
@@ -1218,6 +1230,13 @@ class _AcceptRideState extends State<AcceptRide>
                                   _browsePulse.repeat();
                                 }
                                 _navigation.pauseFollow();
+                              },
+                              // TestFlight 123: the map built again (day /
+                              // night with a Map ID): nothing goes to the
+                              // old one; onMapCreated attaches the new one.
+                              onMapGone: () {
+                                _camera.detach();
+                                _cameraPort = null;
                               },
                               onMapCreated: (controller) {
                                 _cameraPort = GoogleDriverCameraPort(

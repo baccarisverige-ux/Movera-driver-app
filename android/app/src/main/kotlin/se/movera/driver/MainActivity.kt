@@ -30,7 +30,47 @@ class MainActivity : FlutterFragmentActivity() {
         // v0.18.157 (owner 2026-11-24 "Add to admin all kind of crash"): before the Flutter engine starts.
         MoveraCrashCatcher.install(applicationContext)
         super.onCreate(savedInstanceState)
+        // TestFlight 124 (owner: "Start With the color of the mode in that moment"): the
+        // window behind Flutter's first frame in the look the app showed last, dark or light,
+        // whatever the phone's setting (MoveraBootLook). Nothing saved: the phone's, as before.
+        MoveraBootLook.windowGround(
+            bootLookNow(),
+            R.color.movera_launch_dark,
+            R.color.movera_launch_light,
+        )?.let { window.setBackgroundDrawableResource(it) }
         createOfferChannels()
+    }
+
+    // TestFlight 124: Android 13+ shows the NEXT launch's splash in the look the app
+    // showed last (fixed in advance, so not the look of the next start's moment), dark or light (the system remembers it; 0 = nothing saved: the default,
+    // the phone's setting).
+    // Set when the app goes to the background, after Flutter saved the look.
+    override fun onStop() {
+        super.onStop()
+        if (Build.VERSION.SDK_INT >= 33) {
+            splashScreen.setSplashScreenTheme(
+                MoveraBootLook.splashTheme(
+                    savedBootLook(),
+                    R.style.LaunchThemeDark,
+                    R.style.LaunchThemeLight,
+                ),
+            )
+        }
+    }
+
+    private fun savedBootLook(): String? =
+        getSharedPreferences(MoveraBootLook.FILE, Context.MODE_PRIVATE)
+            .getString(MoveraBootLook.KEY, null)
+
+    // The look of this moment by the phone's clock (Auto: the saved next sunset / sunrise).
+    private fun bootLookNow(): String? {
+        val prefs = getSharedPreferences(MoveraBootLook.FILE, Context.MODE_PRIVATE)
+        return MoveraBootLook.lookAt(
+            prefs.getString(MoveraBootLook.KEY, null),
+            prefs.getString(MoveraBootLook.SWITCH1, null),
+            prefs.getString(MoveraBootLook.SWITCH2, null),
+            System.currentTimeMillis(),
+        )
     }
 
     // BQ-V43 (G4 decision 1 + E6, contract driverOffers.push.native): the
