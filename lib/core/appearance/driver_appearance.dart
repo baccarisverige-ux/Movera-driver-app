@@ -226,6 +226,8 @@ abstract final class DriverAppearance {
     // does coming back (the minute timer does not run in the background).
     DriverStartPosition.removeMovedListener(_recheck);
     DriverStartPosition.addMovedListener(_recheck);
+    DriverStartPosition.removeSeenListener(noteHomeFix);
+    DriverStartPosition.addSeenListener(noteHomeFix);
     _lifecycle?.dispose();
     _lifecycle = AppLifecycleListener(onResume: refresh);
   }
@@ -266,6 +268,7 @@ abstract final class DriverAppearance {
     _lifecycle?.dispose();
     _lifecycle = null;
     DriverStartPosition.removeMovedListener(_recheck);
+    DriverStartPosition.removeSeenListener(noteHomeFix);
     _homeFix = null;
     _last = null;
     mode.value = AppearanceMode.auto;

@@ -167,4 +167,20 @@ void main() {
     expect(DriverAppearance.knownPosition(), paris);
     expect(DriverAppearance.knownPosition(live: stockholm), stockholm);
   });
+
+  testWidgets("Home tells its fix through DriverStartPosition.seen: Auto "
+      'turns, nothing is kept there or saved', (t) async {
+    DriverAppearance.clock = () => betweenSunsets;
+    t.platformDispatcher.localeTestValue = const Locale('en', 'US');
+    addTearDown(t.platformDispatcher.clearLocaleTestValue);
+    wireLikeMain();
+    await DriverAppearance.start();
+    expect(DriverAppearance.themeMode.value, ThemeMode.light);
+    DriverStartPosition.seen(stockholm);
+    expect(DriverAppearance.themeMode.value, ThemeMode.dark);
+    expect(DriverStartPosition.cached, isNull);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString(DriverStartPosition.key), isNull);
+    DriverAppearance.resetForTest(); // the minute timer
+  });
 }
