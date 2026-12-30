@@ -37,6 +37,10 @@ class CustomGoogleMap extends StatefulWidget {
   @visibleForTesting
   static bool Function() mapsReadyProbe = () => web.ready;
 
+  /// Web: the page's cloud Map ID, or null. Tests replace it.
+  @visibleForTesting
+  static String? Function() webMapIdProbe = () => web.cloudMapId;
+
   /// Web: asks the page to load Maps JavaScript (owner 2026-11-03, LT-4:
   /// it is no longer loaded with the page). Tests replace it.
   @visibleForTesting
@@ -185,6 +189,14 @@ class _CustomGoogleMapState extends State<CustomGoogleMap> {
     final id = widget.cloudMapId.trim();
     return kIsWeb || id.isEmpty ? null : id;
   }
+
+  /// Dark mode G3: a cloud Map ID draws this map with its own (day) style,
+  /// natively or on the web page. Then nothing is drawn for a night map:
+  /// map, lines and loading ground stay as by day, in both modes, until the
+  /// owner decides (README, G3).
+  bool get _cloudStyle =>
+      _nativeMapId != null ||
+      (kIsWeb && CustomGoogleMap.webMapIdProbe() != null);
 
   /// Far / near map style band (parks change green at zoom 12.5). Changes
   /// only when the camera crosses the band, so the map rebuilds rarely.
@@ -574,8 +586,10 @@ class _CustomGoogleMapState extends State<CustomGoogleMap> {
 
   @override
   Widget build(BuildContext context) {
-    // Dark mode G3: the night map follows the app's mode (Auto too).
-    final night = Theme.of(context).brightness == Brightness.dark;
+    // Dark mode G3: the night map follows the app's mode (Auto too), only
+    // where the app's own style draws the map (no cloud Map ID).
+    final night =
+        Theme.of(context).brightness == Brightness.dark && !_cloudStyle;
     return Listener(
       // Platform map views may expose no Flutter hit-test child (notably
       // headless tests and some web platform-view frames). Still observe
@@ -705,7 +719,7 @@ class _CustomGoogleMapState extends State<CustomGoogleMap> {
               cloudMapId: _nativeMapId,
               // Dark mode G3: the same map, only its style changes (no
               // reload, markers and lines stay). A Map ID's cloud style is
-              // not switched here.
+              // not switched here (night is false with a Map ID).
               style: _nativeMapId == null
                   ? _styleBand.styleFor(night: night)
                   : null,

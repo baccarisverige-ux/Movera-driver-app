@@ -112,7 +112,14 @@ They read on the night map as they are (see `g3-ride-dark.png`).
 - `true`: by night the island and the buttons are dark (1C242C, edge 303A3F), words F1F2F7 / B4B8C0, menu and search icons C9CCD3, blue 79A2ED, green 1EB958, fee green 26B950. "LAST TRIP" becomes 8E939C on 1C242C (5.0:1).
 - By day it is white either way.
 
-**Asked: the cloud Map ID.** When a build has a Google cloud Map ID (`--dart-define=MOVERA_GOOGLE_MAP_ID` in the app, the `movera-google-map-id` tag on the web page), Google draws the map with the style saved in the Google Cloud console, and the app's style is not used, by day or by night. The map package in the app (google_maps_flutter 2.13) cannot switch a cloud map to dark while it runs. From here I cannot see whether the store builds have a Map ID (the CI variable `DRIVER_MAP_ID` cannot be read). If they do, the night map needs a decision: for example a dark style in the Cloud console with a newer map package, or no Map ID. Not decided here.
+**With a cloud Map ID the map stays light in dark mode until the owner decides.** When a build has a Google cloud Map ID (`--dart-define=MOVERA_GOOGLE_MAP_ID` in the app; the TestFlight workflow passes `vars.DRIVER_MAP_ID`; on the web the `movera-google-map-id` tag), Google draws the map with the style saved in the Google Cloud console, and the app's style is not used. The map package in the app (google_maps_flutter 2.13) cannot switch a cloud map to dark while it runs. So with a Map ID nothing is drawn for a night map: the map, the route lines, the marks and the loading ground stay exactly as by day, in both modes (tested: dark app + Map ID → no app style, the day line colours, the day loading ground). The dark app around the map (sheets, island setting) still follows the mode. The two ways, for the owner to choose:
+
+- (a) builds without a Map ID use the in-app night style above;
+- (b) a second, dark cloud style / Map ID, made by the owner in the Google Cloud console (not built here; it is the owner's decision and his console).
+
+On the web the lines and marks are drawn by the map package as on the phone; `web/driver_map_camera.js` drops the app's style when a Map ID is set and draws no line itself; it draws the car's layers (fixed colours, the same in both modes and with or without a Map ID). The app reads the same tag (`driver_map_web_bridge.dart`, `cloudMapId`) so the web follows the same rule.
+
+The island setting does not lean on the map being dark: with `darkWithApp = true` the dark island is its own surface and its words read on it on a light map too.
 
 **Trip chat (accept ride folder):** nothing to change. Its unread badge E0474C with white is the same in both modes, and `TripChatCard` is not used anywhere.
 

@@ -155,7 +155,9 @@ class _MapPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final rules = jsonDecode(maps.style[id] ?? '[]') as List<dynamic>;
+    final sent = maps.style[id] ?? '';
+    // No style (a cloud Map ID): Google's own look, painted as the default.
+    final rules = jsonDecode(sent.isEmpty ? '[]' : sent) as List<dynamic>;
     final land = _colour(rules, null, 'geometry') ?? const Color(0xFFE5E3DF);
     final built = _colour(rules, 'landscape.man_made', 'geometry') ?? land;
     final road = _colour(rules, 'road', 'geometry') ?? Colors.white;

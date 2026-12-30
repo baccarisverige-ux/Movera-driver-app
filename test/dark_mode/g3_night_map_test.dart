@@ -18,6 +18,8 @@ import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
 import 'package:movera/presentation/driver/home/components/home_island.dart';
 import 'package:movera/presentation/driver/home/components/island_messages.dart';
 import 'package:movera/presentation/driver/scheduled%20rides/scheduled_rides.dart';
+import 'package:movera/widgets/custom_google_map.dart';
+import 'package:movera/styles/movera_map_palette.dart';
 import 'package:movera/styles/movera_map_style.dart';
 import 'package:movera/styles/movera_night_map.dart';
 import 'package:movera/widgets/driver_route_style.dart';
@@ -206,6 +208,71 @@ void main() {
     expect(maps.created, [id]);
     expect(maps.style[id], anyOf(_dayStyles));
     expect(maps.polylines[id]!.keys.toSet(), linesBefore);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  Future<void> pumpMap(
+    WidgetTester t,
+    ThemeMode mode, {
+    String cloudMapId = '',
+  }) async {
+    await t.pumpWidget(
+      MaterialApp(
+        theme: moveraLightTheme(),
+        darkTheme: moveraDarkTheme(),
+        themeMode: mode,
+        home: Scaffold(
+          body: CustomGoogleMap(
+            cloudMapId: cloudMapId,
+            polylines: {
+              Polyline(
+                polylineId: const PolylineId('route'),
+                color: DriverRouteStyle.destinationColor,
+                points: const [LatLng(59.33, 18.06), LatLng(59.34, 18.07)],
+              ),
+            },
+          ),
+        ),
+      ),
+    );
+    await t.pump(const Duration(milliseconds: 50));
+  }
+
+  testWidgets('a cloud Map ID: in dark mode the map, its lines and its '
+      'loading ground stay as by day', (t) async {
+    final maps = paintedMaps();
+    await pumpMap(t, ThemeMode.dark, cloudMapId: 'cloud-map-id');
+    final id = maps.created.single;
+    // No in-app style (the plugin sends null as ''), as by day today.
+    expect(maps.style[id], anyOf(isNull, isEmpty));
+    expect(lineColours(maps), {DriverRouteStyle.destinationColor});
+    await t.pumpWidget(const SizedBox());
+
+    // Without a Map ID the same dark app gets the night map (control).
+    final night = paintedMaps();
+    await pumpMap(t, ThemeMode.dark);
+    expect(night.style[night.created.single], anyOf(_nightStyles));
+    expect(lineColours(night), {MoveraNightMap.routeEnd});
+    await t.pumpWidget(const SizedBox());
+
+    // The loading ground (Maps not ready yet): day with a Map ID.
+    final ready = CustomGoogleMap.mapsReadyProbe;
+    CustomGoogleMap.mapsReadyProbe = () => false;
+    addTearDown(() => CustomGoogleMap.mapsReadyProbe = ready);
+    Color ground() => t
+        .widget<ColoredBox>(
+          find
+              .descendant(
+                of: find.byType(CustomGoogleMap),
+                matching: find.byType(ColoredBox),
+              )
+              .first,
+        )
+        .color;
+    await pumpMap(t, ThemeMode.dark, cloudMapId: 'cloud-map-id');
+    expect(ground(), MoveraMapPalette.land);
+    await pumpMap(t, ThemeMode.dark);
+    expect(ground(), MoveraMapPalette.nightLand);
     await t.pumpWidget(const SizedBox());
   });
 
