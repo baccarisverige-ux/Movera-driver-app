@@ -50,19 +50,19 @@ Totals: dead file 69, fixed in both modes 501, picture 132 (all 702).
 | `home/components/driver_sheet_nav.dart` | 262 | `splashColor: const Color(0xFF2FBE7B).withValues(alpha: 0.12),` | fixed in both modes: shadow, dim or glass (decoration) |
 | `home/components/driver_sheet_nav.dart` | 289 | `color: Color(0xFF2FBE7B),` | fixed in both modes: the sheet nav's green and its shadow |
 | `home/components/driver_sheet_nav.dart` | 345 | `color: const Color(0xFF04D361),` | fixed in both modes: the sheet nav's green and its shadow |
-| `home/components/home_go_button.dart` | 19 | `static const Color blue = Color(0xFF3573D5);` | fixed in both modes: the Go button (blue ring, stop red), the same in both modes |
-| `home/components/home_go_button.dart` | 22 | `static const Color ring = Color(0xFFDEE2E8);` | fixed in both modes: the Go button (blue ring, stop red), the same in both modes |
-| `home/components/home_go_button.dart` | 66 | `static const Color onGreen = Color(0xFF22C55E);` | fixed in both modes: the Go button (blue ring, stop red), the same in both modes |
-| `home/components/home_go_button.dart` | 73 | `static const Color stopRed = Color(0xFFD42020);` | fixed in both modes: the Go button (blue ring, stop red), the same in both modes |
-| `home/components/home_go_button.dart` | 349 | `color: Colors.white,` | fixed in both modes: the Go button (blue ring, stop red), the same in both modes |
-| `home/components/home_go_button.dart` | 357 | `color: Colors.white,` | fixed in both modes: the Go button (blue ring, stop red), the same in both modes |
-| `home/components/home_go_button.dart` | 365 | `color: Colors.white,` | fixed in both modes: the Go button (blue ring, stop red), the same in both modes |
-| `home/components/home_go_button.dart` | 392 | `..color = Colors.white,` | fixed in both modes: the Go button (blue ring, stop red), the same in both modes |
+| `home/components/home_go_button.dart` | 19 | `static const Color blue = Color(0xFF3573D5);` | fixed in both modes: the Go button: blue disc and ring, stop red, the green ON with its white outline (main, New Year design 29), the same in both modes |
+| `home/components/home_go_button.dart` | 22 | `static const Color ring = Color(0xFFDEE2E8);` | fixed in both modes: the Go button: blue disc and ring, stop red, the green ON with its white outline (main, New Year design 29), the same in both modes |
+| `home/components/home_go_button.dart` | 66 | `static const Color onGreen = Color(0xFF22C55E);` | fixed in both modes: the Go button: blue disc and ring, stop red, the green ON with its white outline (main, New Year design 29), the same in both modes |
+| `home/components/home_go_button.dart` | 73 | `static const Color stopRed = Color(0xFFD42020);` | fixed in both modes: the Go button: blue disc and ring, stop red, the green ON with its white outline (main, New Year design 29), the same in both modes |
+| `home/components/home_go_button.dart` | 349 | `color: Colors.white,` | fixed in both modes: the Go button: blue disc and ring, stop red, the green ON with its white outline (main, New Year design 29), the same in both modes |
+| `home/components/home_go_button.dart` | 357 | `color: Colors.white,` | fixed in both modes: the Go button: blue disc and ring, stop red, the green ON with its white outline (main, New Year design 29), the same in both modes |
+| `home/components/home_go_button.dart` | 365 | `color: Colors.white,` | fixed in both modes: the Go button: blue disc and ring, stop red, the green ON with its white outline (main, New Year design 29), the same in both modes |
+| `home/components/home_go_button.dart` | 392 | `..color = Colors.white,` | fixed in both modes: the Go button: blue disc and ring, stop red, the green ON with its white outline (main, New Year design 29), the same in both modes |
 | `home/components/home_go_button.dart` | 560 | `color: Color(0x38142033),` | fixed in both modes: shadow, dim or glass (decoration) |
-| `home/components/home_go_button.dart` | 578 | `color: Colors.white,` | fixed in both modes: the Go button (blue ring, stop red), the same in both modes |
-| `home/components/home_go_button.dart` | 639 | `color: Colors.white,` | fixed in both modes: the Go button (blue ring, stop red), the same in both modes |
+| `home/components/home_go_button.dart` | 578 | `color: Colors.white,` | fixed in both modes: the Go button: blue disc and ring, stop red, the green ON with its white outline (main, New Year design 29), the same in both modes |
+| `home/components/home_go_button.dart` | 639 | `color: Colors.white,` | fixed in both modes: the Go button: blue disc and ring, stop red, the green ON with its white outline (main, New Year design 29), the same in both modes |
 | `home/components/home_go_button.dart` | 640 | `backgroundColor: Colors.white.withValues(alpha: 0.22),` | fixed in both modes: shadow, dim or glass (decoration) |
-| `home/components/home_go_button.dart` | 691 | `color: Colors.white,` | fixed in both modes: the Go button (blue ring, stop red), the same in both modes |
+| `home/components/home_go_button.dart` | 691 | `color: Colors.white,` | fixed in both modes: the Go button: blue disc and ring, stop red, the green ON with its white outline (main, New Year design 29), the same in both modes |
 | `home/components/home_go_button.dart` | 794 | `Colors.white.withValues(alpha: 0),` | fixed in both modes: shadow, dim or glass (decoration) |
 | `home/components/home_go_button.dart` | 795 | `Colors.white.withValues(alpha: 0.9 * strength),` | fixed in both modes: shadow, dim or glass (decoration) |
 | `home/components/home_island.dart` | 43 | `static const Color ink = Color(0xFF0D1118);` | fixed in both modes: the top island's white look (HomeIslandLook, dark only with darkWithApp, G3) |
@@ -93,24 +93,24 @@ Totals: dead file 69, fixed in both modes 501, picture 132 (all 702).
 | `home/components/home_quick_pages.dart` | 282 | `..color = Colors.white.withValues(alpha: .9),` | fixed in both modes: shadow, dim or glass (decoration) |
 | `home/components/home_reason_card.dart` | 49 | `shadowColor: const Color(0x33000000),` | fixed in both modes: shadow, dim or glass (decoration) |
 | `home/components/important_reminders.dart` | 90 | `static const grey = Color(0xFF7D898F);` | fixed in both modes: white words on a fixed coloured button |
-| `home/components/new_year_island.dart` | 39 | `static const Color red = Color(0xFFFF5A4E);` | fixed in both modes: the New Year island (black with its own colours) |
-| `home/components/new_year_island.dart` | 40 | `static const Color green = Color(0xFF17A25B);` | fixed in both modes: the New Year island (black with its own colours) |
-| `home/components/new_year_island.dart` | 44 | `static const Color goBlue = Color(0xFF3470DB);` | fixed in both modes: the New Year island (black with its own colours) |
-| `home/components/new_year_island.dart` | 47 | `static const Color radarGreen = Color(0xFF22C55E);` | fixed in both modes: the New Year island (black with its own colours) |
-| `home/components/new_year_island.dart` | 71 | `static const Color feeGreen = Color(0xFF22A447);` | fixed in both modes: the New Year island (black with its own colours) |
-| `home/components/new_year_island.dart` | 298 | `if (reversed) style = style.copyWith(color: Colors.white);` | fixed in both modes: the New Year island (black with its own colours) |
-| `home/components/new_year_island.dart` | 680 | `canvas.drawCircle(c, r * 0.645, Paint()..color = Colors.white);` | fixed in both modes: the New Year island (black with its own colours) |
-| `home/components/new_year_island.dart` | 711 | `static const Color line = Color(0xFF22A447);` | fixed in both modes: the New Year island (black with its own colours) |
-| `home/components/new_year_island.dart` | 827 | `static const Color eyeFill = Color(0xFFF3F4F6);` | fixed in both modes: the New Year island (black with its own colours) |
-| `home/components/new_year_island.dart` | 828 | `static const Color eyeInk = Color(0xFF5A5C64);` | fixed in both modes: the New Year island (black with its own colours) |
-| `home/components/new_year_island.dart` | 836 | `color: Color(0xFF8F9197),` | fixed in both modes: the New Year island (black with its own colours) |
-| `home/components/new_year_island.dart` | 843 | `color: Color(0xFF111111),` | fixed in both modes: the New Year island (black with its own colours) |
-| `home/components/new_year_island.dart` | 872 | `color: Color(0xFF6E7178),` | fixed in both modes: the New Year island (black with its own colours) |
+| `home/components/new_year_island.dart` | 39 | `static const Color red = Color(0xFFFF5A4E);` | fixed in both modes: the New Year island marks: the green radar 22C55E (6.9:1 on the night fill), the reversed red / green islands with white words, as main has them |
+| `home/components/new_year_island.dart` | 40 | `static const Color green = Color(0xFF17A25B);` | fixed in both modes: the New Year island marks: the green radar 22C55E (6.9:1 on the night fill), the reversed red / green islands with white words, as main has them |
+| `home/components/new_year_island.dart` | 44 | `static const Color goBlue = Color(0xFF3470DB);` | fixed in both modes: the New Year island marks: the green radar 22C55E (6.9:1 on the night fill), the reversed red / green islands with white words, as main has them |
+| `home/components/new_year_island.dart` | 47 | `static const Color radarGreen = Color(0xFF22C55E);` | fixed in both modes: the New Year island marks: the green radar 22C55E (6.9:1 on the night fill), the reversed red / green islands with white words, as main has them |
+| `home/components/new_year_island.dart` | 71 | `static const Color feeGreen = Color(0xFF22A447);` | fixed in both modes: the New Year island marks: the green radar 22C55E (6.9:1 on the night fill), the reversed red / green islands with white words, as main has them |
+| `home/components/new_year_island.dart` | 298 | `if (reversed) style = style.copyWith(color: Colors.white);` | fixed in both modes: the New Year island marks: the green radar 22C55E (6.9:1 on the night fill), the reversed red / green islands with white words, as main has them |
+| `home/components/new_year_island.dart` | 680 | `canvas.drawCircle(c, r * 0.645, Paint()..color = Colors.white);` | fixed in both modes: the New Year island marks: the green radar 22C55E (6.9:1 on the night fill), the reversed red / green islands with white words, as main has them |
+| `home/components/new_year_island.dart` | 711 | `static const Color line = Color(0xFF22A447);` | fixed in both modes: the New Year island marks: the green radar 22C55E (6.9:1 on the night fill), the reversed red / green islands with white words, as main has them |
+| `home/components/new_year_island.dart` | 827 | `static const Color eyeFill = Color(0xFFF3F4F6);` | fixed in both modes: the New Year island marks: the green radar 22C55E (6.9:1 on the night fill), the reversed red / green islands with white words, as main has them |
+| `home/components/new_year_island.dart` | 828 | `static const Color eyeInk = Color(0xFF5A5C64);` | fixed in both modes: the New Year island marks: the green radar 22C55E (6.9:1 on the night fill), the reversed red / green islands with white words, as main has them |
+| `home/components/new_year_island.dart` | 836 | `color: Color(0xFF8F9197),` | fixed in both modes: the New Year island marks: the green radar 22C55E (6.9:1 on the night fill), the reversed red / green islands with white words, as main has them |
+| `home/components/new_year_island.dart` | 843 | `color: Color(0xFF111111),` | fixed in both modes: the New Year island marks: the green radar 22C55E (6.9:1 on the night fill), the reversed red / green islands with white words, as main has them |
+| `home/components/new_year_island.dart` | 872 | `color: Color(0xFF6E7178),` | fixed in both modes: the New Year island marks: the green radar 22C55E (6.9:1 on the night fill), the reversed red / green islands with white words, as main has them |
 | `home/components/radar_edge_dash.dart` | 119 | `..color = const Color(0x1A1E2636)` | fixed in both modes: shadow, dim or glass (decoration) |
 | `home/components/radar_edge_dash.dart` | 243 | `final light = Color.lerp(color, Colors.white, 0.75)!;` | fixed in both modes: the radar's edge dash on the map |
 | `home/components/reservation_island_face.dart` | 70 | `static const Color tick = Color(0xFF058CFF);` | fixed in both modes: the reservation island on the black island |
 | `home/components/reservation_island_face.dart` | 109 | `static const Color sign = Color(0xFF8E939C);` | fixed in both modes: the reservation island on the black island |
-| `home/home_map_sheet.dart` | 1431 | `shadowColor: const Color(0x3311181C),` | fixed in both modes: shadow, dim or glass (decoration) |
+| `home/home_map_sheet.dart` | 1445 | `shadowColor: const Color(0x3311181C),` | fixed in both modes: shadow, dim or glass (decoration) |
 | `home/home_offer_sound.dart` | 158 | `color: const Color(0xFF1C2329),` | fixed in both modes: the sound notice, a dark pill with white words in both modes |
 | `home/home_offer_sound.dart` | 161 | `BoxShadow(color: Color(0x33000000), blurRadius: 10),` | fixed in both modes: shadow, dim or glass (decoration) |
 | `home/home_offer_sound.dart` | 170 | `color: Color(0xFFFFB84D),` | fixed in both modes: the sound notice, a dark pill with white words in both modes |
@@ -612,8 +612,8 @@ Totals: dead file 69, fixed in both modes 501, picture 132 (all 702).
 | `home/components/reservation_request_sheet.dart` | 840 | `color: Colors.white,` | picture: the reservation pictures' accent, the brand blue Match bar with white words, a shadow |
 | `home/components/reservation_request_sheet.dart` | 865 | `static const Color _blue = Color(0xFF058CFF);` | picture: the reservation pictures' accent, the brand blue Match bar with white words, a shadow |
 | `home/components/reservation_request_sheet.dart` | 869 | `dark: Color(0xFF0B4F94),` | picture: the reservation pictures' accent, the brand blue Match bar with white words, a shadow |
-| `home/components/reservation_route_map.dart` | 455 | `backgroundColor: Colors.white,` | fixed in both modes: the white map button and its shadow |
-| `home/components/reservation_route_map.dart` | 457 | `shadowColor: const Color(0x66283750),` | fixed in both modes: shadow, dim or glass (decoration) |
+| `home/components/reservation_route_map.dart` | 457 | `backgroundColor: Colors.white,` | fixed in both modes: the white map button and its shadow |
+| `home/components/reservation_route_map.dart` | 459 | `shadowColor: const Color(0x66283750),` | fixed in both modes: shadow, dim or glass (decoration) |
 | `my queue position/components/in_airport_queue.dart` | 33 | `color: Color(0xff262626).withValues(alpha: 0.12),` | fixed in both modes: shadow, dim or glass (decoration) |
 | `notifications/notice_chips.dart` | 119 | `color: const Color(0xFFE8493F),` | fixed in both modes: the red count chip with white |
 | `notifications/notice_chips.dart` | 130 | `color: Colors.white,` | fixed in both modes: the red count chip with white |

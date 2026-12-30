@@ -305,12 +305,9 @@ const _lightToday = <String, (double, String)>{
   'LAST TRIP': (3.15, 'top island label #8F9197 on white'),
 };
 
-/// DARK, named exceptions only. Text -> why.
-const _darkExceptions = <String, String>{
-  // Open question to the owner (G1 report): the top island keeps its white
-  // face over the map in both modes, so its label is today's light one.
-  'LAST TRIP': 'top island stays white in dark, owner decides (3.15:1)',
-};
+/// DARK, named exceptions only. Text -> why. None: "LAST TRIP" left the
+/// list (owner, 30 Dec: one dark island fill; its label 8E939C, 5.1:1).
+const _darkExceptions = <String, String>{};
 
 bool _allowed(ContrastIssue i) {
   if (i.mode == ThemeMode.dark) return _darkExceptions.containsKey(i.text);

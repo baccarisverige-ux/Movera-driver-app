@@ -544,3 +544,30 @@ These are the colours the guard (`test/dark_mode/hard_coded_colours_test.dart`) 
 - Tests: `island_fill_test.dart` (each kind and the round buttons, day and
   night: fill token, edge kind and width, ring 2 / 1.5, words and icon
   colours). Pictures, day | night: `pictures/islands/island-*.png`.
+
+## Main's designs merged on 30 Dec (driver main 5da613e)
+
+Main's new content since this branch's base: the New Year Go button
+(`home_go_button.dart`: green "ON" with a white outline, the red stop
+button, the radar light following the button), the New Year islands
+(`new_year_island.dart`: the island radar now green, the eye on the
+money island), the island eye on Home (`home_map_island.dart`), and
+sound-only changes (`accept_ride_offer_sound.dart`, trip cover). No logic
+of main's was changed.
+
+- Light: main's look exactly.
+- Dark: every island face takes the one island fill (above); words read
+  (4.5:1). Fixed colours, the same in both modes, named:
+  `HomeGoLook.onGreen` 22C55E and its white outline (on the blue button,
+  not a surface), `HomeGoLook.stopRed`, the radar light (`stopRed` /
+  `blue`, follows the button), `NoticeLook.radarGreen` 22C55E (6.9:1 on
+  the night fill), main's reversed red / green islands with white words
+  (the red one 3.08:1 in both modes, main's design).
+- One literal changed for dark: the hidden money dots read the island's
+  amount colour (was 111111, unreadable on the night fill).
+- Tests: `test/dark_mode/main_designs_dark_test.dart` (the Go button ON
+  and OFF, ten island faces, the searching island with the green radar;
+  both modes, dark contrast). Pictures, day | night:
+  `pictures/main/main-*.png`.
+- Colour guard: recounted on the joined tree (radarGreen and onGreen are
+  counted as fixed colours in home/components).
