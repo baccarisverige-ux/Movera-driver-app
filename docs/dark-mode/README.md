@@ -417,3 +417,26 @@ These are the colours the guard (`test/dark_mode/hard_coded_colours_test.dart`) 
 **B3, TestFlight.** `ios-testflight.yml` has one new manual input, `dark_mode` (off by default). On: that build adds `--dart-define=MOVERA_DARK_MODE=true` and an empty Map ID (owner 2026-12-30: "Build without Map ID"). Off: the build command is exactly as before. Nothing was removed and no build was started. Checked by `test/dark_mode/testflight_dark_input_test.dart`, which runs the new shell lines with the input off and on.
 
 **B4, the web limit** (owner 2026-12-30, "Raise the limit"). The demo `main.dart.js` measured on the final code is 6,022,254 raw and 1,772,481 gzip. The demo gzip limit is now 1,772,481 (old: budget 1,760,256, hard 1,760,000). Not crossed, so not changed: the demo raw limits (6,188,032 / 6,200,000) and the live variant (1,818,091 gzip of 1,828,864; 6,186,840 raw of 6,423,552).
+
+## TestFlight 123 (owner's two bugs, 30 Dec)
+
+### Bug 1: the map flashed light while zooming out
+
+- Cause: three zoom bands each had their own style (far / near / close).
+  Crossing 12.4 or 15.4 sent the map a new style string, and on the phone
+  a new style redraws the base map, light for a moment.
+- Fix: by night ONE style for every zoom (`moveraNightStyle` = the near
+  parks). The camera never swaps it. By day the bands are exactly as before.
+- The close band's bolder roads are not drawn by night (PROPOSAL, the
+  simplest). The far and close night styles stay in the code, unused.
+- From the first frame: the night style is in the map's creation settings,
+  and the iOS plugin applies it inside the map's init, before the first draw.
+  Test: `night_map_zoom_test.dart` (one style from creation, 16 → 5 → 16).
+- Looked at, not changed: the map view's own ground under tiles not yet
+  loaded. Neither google_maps_flutter_ios 2.15.5 nor android 2.18.2
+  passes a background colour to the native map (iOS GMSMapViewOptions is
+  built with frame, camera and Map ID only; Android's
+  GoogleMapOptions.backgroundColor is never set). Setting it needs a forked
+  plugin (a dependency override with native changes), not a small line.
+  Before the map exists, the Flutter loading ground is already night land
+  1C242C.
