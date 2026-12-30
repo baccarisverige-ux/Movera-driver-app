@@ -6,7 +6,9 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../design/design_pages_harness.dart';
+import '../design/ride_history_design_test.dart' as history;
 import '../design/scheduled_rides_design_test.dart' as scheduled;
+import '../design/trip_details_design_test.dart' as trip;
 import 'contrast_harness.dart';
 
 /// Dark mode G7, "the rest": the approved design tests of the screens no
@@ -84,6 +86,8 @@ void main() {
   }
 
   runBoth('Scheduled rides', scheduled.main);
+  runBoth('Ride history', history.main);
+  runBoth('Trip details', trip.main);
 }
 
 /// DARK: how much of a screen may stay light (default 2 %), with why.
@@ -96,46 +100,81 @@ const Map<String, double> _lightAllowed = {
 /// LIGHT texts already below 4.5:1 today (not changed by dark mode):
 /// 'screen: text' -> (ratio today, reason).
 const Map<String, (double, String)> _lightToday = {
-  'g7-wsch3-built: 30/12': (
-    4.19,
-    'kit textSecond #777C86 on white, as everywhere in the kit',
-  ),
-  'g7-wsch3-built: 31/12': (
-    4.19,
-    'kit textSecond #777C86 on white, as everywhere in the kit',
-  ),
+  'g7-wsch3-built: 30/12': (4.19, _kit),
+  'g7-wsch3-built: 31/12': (4.19, _kit),
   'g7-wsch3-built: NEW': (
     1.12,
     'white on the blue badge; the check reads the chip ground, not the badge',
   ),
-  'g7-wsd1-built: Pickup': (
-    4.19,
-    'kit textSecond #777C86 on white, as everywhere in the kit',
-  ),
-  'g7-wsd1-built: Drop-off': (
-    4.19,
-    'kit textSecond #777C86 on white, as everywhere in the kit',
-  ),
+  'g7-wsd1-built: Pickup': (4.19, _kit),
+  'g7-wsd1-built: Drop-off': (4.19, _kit),
   'g7-wsd1-built: Accept  •  412,00 kr': (
     3.39,
     'white on the brand-blue kit button',
   ),
   'g7-wall3-16-built: Continue': (3.39, 'white on the brand-blue kit button'),
+  'g7-whis1-built-history: View all 1 rides': (3.39, _kitBlue),
+  'g7-whis1-built-*: * · Comfort · — · —': (4.19, _kit),
+  'g7-whis1-built-all-rides: Completed': (4.19, _kit),
+  'g7-whis1-built-history: All rides': (
+    4.14,
+    'kit link blue #0A73E0 on the grey page',
+  ),
+  'g7-whis1-built-history: Online —  •  1 rides': (
+    3.75,
+    'kit textSecond #777C86 on the grey page',
+  ),
+  'g7-whis1-built-history: icon U+F0254': (
+    1.0,
+    'white arrow on its grey square: the check reads the white card '
+        'around the square',
+  ),
+  'g7-wall3-14-built-other-earnings: Cash trips: your fare minus the cash you collected.':
+      (4.19, _kit),
+  'g7-wall3-14-built-other-earnings: Earnings *': (4.19, _kit),
+  'g7-wall3-13-built-trip: Comfort · *': (4.19, _kit),
+  'g7-wall3-13-built-trip: Finished far from drop-off · Answer: I\'m OK': (
+    4.19,
+    _kit,
+  ),
+  'g7-wall3-13-built-trip: The exact address is hidden for privacy': (
+    4.19,
+    _kit,
+  ),
+  'g7-wall3-13-built-trip: Your earnings': (4.19, _kit),
+  'g7-wall3-14-built-other-earnings: Settled in your next payout.': (
+    4.19,
+    _kit,
+  ),
   'g7-wall3-16-built: You never pay to cancel. Under 1 h to pickup a cancel is late and counts toward a pause.':
-      (4.19, 'kit textSecond #777C86 on white, as everywhere in the kit'),
+      (4.19, _kit),
 };
 
 /// DARK named exceptions (the plan's list only).
 const Map<String, String> _darkExceptions = {
   'g7-wsd1-built: Accept  •  412,00 kr': _kitBlue,
   'g7-wall3-16-built: Continue': _kitBlue,
+  'g7-whis1-built-history: View all 1 rides': _kitBlue,
 };
 
 const _kitBlue = 'white on the brand-blue kit button (named exception)';
 
 bool _allowed(String name, ContrastIssue i) {
   final key = '$name: ${i.text}';
-  if (i.mode == ThemeMode.dark) return _darkExceptions.containsKey(key);
-  final today = _lightToday[key];
+  // A * in a key stands for any words (a clock time, a sum).
+  V? find<V>(Map<String, V> list) =>
+      list[key] ??
+      [
+        for (final e in list.entries)
+          if (e.key.contains('*') &&
+              RegExp(
+                '^${e.key.split('*').map(RegExp.escape).join('.*')}\$',
+              ).hasMatch(key))
+            e.value,
+      ].firstOrNull;
+  if (i.mode == ThemeMode.dark) return find(_darkExceptions) != null;
+  final today = find(_lightToday);
   return today != null && i.ratio >= today.$1 - .01;
 }
+
+const _kit = 'kit textSecond #777C86 on white, as everywhere in the kit';

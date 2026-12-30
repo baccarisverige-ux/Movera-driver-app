@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/core/earnings/cash_balance.dart';
 import 'package:movera/core/history/driver_trip_details.dart';
@@ -27,9 +28,6 @@ class TripDetailsSummaryBlock extends StatefulWidget {
 }
 
 class _TripDetailsSummaryBlockState extends State<TripDetailsSummaryBlock> {
-  static const Color _ink = Color(0xFF1F2933);
-  static const Color _muted = Color(0xFF7C868D);
-  static const Color _line = Color(0xFFECEEF0);
   bool _open = false;
 
   DriverTripDetails get _d => widget.details;
@@ -44,7 +42,9 @@ class _TripDetailsSummaryBlockState extends State<TripDetailsSummaryBlock> {
     bool muted = false,
   }) {
     final style = TextStyle(
-      color: muted || indent ? _muted : _ink,
+      color: muted || indent
+          ? MoveraTokens.of(context).detailMuted
+          : MoveraTokens.of(context).detailInk,
       fontSize: indent ? 15 : 16,
       fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
       fontFeatures: const [FontFeature.tabularFigures()],
@@ -128,8 +128,8 @@ class _TripDetailsSummaryBlockState extends State<TripDetailsSummaryBlock> {
           child: Text(
             tr.paidByCardCollectNothing,
             key: const ValueKey<String>('trip-details-card-note'),
-            style: const TextStyle(
-              color: Color(0xFF1C7C54),
+            style: TextStyle(
+              color: MoveraTokens.of(context).detailGreen,
               fontSize: 14,
               fontWeight: FontWeight.w700,
             ),
@@ -154,15 +154,15 @@ class _TripDetailsSummaryBlockState extends State<TripDetailsSummaryBlock> {
                 ? tr.settledInYourNextPayout
                 : tr.cashMatchedYourEarnings,
             key: const ValueKey<String>('trip-details-owed-note'),
-            style: const TextStyle(
-              color: _muted,
+            style: TextStyle(
+              color: MoveraTokens.of(context).detailMuted,
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
             ),
           ),
         ),
       ],
-      const Divider(height: 20, color: _line),
+      Divider(height: 20, color: MoveraTokens.of(context).detailLine),
       _row(
         tr.tripDetailsYourEarnings,
         s.earnings.formatted,
@@ -177,9 +177,10 @@ class _TripDetailsSummaryBlockState extends State<TripDetailsSummaryBlock> {
   static Money _flip(Money owed) =>
       Money(minorUnits: -owed.minorUnits, currency: owed.currency);
 
-  static const _labelStyle = TextStyle(color: _ink, fontSize: 15.6);
-  static const _totalStyle = TextStyle(
-    color: _ink,
+  TextStyle get _labelStyle =>
+      TextStyle(color: MoveraTokens.of(context).detailInk, fontSize: 15.6);
+  TextStyle get _totalStyle => TextStyle(
+    color: MoveraTokens.of(context).detailInk,
     fontSize: 15.6,
     fontWeight: FontWeight.w600,
   );
@@ -198,7 +199,7 @@ class _TripDetailsSummaryBlockState extends State<TripDetailsSummaryBlock> {
       _open
           ? Icons.keyboard_arrow_up_rounded
           : Icons.keyboard_arrow_down_rounded,
-      color: _muted,
+      color: MoveraTokens.of(context).detailMuted,
     );
     if (isLargeText(context)) {
       final painter = TextPainter(

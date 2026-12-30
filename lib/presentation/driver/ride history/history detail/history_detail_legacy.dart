@@ -8,11 +8,11 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/core/contracts/trip_status.dart';
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:dotted_line/dotted_line.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:movera/constants/appassets.dart';
-import 'package:movera/constants/appcolors.dart';
 import 'package:movera/constants/appfontweight.dart';
 import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/geo/geo_point_maps.dart';
@@ -71,13 +71,6 @@ class LegacyRideHistoryDetail extends StatefulWidget {
 }
 
 class _LegacyRideHistoryDetailState extends State<LegacyRideHistoryDetail> {
-  static const Color _ink = Color(0xFF1F2933);
-  static const Color _muted = Color(0xFF7C868D);
-  static const Color _tile = Color(0xFFF4F5F6);
-  static const Color _line = Color(0xFFECEEF0);
-  static const Color _done = Color(0xFF05663F);
-  static const Color _doneFill = Color(0xFFE6F4EC);
-
   late final Future<TripPath?> _path = (widget.loadPath ?? loadPastRidePath)(
     widget.record,
   );
@@ -111,7 +104,7 @@ class _LegacyRideHistoryDetailState extends State<LegacyRideHistoryDetail> {
   Widget build(BuildContext context) {
     final safe = MediaQuery.paddingOf(context);
     return Scaffold(
-      backgroundColor: AppColor.white,
+      backgroundColor: MoveraTokens.of(context).surfaceRaised,
       body: LayoutBuilder(
         builder: (context, constraints) {
           final mapHeight =
@@ -141,9 +134,10 @@ class _LegacyRideHistoryDetailState extends State<LegacyRideHistoryDetail> {
                         tooltip: tr.back,
                         size: 48,
                         onTap: () => popOwned(context),
-                        child: const Icon(
+                        child: Icon(
                           Icons.arrow_back_rounded,
-                          color: _ink,
+                          // On the white map button in both modes.
+                          color: MoveraTokens.light.detailInk,
                           size: 24,
                         ),
                       ),
@@ -186,7 +180,7 @@ class _LegacyRideHistoryDetailState extends State<LegacyRideHistoryDetail> {
       key: const ValueKey<String>('history-route-source'),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: AppColor.white,
+        color: MoveraTokens.of(context).surfaceRaised,
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
@@ -198,8 +192,8 @@ class _LegacyRideHistoryDetailState extends State<LegacyRideHistoryDetail> {
       ),
       child: Text(
         text,
-        style: const TextStyle(
-          color: _ink,
+        style: TextStyle(
+          color: MoveraTokens.of(context).detailInk,
           fontSize: 12.5,
           fontWeight: FontWeight.w700,
         ),
@@ -207,7 +201,8 @@ class _LegacyRideHistoryDetailState extends State<LegacyRideHistoryDetail> {
     );
   }
 
-  Widget _divider() => Container(height: 8, color: const Color(0xffF9F9F9));
+  Widget _divider() =>
+      Container(height: 8, color: MoveraTokens.of(context).legacyDivider);
 
   Widget _details() {
     return Column(
@@ -246,8 +241,11 @@ class _LegacyRideHistoryDetailState extends State<LegacyRideHistoryDetail> {
                     riderName: _ride.riderName,
                   ),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: _ink,
-                    side: const BorderSide(color: _ink, width: 1.5),
+                    foregroundColor: MoveraTokens.of(context).detailInk,
+                    side: BorderSide(
+                      color: MoveraTokens.of(context).detailInk,
+                      width: 1.5,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
@@ -306,14 +304,17 @@ class _LegacyRideHistoryDetailState extends State<LegacyRideHistoryDetail> {
           width: 56,
           height: 56,
           decoration: BoxDecoration(
-            color: _tile,
+            color: MoveraTokens.of(context).detailTile,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: _line),
+            border: Border.all(color: MoveraTokens.of(context).detailLine),
           ),
           padding: const EdgeInsets.all(8),
           child: SvgPicture.asset(
             rideCategoryIcon(_ride.category),
-            colorFilter: const ColorFilter.mode(_ink, BlendMode.srcIn),
+            colorFilter: ColorFilter.mode(
+              MoveraTokens.of(context).detailInk,
+              BlendMode.srcIn,
+            ),
           ),
         ),
         14.width,
@@ -323,8 +324,8 @@ class _LegacyRideHistoryDetailState extends State<LegacyRideHistoryDetail> {
             children: [
               Text(
                 _when,
-                style: const TextStyle(
-                  color: _ink,
+                style: TextStyle(
+                  color: MoveraTokens.of(context).detailInk,
                   fontSize: 17,
                   fontWeight: FontWeight.w800,
                 ),
@@ -342,13 +343,17 @@ class _LegacyRideHistoryDetailState extends State<LegacyRideHistoryDetail> {
                       vertical: 3,
                     ),
                     decoration: BoxDecoration(
-                      color: completed ? _doneFill : _tile,
+                      color: completed
+                          ? MoveraTokens.of(context).legacyDoneFill
+                          : MoveraTokens.of(context).detailTile,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
                       tripOutcomeText(_ride.status),
                       style: TextStyle(
-                        color: completed ? _done : _ink,
+                        color: completed
+                            ? MoveraTokens.of(context).legacyDone
+                            : MoveraTokens.of(context).detailInk,
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
                       ),
@@ -356,8 +361,8 @@ class _LegacyRideHistoryDetailState extends State<LegacyRideHistoryDetail> {
                   ),
                   Text(
                     categoryNameText(_ride.category),
-                    style: const TextStyle(
-                      color: _muted,
+                    style: TextStyle(
+                      color: MoveraTokens.of(context).detailMuted,
                       fontSize: 13.5,
                       fontWeight: FontWeight.w600,
                     ),
@@ -385,7 +390,7 @@ class _LegacyRideHistoryDetailState extends State<LegacyRideHistoryDetail> {
                 width: ResSize.w * 32,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AppColor.liteBlue,
+                  color: MoveraTokens.of(context).legacyTile,
                 ),
                 child: Center(
                   child: Image.asset(
@@ -399,7 +404,7 @@ class _LegacyRideHistoryDetailState extends State<LegacyRideHistoryDetail> {
                   dashLength: 3,
                   dashGapLength: 3,
                   lineThickness: 1.4,
-                  dashColor: AppColor.black,
+                  dashColor: MoveraTokens.of(context).textBlack,
                   direction: Axis.vertical,
                 ),
               ),
@@ -408,7 +413,7 @@ class _LegacyRideHistoryDetailState extends State<LegacyRideHistoryDetail> {
                 width: ResSize.w * 32,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AppColor.liteBlue,
+                  color: MoveraTokens.of(context).legacyTile,
                 ),
                 child: Center(
                   child: Image.asset(AppAssets.arrowUp, height: ResSize.h * 16),
@@ -429,7 +434,7 @@ class _LegacyRideHistoryDetailState extends State<LegacyRideHistoryDetail> {
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     text: tr.pickupFrom,
-                    color: const Color(0xffA3A3A3),
+                    color: MoveraTokens.of(context).legacyLabel,
                   ),
                   Row(
                     children: [
@@ -438,7 +443,7 @@ class _LegacyRideHistoryDetailState extends State<LegacyRideHistoryDetail> {
                           text: compactAddress(_ride.pickup),
                           fontSize: 14,
                           fontWeight: FontWeight.w800,
-                          color: AppColor.title,
+                          color: MoveraTokens.of(context).legacyTitle,
                         ),
                       ),
                     ],
@@ -453,7 +458,7 @@ class _LegacyRideHistoryDetailState extends State<LegacyRideHistoryDetail> {
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     text: tr.dropOffLocation,
-                    color: const Color(0xffA3A3A3),
+                    color: MoveraTokens.of(context).legacyLabel,
                   ),
                   Row(
                     children: [
@@ -462,7 +467,7 @@ class _LegacyRideHistoryDetailState extends State<LegacyRideHistoryDetail> {
                           text: compactAddress(_ride.dropoff),
                           fontSize: 14,
                           fontWeight: FontWeight.w800,
-                          color: AppColor.title,
+                          color: MoveraTokens.of(context).legacyTitle,
                         ),
                       ),
                     ],
@@ -483,7 +488,7 @@ class _LegacyRideHistoryDetailState extends State<LegacyRideHistoryDetail> {
         Expanded(
           child: TextWidget(
             text: label,
-            color: AppColor.subtitle,
+            color: MoveraTokens.of(context).legacySubtitle,
             fontSize: 16,
             fontWeight: fwBold,
           ),
@@ -495,7 +500,7 @@ class _LegacyRideHistoryDetailState extends State<LegacyRideHistoryDetail> {
               if (paymentIcon && value != '—') ...[
                 Image.asset(
                   AppAssets.wallet2,
-                  color: AppColor.title,
+                  color: MoveraTokens.of(context).legacyTitle,
                   height: 22,
                 ),
                 const SizedBox(width: 6),
@@ -503,7 +508,7 @@ class _LegacyRideHistoryDetailState extends State<LegacyRideHistoryDetail> {
               Expanded(
                 child: TextWidget(
                   text: value,
-                  color: AppColor.title,
+                  color: MoveraTokens.of(context).legacyTitle,
                   textAlign: TextAlign.end,
                   fontSize: 16,
                   fontWeight: fwBold,
@@ -531,7 +536,7 @@ class _LegacyRideHistoryDetailState extends State<LegacyRideHistoryDetail> {
               Expanded(
                 child: TextWidget(
                   text: tr.passenger,
-                  color: AppColor.subtitle,
+                  color: MoveraTokens.of(context).legacySubtitle,
                   fontSize: 16,
                   fontWeight: fwBold,
                 ),
@@ -544,7 +549,7 @@ class _LegacyRideHistoryDetailState extends State<LegacyRideHistoryDetail> {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   textAlign: TextAlign.end,
                   nameStyle: TextStyle(
-                    color: AppColor.title,
+                    color: MoveraTokens.of(context).legacyTitle,
                     fontSize: 16,
                     fontWeight: fwBold,
                   ),
@@ -577,7 +582,7 @@ class _LegacyRideHistoryDetailState extends State<LegacyRideHistoryDetail> {
             child: TextWidget(
               key: const ValueKey<String>('history-detail-paid-by-card'),
               text: tr.paidByCardCollectNothing,
-              color: const Color(0xFF1C7C54),
+              color: MoveraTokens.of(context).detailGreen,
               textAlign: TextAlign.end,
               fontSize: 14,
               fontWeight: fwBold,
@@ -621,8 +626,8 @@ class _LegacyRideHistoryDetailState extends State<LegacyRideHistoryDetail> {
                   ? tr.settledInYourNextPayout
                   : tr.cashMatchedYourEarnings,
               key: const ValueKey<String>('history-owed-note'),
-              style: const TextStyle(
-                color: Color(0xFF7D898F),
+              style: TextStyle(
+                color: MoveraTokens.of(context).legacyNote,
                 fontSize: 12.5,
                 fontWeight: FontWeight.w600,
               ),

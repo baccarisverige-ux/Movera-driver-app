@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/core/history/driver_trip_details.dart';
 import 'package:movera/core/history/trip_history.dart';
 import 'package:movera/core/history/trip_path.dart';
@@ -109,7 +110,7 @@ class _DriverRideHistoryDetailState extends State<DriverRideHistoryDetail> {
   Widget _frame({required bool failed}) {
     final safe = MediaQuery.paddingOf(context);
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: MoveraTokens.of(context).surfaceRaised,
       body: Padding(
         padding: EdgeInsets.fromLTRB(20, safe.top + 8, 20, safe.bottom + 16),
         child: Column(
@@ -131,8 +132,8 @@ class _DriverRideHistoryDetailState extends State<DriverRideHistoryDetail> {
                         Text(
                           tr.tripDetailsCouldNotLoad,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: Color(0xFF7C868D),
+                          style: TextStyle(
+                            color: MoveraTokens.of(context).detailMuted,
                             fontSize: 14,
                           ),
                         ),

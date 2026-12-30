@@ -4,7 +4,12 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
+import 'package:movera/core/history/trip_history.dart';
+import 'package:movera/core/safety/ride_check.dart';
+import 'package:movera/presentation/driver/ride%20history/history%20detail/history_detail_legacy.dart';
 import 'package:movera/core/appearance/driver_appearance.dart';
 import 'package:movera/core/safety/sos_contacts_sms.dart';
 import 'package:movera/presentation/driver/auth/biometric/biometric_screens_io.dart';
@@ -26,6 +31,7 @@ import 'package:movera/widgets/movera_app_theme.dart';
 import 'package:movera/widgets/movera_dialog_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../integration_test/headless_map_platform.dart';
 import '../auth/biometric_sign_in_v0_18_189_test.dart' show World;
 import '../design/design_pages_harness.dart';
 import 'contrast_harness.dart';
@@ -44,19 +50,19 @@ void main() {
 
   setUpAll(() async {
     await loadDesignFonts();
-    if (shots != null) {
-      final roboto = FontLoader('Roboto');
-      for (final w in ['400', '500', '600']) {
-        roboto.addFont(
-          Future.value(
-            ByteData.sublistView(
-              File('assets/fonts/inter/Inter-$w.ttf').readAsBytesSync(),
-            ),
+    // Words in the default font get real letters (Inter), not the test
+    // font's solid blocks, so the light share counts what a phone shows.
+    final roboto = FontLoader('Roboto');
+    for (final w in ['400', '500', '600']) {
+      roboto.addFont(
+        Future.value(
+          ByteData.sublistView(
+            File('assets/fonts/inter/Inter-$w.ttf').readAsBytesSync(),
           ),
-        );
-      }
-      await roboto.load();
+        ),
+      );
     }
+    await roboto.load();
   });
   setUp(() => SharedPreferences.setMockInitialValues({}));
   _webShell();
@@ -315,6 +321,54 @@ void main() {
     );
   });
 
+  testWidgets('the demo trip page (offline) with a Ride check', (t) async {
+    final maps = GoogleMapsFlutterPlatform.instance;
+    GoogleMapsFlutterPlatform.instance = HeadlessMapPlatform();
+    addTearDown(() => GoogleMapsFlutterPlatform.instance = maps);
+    final at = DateTime(2026, 12, 14, 12, 22);
+    await t.runAsync(poppinsFromInter);
+    await expectBothModes(
+      t,
+      'g7-demo-trip',
+      () => ScreenUtilInit(
+        designSize: const Size(375, 812),
+        builder: (_, _) => LegacyRideHistoryDetail(
+          record: const TripHistoryRecord(
+            tripId: 'demo-trip',
+            riderName: 'Anna',
+            whenLabel: '14/12/2026, 12:05',
+            pickup: 'Storgatan 1, Södertälje',
+            dropoff: 'Stationsvägen 2, Södertälje',
+            fare: '150,00 kr',
+            category: 'Comfort',
+            paymentMethod: 'Cash',
+            cashCollected: '250,00 kr',
+            owedToMovera: '90,00 kr',
+          ),
+          loadRideChecks: (_) async => [
+            RideCheckRecord(
+              id: 'RC-1',
+              tripId: 'demo-trip',
+              trigger: RideCheckTrigger.longStop,
+              reason: 'Long stop',
+              openedAt: at,
+              answers: [
+                RideCheckAnswer(
+                  question: RideCheckAnswer.first,
+                  answer: 'OK',
+                  at: at,
+                ),
+              ],
+              answeredAt: at,
+            ),
+          ],
+          loadPath: (_) async => null,
+          loadTip: (_) async => null,
+        ),
+      ),
+    );
+  });
+
   testWidgets('Emergency contacts', (t) async {
     SosContactsSmsConfig.current = const SosContactsSmsConfig(
       on: true,
@@ -382,6 +436,43 @@ const _lightAllowed = <String, double>{
 /// LIGHT, below 4.5:1 today (icons 3:1). Kept: light as it is today; owner
 /// decides. 'picture: text' -> (ratio today, colours).
 const _lightToday = <String, (double, String)>{
+  'g7-demo-trip: Cash collected': (
+    3.19,
+    "the old demo trip page's grey #909090 on white",
+  ),
+  'g7-demo-trip: Payment Method': (
+    3.19,
+    "the old demo trip page's grey #909090 on white",
+  ),
+  'g7-demo-trip: Ride Type': (
+    3.19,
+    "the old demo trip page's grey #909090 on white",
+  ),
+  'g7-demo-trip: Tip': (3.19, "the old demo trip page's grey #909090 on white"),
+  'g7-demo-trip: You owe Movera': (
+    3.19,
+    "the old demo trip page's grey #909090 on white",
+  ),
+  'g7-demo-trip: Your earnings': (
+    3.19,
+    "the old demo trip page's grey #909090 on white",
+  ),
+  'g7-demo-trip: Comfort': (
+    3.72,
+    "the old demo trip page's grey #7C868D on white",
+  ),
+  'g7-demo-trip: Pickup from': (
+    2.52,
+    "the old demo trip page's grey #A3A3A3 on white",
+  ),
+  'g7-demo-trip: Drop off location': (
+    2.52,
+    "the old demo trip page's grey #A3A3A3 on white",
+  ),
+  'g7-demo-trip: Settled in your next payout': (
+    3.59,
+    "the old demo trip page's grey #7D898F on white",
+  ),
   'g7-accessibility: The screen flashes when a request arrives.': (
     4.19,
     'kit textSecond #777C86 on white',

@@ -1,4 +1,9 @@
 import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -289,4 +294,49 @@ Future<DriverLegal> legalTexts() async {
   );
   await legal.start(country: 'SE');
   return legal;
+}
+
+/// The old TextWidget asks google_fonts for Poppins, which a test cannot
+/// fetch. This lays the Inter test font on this machine under the names
+/// google_fonts looks for first (its device font folder), so the old pages
+/// draw words in tests. Only the test's own temporary folder is written.
+Future<void> poppinsFromInter() async {
+  final config = File('.dart_tool/package_config.json');
+  final packages =
+      (jsonDecode(config.readAsStringSync()) as Map)['packages'] as List;
+  final fonts = packages.cast<Map>().firstWhere(
+    (p) => p['name'] == 'google_fonts',
+  );
+  final root = config.uri.resolve('${fonts['rootUri']}/');
+  final source = File.fromUri(
+    root.resolve('lib/src/google_fonts_parts/part_p.dart'),
+  ).readAsStringSync();
+  final start = source.indexOf('static TextStyle poppins(');
+  final block = source.substring(
+    start,
+    source.indexOf('return googleFontsTextStyle(', start),
+  );
+  final folder = Directory.systemTemp.createTempSync('poppins');
+  final inter = File('assets/fonts/inter/Inter-600.ttf').readAsBytesSync();
+  final entry = RegExp(
+    r'FontWeight\.w(\d)00,\s*fontStyle: FontStyle\.(\w+),\s*\): GoogleFontsFile\(\s*'
+    r"'([0-9a-f]+)'",
+  );
+  for (final m in entry.allMatches(block)) {
+    final weight = m.group(1)!, style = m.group(2)!, hash = m.group(3)!;
+    final variant = weight == '4'
+        ? (style == 'normal' ? 'regular' : 'italic')
+        : '${weight}00${style == 'normal' ? '' : style}';
+    File('${folder.path}/Poppins_${variant}_$hash.ttf').writeAsBytesSync(inter);
+  }
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      .setMockMethodCallHandler(
+        const MethodChannel('plugins.flutter.io/path_provider'),
+        (call) async => folder.path,
+      );
+  // Loaded now (real time): during a pumped frame the read would wait.
+  for (final weight in FontWeight.values) {
+    GoogleFonts.poppins(fontWeight: weight);
+  }
+  await GoogleFonts.pendingFonts();
 }

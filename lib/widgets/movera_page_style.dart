@@ -282,6 +282,23 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     required this.ridePillGreenText,
     required this.rideRailDots,
     required this.schedNoteBody,
+    required this.historyTabs,
+    required this.detailInk,
+    required this.detailMuted,
+    required this.detailTile,
+    required this.detailLine,
+    required this.detailChip,
+    required this.detailGreen,
+    required this.detailRed,
+    required this.detailRail,
+    required this.legacyTitle,
+    required this.legacySubtitle,
+    required this.legacyLabel,
+    required this.legacyNote,
+    required this.legacyTile,
+    required this.legacyDivider,
+    required this.legacyDone,
+    required this.legacyDoneFill,
     required this.nextBlue,
   });
 
@@ -795,6 +812,57 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
   /// G7: the small words of the Good to know notes.
   final Color schedNoteBody;
 
+  /// G7: the Today / Week / Month switch of Earnings & history.
+  final Color historyTabs;
+
+  /// G7: the words of trip details and the cash sheet.
+  final Color detailInk;
+
+  /// G7: the small words of trip details.
+  final Color detailMuted;
+
+  /// G7: the grey tiles of trip details.
+  final Color detailTile;
+
+  /// G7: the lines of trip details.
+  final Color detailLine;
+
+  /// G7: the chips of trip details.
+  final Color detailChip;
+
+  /// G7: green words in trip details (dark: lifted to 4.5:1).
+  final Color detailGreen;
+
+  /// G7: red words of a past Ride Check in trip details (dark: lifted to 4.5:1; not a live safety red).
+  final Color detailRed;
+
+  /// G7: the thin line from pickup to drop-off (decoration).
+  final Color detailRail;
+
+  /// G7: the demo trip page (history_detail_legacy) titles.
+  final Color legacyTitle;
+
+  /// G7: the demo trip page small words.
+  final Color legacySubtitle;
+
+  /// G7: the demo trip page Pickup / Drop-off labels.
+  final Color legacyLabel;
+
+  /// G7: the demo trip page payout note.
+  final Color legacyNote;
+
+  /// G7: the demo trip page light-blue tiles.
+  final Color legacyTile;
+
+  /// G7: the demo trip page band between parts.
+  final Color legacyDivider;
+
+  /// G7: the demo trip page Completed words (dark: lifted to 4.5:1).
+  final Color legacyDone;
+
+  /// G7: the demo trip page Completed chip.
+  final Color legacyDoneFill;
+
   /// The next-trip card's icon. Dark: PROPOSAL (hue lifted to 4.5:1).
   final Color nextBlue;
 
@@ -979,6 +1047,23 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
     Color? ridePillGreenText,
     Color? rideRailDots,
     Color? schedNoteBody,
+    Color? historyTabs,
+    Color? detailInk,
+    Color? detailMuted,
+    Color? detailTile,
+    Color? detailLine,
+    Color? detailChip,
+    Color? detailGreen,
+    Color? detailRed,
+    Color? detailRail,
+    Color? legacyTitle,
+    Color? legacySubtitle,
+    Color? legacyLabel,
+    Color? legacyNote,
+    Color? legacyTile,
+    Color? legacyDivider,
+    Color? legacyDone,
+    Color? legacyDoneFill,
     Color? nextBlue,
   }) {
     return MoveraTokens(
@@ -1152,6 +1237,23 @@ class MoveraTokens extends ThemeExtension<MoveraTokens> {
       ridePillGreenText: ridePillGreenText ?? this.ridePillGreenText,
       rideRailDots: rideRailDots ?? this.rideRailDots,
       schedNoteBody: schedNoteBody ?? this.schedNoteBody,
+      historyTabs: historyTabs ?? this.historyTabs,
+      detailInk: detailInk ?? this.detailInk,
+      detailMuted: detailMuted ?? this.detailMuted,
+      detailTile: detailTile ?? this.detailTile,
+      detailLine: detailLine ?? this.detailLine,
+      detailChip: detailChip ?? this.detailChip,
+      detailGreen: detailGreen ?? this.detailGreen,
+      detailRed: detailRed ?? this.detailRed,
+      detailRail: detailRail ?? this.detailRail,
+      legacyTitle: legacyTitle ?? this.legacyTitle,
+      legacySubtitle: legacySubtitle ?? this.legacySubtitle,
+      legacyLabel: legacyLabel ?? this.legacyLabel,
+      legacyNote: legacyNote ?? this.legacyNote,
+      legacyTile: legacyTile ?? this.legacyTile,
+      legacyDivider: legacyDivider ?? this.legacyDivider,
+      legacyDone: legacyDone ?? this.legacyDone,
+      legacyDoneFill: legacyDoneFill ?? this.legacyDoneFill,
       nextBlue: nextBlue ?? this.nextBlue,
     );
   }

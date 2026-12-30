@@ -499,7 +499,9 @@ class _DriverRideHistoryState extends State<DriverRideHistory> {
         MoveraInset(
           child: LabelBesideOrUnder(
             label: tr.latestRides,
-            labelStyle: MoveraPageText.section,
+            labelStyle: MoveraPageText.section.copyWith(
+              color: MoveraTokens.of(context).label,
+            ),
             besideWidth: 16 + textWidth(context, tr.allRides, _allRidesStyle),
             under: Align(
               alignment: AlignmentDirectional.centerStart,
@@ -512,7 +514,9 @@ class _DriverRideHistoryState extends State<DriverRideHistory> {
                     header: true,
                     child: KeepWordsText(
                       tr.latestRides,
-                      style: MoveraPageText.section,
+                      style: MoveraPageText.section.copyWith(
+                        color: MoveraTokens.of(context).label,
+                      ),
                     ),
                   ),
                 ),
@@ -599,14 +603,18 @@ class _DriverRideHistoryState extends State<DriverRideHistory> {
         IconButton(
           key: const ValueKey('history-month-back'),
           tooltip: tr.historyMonthBack,
-          icon: const Icon(Icons.chevron_left, color: MoveraPageColors.ink),
+          icon: Icon(Icons.chevron_left, color: MoveraTokens.of(context).text),
           onPressed: () => _stepMonth(1),
         ),
         Expanded(
           child: KeepWordsText(
             _periodLabel,
             textAlign: TextAlign.center,
-            style: MoveraPageText.style(15.6, weight: FontWeight.w500),
+            style: MoveraPageText.style(
+              15.6,
+              color: MoveraTokens.of(context).text,
+              weight: FontWeight.w500,
+            ),
           ),
         ),
         IconButton(
@@ -615,8 +623,8 @@ class _DriverRideHistoryState extends State<DriverRideHistory> {
           icon: Icon(
             Icons.chevron_right,
             color: _monthsBack == 0
-                ? MoveraPageColors.switchOff
-                : MoveraPageColors.ink,
+                ? MoveraTokens.of(context).switchOff
+                : MoveraTokens.of(context).text,
           ),
           onPressed: _monthsBack == 0 ? null : () => _stepMonth(-1),
         ),
@@ -624,10 +632,10 @@ class _DriverRideHistoryState extends State<DriverRideHistory> {
     );
   }
 
-  static final _allRidesStyle = MoveraPageText.style(
+  TextStyle get _allRidesStyle => MoveraPageText.style(
     15.6,
     weight: FontWeight.w500,
-    color: MoveraPageColors.blueText,
+    color: MoveraTokens.of(context).brandText,
   );
 
   Widget _allRidesButton() => TextButton(
@@ -636,7 +644,7 @@ class _DriverRideHistoryState extends State<DriverRideHistory> {
     style: TextButton.styleFrom(
       minimumSize: const Size(44, 44),
       padding: const EdgeInsets.symmetric(horizontal: 0),
-      foregroundColor: MoveraPageColors.blueText,
+      foregroundColor: MoveraTokens.of(context).brandText,
     ),
     child: Text(tr.allRides, style: _allRidesStyle),
   );
@@ -653,10 +661,10 @@ class _DriverRideHistoryState extends State<DriverRideHistory> {
         Positioned.fill(
           top: _tabsTouchExtra,
           bottom: _tabsTouchExtra,
-          child: const DecoratedBox(
+          child: DecoratedBox(
             decoration: BoxDecoration(
-              color: Color(0xFFE3E5EA),
-              borderRadius: BorderRadius.all(Radius.circular(99)),
+              color: MoveraTokens.of(context).historyTabs,
+              borderRadius: const BorderRadius.all(Radius.circular(99)),
             ),
           ),
         ),
@@ -714,7 +722,7 @@ class _DriverRideHistoryState extends State<DriverRideHistory> {
               width: double.infinity,
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: MoveraTokens.of(context).surfaceRaised,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Stack(
@@ -727,7 +735,7 @@ class _DriverRideHistoryState extends State<DriverRideHistory> {
                         width: 17,
                         height: 17,
                         decoration: BoxDecoration(
-                          color: MoveraPageColors.icon,
+                          color: MoveraTokens.of(context).icon,
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: const Icon(
@@ -745,6 +753,7 @@ class _DriverRideHistoryState extends State<DriverRideHistory> {
                         textAlign: TextAlign.center,
                         style: MoveraPageText.style(
                           19.5,
+                          color: MoveraTokens.of(context).text,
                           weight: FontWeight.w600,
                           line: 24,
                         ),
@@ -752,7 +761,11 @@ class _DriverRideHistoryState extends State<DriverRideHistory> {
                       KeepWordsText(
                         '$_totalLabel · $_periodLabel',
                         textAlign: TextAlign.center,
-                        style: MoveraPageText.style(13, line: 18),
+                        style: MoveraPageText.style(
+                          13,
+                          color: MoveraTokens.of(context).text,
+                          line: 18,
+                        ),
                       ),
                       const SizedBox(height: 14),
                       MoveraButton(
@@ -768,7 +781,10 @@ class _DriverRideHistoryState extends State<DriverRideHistory> {
                 ],
               ),
             ),
-            CustomPaint(size: const Size(22, 7), painter: _CardPoint()),
+            CustomPaint(
+              size: const Size(22, 7),
+              painter: _CardPoint(MoveraTokens.of(context).surfaceRaised),
+            ),
           ],
         ),
       ),
@@ -778,11 +794,11 @@ class _DriverRideHistoryState extends State<DriverRideHistory> {
   /// "Online … • N rides" under the card, with the car mark.
   Widget _buildOnlineLine() => Column(
     children: [
-      const ExcludeSemantics(
+      ExcludeSemantics(
         child: MoveraPageIcon(
           MoveraIcon.taxi,
           size: 28,
-          color: MoveraPageColors.blue,
+          color: MoveraTokens.of(context).brand,
         ),
       ),
       const SizedBox(height: 6),
@@ -791,7 +807,10 @@ class _DriverRideHistoryState extends State<DriverRideHistory> {
           '${tr.online} $_periodHours  •  $_periodRides ${tr.rides.toLowerCase()}',
           textKey: const ValueKey<String>('history-online-line'),
           textAlign: TextAlign.center,
-          style: MoveraPageText.style(15.6, color: MoveraPageColors.second),
+          style: MoveraPageText.style(
+            15.6,
+            color: MoveraTokens.of(context).textSecond,
+          ),
         ),
       ),
     ],
@@ -852,8 +871,11 @@ class _DriverRideHistoryState extends State<DriverRideHistory> {
             style: MoveraPageText.style(
               15,
               color: _live != null
-                  ? MoveraPageColors.ink
-                  : CashBalanceSheet.colorFor(balance.first.minorUnits),
+                  ? MoveraTokens.of(context).text
+                  : CashBalanceSheet.colorFor(
+                      context,
+                      balance.first.minorUnits,
+                    ),
             ),
           ),
           const SizedBox(width: 8),
@@ -867,6 +889,11 @@ class _DriverRideHistoryState extends State<DriverRideHistory> {
 
 /// The small point under the card, towards the car mark.
 class _CardPoint extends CustomPainter {
+  const _CardPoint(this.color);
+
+  /// The card's ground (MoveraTokens surfaceRaised).
+  final Color color;
+
   @override
   void paint(Canvas canvas, Size size) {
     canvas.drawPath(
@@ -875,12 +902,12 @@ class _CardPoint extends CustomPainter {
         ..lineTo(size.width / 2, size.height)
         ..lineTo(size.width, 0)
         ..close(),
-      Paint()..color = Colors.white,
+      Paint()..color = color,
     );
   }
 
   @override
-  bool shouldRepaint(_CardPoint oldDelegate) => false;
+  bool shouldRepaint(_CardPoint oldDelegate) => oldDelegate.color != color;
 }
 
 /// 3A item 2: the tabs' touch area reaches this far above and below the
@@ -922,7 +949,9 @@ class _PeriodButton extends StatelessWidget {
                 alignment: Alignment.center,
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
                 decoration: BoxDecoration(
-                  color: selected ? Colors.white : Colors.transparent,
+                  color: selected
+                      ? MoveraTokens.of(context).surfaceRaised
+                      : Colors.transparent,
                   borderRadius: BorderRadius.circular(99),
                 ),
                 child: KeepWordsText(
@@ -931,7 +960,7 @@ class _PeriodButton extends StatelessWidget {
                   style: MoveraPageText.style(
                     15.6,
                     weight: selected ? FontWeight.w600 : FontWeight.w400,
-                    color: MoveraPageColors.ink,
+                    color: MoveraTokens.of(context).text,
                   ),
                 ),
               ),
@@ -970,7 +999,7 @@ class _HistoryRideCard extends StatelessWidget {
           height: 51,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: MoveraPageColors.body,
+            color: MoveraTokens.of(context).surface,
             borderRadius: BorderRadius.circular(8),
           ),
           child: const MoveraPageIcon(MoveraIcon.taxi, size: 27),
@@ -981,7 +1010,12 @@ class _HistoryRideCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          KeepWordsText(line, style: MoveraPageText.second),
+          KeepWordsText(
+            line,
+            style: MoveraPageText.second.copyWith(
+              color: MoveraTokens.of(context).textSecond,
+            ),
+          ),
           // cardPayments.driverApp: the ride list says "Paid by card –
           // collect nothing".
           if (ride.record.paidByCard)
@@ -991,19 +1025,30 @@ class _HistoryRideCard extends StatelessWidget {
                     PaidInApp.of(ride.record.tripId),
               ),
               textKey: const ValueKey<String>('history-row-paid-by-card'),
-              style: MoveraPageText.style(13, color: MoveraPageColors.green),
+              style: MoveraPageText.style(
+                13,
+                color: MoveraTokens.of(context).success,
+              ),
             ),
           if (!compact)
             KeepWordsText(
               tripOutcomeText(ride.status),
-              style: MoveraPageText.second,
+              style: MoveraPageText.second.copyWith(
+                color: MoveraTokens.of(context).textSecond,
+              ),
             ),
         ],
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(ride.earnings, style: MoveraPageText.style(15.6)),
+          Text(
+            ride.earnings,
+            style: MoveraPageText.style(
+              15.6,
+              color: MoveraTokens.of(context).text,
+            ),
+          ),
           const SizedBox(width: 8),
           const MoveraStrokeIcon.chevron(),
         ],

@@ -218,6 +218,23 @@ void main() {
     expect(l.ridePillGreenText, const Color(0xFF256B41));
     expect(l.rideRailDots, const Color(0xFFC4C8D0));
     expect(l.schedNoteBody, const Color(0xFF6B717B));
+    expect(l.historyTabs, const Color(0xFFE3E5EA));
+    expect(l.detailInk, const Color(0xFF1F2933));
+    expect(l.detailMuted, const Color(0xFF7C868D));
+    expect(l.detailTile, const Color(0xFFF4F5F6));
+    expect(l.detailLine, const Color(0xFFECEEF0));
+    expect(l.detailChip, const Color(0xFFF1F2F3));
+    expect(l.detailGreen, const Color(0xFF1C7C54));
+    expect(l.detailRed, const Color(0xFFC2453A));
+    expect(l.detailRail, const Color(0xFFB8BEC2));
+    expect(l.legacyTitle, const Color(0xFF333333));
+    expect(l.legacySubtitle, const Color(0xFF909090));
+    expect(l.legacyLabel, const Color(0xFFA3A3A3));
+    expect(l.legacyNote, const Color(0xFF7D898F));
+    expect(l.legacyTile, const Color(0xFFF3F6FB));
+    expect(l.legacyDivider, const Color(0xFFF9F9F9));
+    expect(l.legacyDone, const Color(0xFF05663F));
+    expect(l.legacyDoneFill, const Color(0xFFE6F4EC));
   });
 
   test('the light theme is the old theme plus the light tokens', () {
@@ -275,6 +292,15 @@ void main() {
       'dialogMuted': d.dialogMuted,
       'bioRowInk': d.bioRowInk,
       'mapWords': d.mapWords,
+      'legacyDone': d.legacyDone,
+      'legacyNote': d.legacyNote,
+      'legacyLabel': d.legacyLabel,
+      'legacySubtitle': d.legacySubtitle,
+      'legacyTitle': d.legacyTitle,
+      'detailRed': d.detailRed,
+      'detailGreen': d.detailGreen,
+      'detailMuted': d.detailMuted,
+      'detailInk': d.detailInk,
       'schedNoteBody': d.schedNoteBody,
       'ridePillGreenText': d.ridePillGreenText,
       'rideText': d.rideText,

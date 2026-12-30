@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
+import 'package:movera/styles/movera_map_palette.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:movera/widgets/large_text.dart';
@@ -33,7 +35,6 @@ class TripDetailsMapCard extends StatelessWidget {
   final Future<TripPath?> path;
 
   static const double height = 210;
-  static const Color _ink = Color(0xFF1F2933);
 
   /// The band's text, or null when there is nothing to show.
   static String? bandText(DriverTripDetails d) {
@@ -56,27 +57,32 @@ class TripDetailsMapCard extends StatelessWidget {
   };
 
   /// The route source pill ("Route not available", ...).
-  Widget _sourcePill(TripPath? line, {required bool large}) => Container(
-    key: const ValueKey<String>('trip-details-route-source'),
-    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(20),
-    ),
-    child: large
-        ? KeepWordsText(
-            chipText(line),
-            textAlign: TextAlign.center,
-            style: _pillStyle,
-          )
-        : Text(chipText(line), style: _pillStyle),
-  );
-
-  static const _pillStyle = TextStyle(
-    color: _ink,
-    fontSize: 12.5,
-    fontWeight: FontWeight.w700,
-  );
+  Widget _sourcePill(
+    BuildContext context,
+    TripPath? line, {
+    required bool large,
+  }) {
+    final style = TextStyle(
+      color: MoveraTokens.of(context).detailInk,
+      fontSize: 12.5,
+      fontWeight: FontWeight.w700,
+    );
+    return Container(
+      key: const ValueKey<String>('trip-details-route-source'),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: MoveraTokens.of(context).surfaceRaised,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: large
+          ? KeepWordsText(
+              chipText(line),
+              textAlign: TextAlign.center,
+              style: style,
+            )
+          : Text(chipText(line), style: style),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -88,8 +94,11 @@ class TripDetailsMapCard extends StatelessWidget {
       child: Container(
         height: height,
         width: double.infinity,
-        // The card's colour until the map tiles are drawn.
-        color: const Color(0xFFECEEEA),
+        // The card's colour until the map tiles are drawn (dark mode G7:
+        // the night map's land, as G3).
+        color: Theme.of(context).brightness == Brightness.dark
+            ? MoveraMapPalette.nightLand
+            : const Color(0xFFECEEEA),
         child: FutureBuilder<TripPath?>(
           future: path,
           builder: (context, snapshot) {
@@ -113,13 +122,13 @@ class TripDetailsMapCard extends StatelessWidget {
                           top: 12,
                           child: Align(
                             alignment: AlignmentDirectional.centerEnd,
-                            child: _sourcePill(line, large: true),
+                            child: _sourcePill(context, line, large: true),
                           ),
                         )
                       : Positioned(
                           right: 12,
                           top: 12,
-                          child: _sourcePill(line, large: false),
+                          child: _sourcePill(context, line, large: false),
                         ),
                 if (band != null)
                   Positioned(
@@ -136,7 +145,9 @@ class TripDetailsMapCard extends StatelessWidget {
                           constraints: isLargeText(context)
                               ? const BoxConstraints(minHeight: 36)
                               : null,
-                          color: Colors.white.withValues(alpha: 0.72),
+                          color: MoveraTokens.of(
+                            context,
+                          ).surfaceRaised.withValues(alpha: 0.72),
                           alignment: Alignment.center,
                           child: KeepWordsText(
                             band,
@@ -144,8 +155,8 @@ class TripDetailsMapCard extends StatelessWidget {
                             textKey: const ValueKey<String>(
                               'trip-details-band',
                             ),
-                            style: const TextStyle(
-                              color: _ink,
+                            style: TextStyle(
+                              color: MoveraTokens.of(context).detailInk,
                               fontSize: 13.5,
                               fontWeight: FontWeight.w700,
                             ),
