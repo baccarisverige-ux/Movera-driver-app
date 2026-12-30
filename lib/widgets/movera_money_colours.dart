@@ -13,7 +13,8 @@ import 'package:flutter/material.dart';
 /// - page ground: surface 111518; card ground: surfaceRaised 1C242C;
 /// - neutral tiles, chips, tracks, strips and lines: 303A3F;
 /// - tinted grounds: the dark token of that hue at 16 % over 1C242C;
-/// - dark text F1F2F7, grey text B4B8C0, light labels and hints 8E939C;
+/// - dark text F1F2F7, grey text B4B8C0, light labels and hints 8E939C
+///   (B4B8C0 where 8E939C does not reach 4.5:1);
 /// - owe / error DC665D, due 339C5D, blue text 058CFF, amber text C17B0C.
 ///
 /// Read them with `MoneyColours.of(context)`: the light or the dark set by
@@ -51,6 +52,7 @@ class MoneyColours {
     required this.statsSubtitle,
     required this.formHint,
     required this.statsDivider,
+    required this.statsDash,
     required this.bankStatusPillGrey,
     required this.bankStatusPillRed,
     required this.payoutLine,
@@ -154,6 +156,10 @@ class MoneyColours {
   /// The lines between Earning stats' rides.
   final Color statsDivider;
 
+  /// The dotted line from pickup to drop-off of Earning stats (a mark in
+  /// the ink colour).
+  final Color statsDash;
+
   /// The grey ground of the bank row's status pill (fixed).
   final Color bankStatusPillGrey;
 
@@ -218,6 +224,7 @@ class MoneyColours {
     statsSubtitle: Color(0xFF909090),
     formHint: Color(0xFFB4BBB8),
     statsDivider: Color(0xFF909090),
+    statsDash: Color(0xFF000000),
     bankStatusPillGrey: Color(0xFF6B7079),
     bankStatusPillRed: Color(0xFFC2352A),
     payoutLine: Color(0xFFECEEF0),
@@ -258,11 +265,13 @@ class MoneyColours {
     partsMuted: Color(0xFFB4B8C0),
     moneyRowValue: Color(0xFFB4B8C0),
     bankGreyText: Color(0xFFB4B8C0),
-    formMuted: Color(0xFF8E939C),
+    // 8E939C read 3.77:1 on the segment's 303A3F: B4B8C0 (Fable's rule).
+    formMuted: Color(0xFFB4B8C0),
     statsLabel: Color(0xFF8E939C),
     statsSubtitle: Color(0xFF8E939C),
     formHint: Color(0xFF8E939C),
     statsDivider: Color(0xFF303A3F),
+    statsDash: Color(0xFFF1F2F7),
     bankStatusPillGrey: Color(0xFF6B7079),
     bankStatusPillRed: Color(0xFFC2352A),
     payoutLine: Color(0xFF303A3F),

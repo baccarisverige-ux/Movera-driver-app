@@ -5,7 +5,6 @@ import 'package:movera/widgets/movera_money_colours.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:dotted_line/dotted_line.dart';
 import 'package:movera/constants/appassets.dart';
-import 'package:movera/constants/appcolors.dart';
 import 'package:movera/constants/appfontweight.dart';
 import 'package:movera/widgets/custom_text_widget.dart';
 import 'package:movera/widgets/responsive_size.dart';
@@ -298,7 +297,7 @@ class _EarningStatsScreenState extends State<EarningStatsScreen> {
                         dashLength: 3,
                         dashGapLength: 3,
                         lineThickness: 1.4,
-                        dashColor: AppColor.black,
+                        dashColor: c.statsDash,
                         direction: Axis.vertical,
                       ),
                     ),

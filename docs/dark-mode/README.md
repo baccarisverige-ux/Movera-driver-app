@@ -44,3 +44,39 @@ Every dark value is a **PROPOSAL** (the Fable's rule). Light is today's colour e
 - Page grey: #777C86 on white.
 - Reason card's warning orange: #E08A00 on white, 2.7:1.
 - Island label: #8F9197 on white.
+
+## G4 (earnings, payouts, wallet, bank)
+
+Each picture has a `-light.png` and a `-dark.png`. They come from `test/dark_mode/g4_money_screens_test.dart`. Run it with `DARK_SHOTS=<folder>` to make them again; CI does not make them.
+
+| Picture | Screen |
+|---|---|
+| `g4-wallet` | Wallet: the earnings card, what he owes Movera, cash, the two latest weeks, the payout account |
+| `g4-payouts` | Recent payouts |
+| `g4-payout-week-paid`, `g4-payout-week-waiting` | One payout week, paid with Other, and waiting |
+| `g4-year-statement` | Year statement for the tax office |
+| `g4-bank-stripe-none`, `g4-bank-stripe-active` | My bank in a Stripe zone: no bank yet, and bank added |
+| `g4-bank-typed-none`, `-in_review`, `-refused`, `-approved` | My bank where he types his bank: the four pill states |
+| `g4-bank-form` | The bank details form |
+| `g4-add-bank` | Add bank account (the older Sweden / International form) |
+| `g4-earning-stats` | Earnings preview (Analytics). It shows sample rides only; that sample data is not part of G4 |
+
+The money screens' own colours are in `lib/widgets/movera_money_colours.dart` (`MoneyColours`). Light is today's colour exactly. Every dark value is a **PROPOSAL** (the Fable's rules): for the owner, keep it or change it?
+
+**The same in both modes on purpose:**
+
+- The bank status pills: grey #6B7079 and red #C2352A ("Rejected"), with white words.
+- The blue page buttons (white on #058CFF, 3.39:1, as today).
+- The tick of Add bank account (#1FA463).
+- Earning stats' round pickup and drop-off marks and its map are pictures (PNG), drawn the same in both modes. Their dark blue reads weakly on the dark page.
+
+**Light texts that read below 4.5:1 today.** They are kept, as the rule says, and named in the test:
+
+- Page grey #777C86 on white, 4.19:1 (dates, "30 trips", "To be paid", "Paid out", "No payout account connected").
+- "Paid" #2F8F55 on white, 4.05:1; "Waiting" #B0700B on white, 4.06:1.
+- White on the blue button, 3.39:1 ("See more payouts", "Share", "Add bank", "Save details").
+- Add bank account: labels #8A9390 on white, 3.15:1; "International" #8A9390 on #F2F3F3, 2.84:1; empty-field hints #B4BBB8, 1.96:1.
+- Earning stats: second line #909090, 3.19:1; "Pickup from" and "Drop off location" #A3A3A3, 2.52:1.
+- Year statement's chevron glyph #B4B8C0, 1.99:1 (a decoration).
+
+Left for the last sweep: `WalletOldNextPayoutCard` (no screen uses it; its six colours stay).
