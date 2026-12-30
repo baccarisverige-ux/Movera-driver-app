@@ -441,28 +441,61 @@ These are the colours the guard (`test/dark_mode/hard_coded_colours_test.dart`) 
   Before the map exists, the Flutter loading ground is already night land
   1C242C.
 
-### Bug 2: Auto stayed light at night (Sweden, 18:40)
+### Bug 2: Auto stayed light at night, flipped, and started light
 
-- Cause: Auto read the sun only at the live reporter's fix (online drivers)
-  or the saved start position. On a fresh install, offline, neither exists,
-  and Auto fell back to the phone's own setting (light on the owner's phone).
+- Owner: Auto stayed light at 18:40; "sometimes dark sometimes white";
+  "dark, close and reopen: white again, then dark". His answer: always the
+  real sunset ("coucher de soleil"), never fixed hours, never the phone's
+  setting.
+- Cause: Auto read the sun only at the live reporter's fix or the start
+  position of this run. Without either (fresh install, offline, a reporter
+  restart, logout clearing the memory, every cold start before GPS) it fell
+  back to the phone's own setting, light on the owner's phone, and turned
+  dark only at the next minute tick with a position. So it flipped, and
+  every start showed light first.
 - Fix: Auto reads the sun at the first known of:
   1. the live reporter's fix;
   2. the start position of this run (`DriverStartPosition.cached`);
   3. Home's own GPS fix (memory only, nothing saved, no new permission);
-  4. the centre of the zone or country the phone already knows (the last
+  4. the last of 1-3 seen in this run: a fix lost later never sends Auto
+     back;
+  5. the centre of the zone or country the phone already knows (the last
      working zone, else the zone's, the last fix's or the phone region's
-     country: Sweden, France or Tunisia). Enough for sunset within about
-     half an hour. No city is made up for another country.
+     country: Sweden, France or Tunisia), enough for sunset within about
+     half an hour;
+  6. the point of the phone's time zone (`DriverAppearance.timeZonePoint`).
+  Auto never answers "the phone's setting" any more.
+- The time-zone point: the app has no time-zone NAME (no package for it;
+  none added), only the UTC offset. Longitude = 15 degrees per hour of the
+  zone's standard offset (the smaller of January's and July's, so the
+  summer hour is off); latitude = the centre of the app's default country
+  (Sweden unless the phone says France or Tunisia). Sunset moves 4 minutes
+  per degree: in the UTC+1 zone (longitude 15) Stockholm is about 12
+  minutes off, Tunis about 19, Paris about 50; the latitude adds more far
+  from the default country. Used only with no fix and no hint at all.
+- Before the first frame: `DriverAppearance.boot()` (main.dart, before
+  runApp) restores the pick, reads the saved start position from the
+  phone (0.8 s at most) and decides; if the pick does not load in time it
+  still decides by the sun. A night start is dark from its first frame.
 - Auto re-checks at once when a position first becomes known (a second
-  listener on `DriverStartPosition`; the live services keep `onMoved`)
-  and when the app comes back from the background. The minute timer
-  still runs while the app is open.
-- **PROPOSAL (for the owner):** only when nothing at all is known, the
-  phone's clock decides: dark from 18:00 to 07:00 local
-  (`DriverAppearance.isFallbackNight`). The phone's own light/dark
-  setting is no longer used by Auto.
-- The Settings row says only "Auto" / "Light" / "Dark", nothing about
-  following the phone, so its words stay.
-- Tests: `appearance_sources_test.dart`. Two older tests that pinned "no
-  position = the phone's setting" now pin the clock rule (owner's decision).
+  listener on `DriverStartPosition`; the live services keep `onMoved`) and
+  when the app comes back from the background. The minute timer still runs
+  while the app is open.
+- The 18:00-07:00 clock PROPOSAL of the first fix is gone (owner's answer).
+- Looked at for the flipping, clean: no screen or dialog forces light (each
+  local `Theme` copies the app's theme: home_top_edge, ride_sheet_style,
+  year_statement, upload_guide_screen, MoveraDialogTheme; one MaterialApp;
+  nothing reads `platformBrightness`); the status-bar styles set per screen
+  change only the bar's icons (G1); the web loading ground follows the
+  look the app last showed; the sun maths reads `toUtc()`.
+- Tests: `appearance_sources_test.dart`, `appearance_night_test.dart`
+  (stays dark through a lost fix, a new fix, pause and resume, 30 ticks; a
+  night cold start is dark from the first frame, with a saved position and
+  with only the time zone; dialogs and sheets read dark), and the walk
+  (`every_page_dark_test.dart`: inside all 33 pages one app, every Theme
+  and Material dark).
+- What only a phone can show: the native start screen (dark 111518 at
+  night, set by the phone's dark setting, not by Auto) handing over to the
+  first Flutter frame. The tests prove the first Flutter frame is dark;
+  on a phone set to light at night the start screen itself is still white
+  before that frame (the native screen cannot know the sun).

@@ -46,7 +46,7 @@ void main() {
     var now = night;
     DriverAppearance.clock = () => now;
     GeoPoint? live = stockholm;
-    await DriverAppearance.boot(live: () => live);
+    await t.runAsync(() => DriverAppearance.boot(live: () => live));
     final seen = <ThemeMode>[DriverAppearance.themeMode.value];
     void note() => seen.add(DriverAppearance.themeMode.value);
     DriverAppearance.themeMode.addListener(note);

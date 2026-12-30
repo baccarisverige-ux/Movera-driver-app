@@ -63,15 +63,20 @@ abstract final class DriverAppearance {
   /// The position Auto reads the sun at (TestFlight 123), the first known
   /// of: the live reporter's fix ([live], passed by main.dart), the start
   /// position of this run ([DriverStartPosition.cached]), Home's own GPS
-  /// fix ([noteHomeFix]), then the centre of the zone or country the phone
-  /// already knows ([coarsePosition], enough for sunset within about half
-  /// an hour). Null only when none is known. Nothing new is saved and no
-  /// permission is asked.
-  static GeoPoint? knownPosition({GeoPoint? live}) =>
-      _valid(live) ??
-      _valid(DriverStartPosition.cached) ??
-      _valid(_homeFix) ??
-      coarsePosition();
+  /// fix ([noteHomeFix]), the last of these three seen in this run (a fix
+  /// lost later never sends Auto back), then the centre of the zone or
+  /// country the phone already knows ([coarsePosition], enough for sunset
+  /// within about half an hour), and last the point of the phone's time
+  /// zone ([timeZonePoint]). Never null: Auto always follows the real sun
+  /// (owner, 30 Dec). Memory only: nothing new is saved, no permission.
+  static GeoPoint knownPosition({GeoPoint? live}) {
+    final precise =
+        _valid(live) ?? _valid(DriverStartPosition.cached) ?? _valid(_homeFix);
+    if (precise != null) _last = precise;
+    return _last ?? coarsePosition() ?? timeZonePoint(clock());
+  }
+
+  static GeoPoint? _last;
 
   static GeoPoint? _valid(GeoPoint? point) =>
       point != null && point.isValid ? point : null;
@@ -94,19 +99,53 @@ abstract final class DriverAppearance {
     return null;
   }
 
-  /// A point taken from the phone's time zone (seam: nothing yet).
-  static GeoPoint? timeZonePoint(
+  /// The last source, when nothing else is known (TestFlight 123, owner:
+  /// "the real sunset"): a point from the phone's time zone. The app has no
+  /// time-zone NAME (no package for it), only the UTC offset, so this is
+  /// the offset kind: longitude = 15 degrees per hour of the zone's
+  /// STANDARD offset (the smaller of January's and July's, so the summer
+  /// hour is taken off), latitude = the centre of the app's default country
+  /// (Sweden unless the phone says France or Tunisia).
+  ///
+  /// How far off: sunset moves 4 minutes per degree of longitude. In the
+  /// Central European zone (UTC+1, longitude 15): Stockholm (18.1) about
+  /// 12 minutes, Tunis (10.2) about 19 minutes, Paris (2.4) about 50
+  /// minutes; the latitude adds more far from the default country. Used
+  /// only with no fix and no country or zone hint at all.
+  static GeoPoint timeZonePoint(
     DateTime now, {
     Duration Function(DateTime local)? offsetAt,
-  }) => null;
+  }) {
+    final offset = offsetAt ?? (DateTime local) => local.timeZoneOffset;
+    final year = now.toLocal().year;
+    final january = offset(DateTime(year));
+    final july = offset(DateTime(year, 7));
+    final standard = january < july ? january : july;
+    final longitude = (standard.inMinutes / 60 * 15).clamp(-180.0, 180.0);
+    final country =
+        DriverStartCentre.countries[defaultPhoneCountry().iso] ??
+        DriverStartCentre.stockholm;
+    return GeoPoint(country.latitude, longitude);
+  }
 
-  /// main.dart, before runApp: Auto decided before the first frame.
+  /// main.dart, before runApp: the pick restored and Auto decided with the
+  /// best source known at once (the saved start position read from the
+  /// phone, short wait; else the hints; else the time zone), so a night
+  /// start is dark from its first frame (TestFlight 123).
   static Future<void> boot({GeoPoint? Function()? live}) async {
     position = () => knownPosition(live: live?.call());
     try {
+      await DriverStartPosition.load().timeout(
+        const Duration(milliseconds: 800),
+      );
+    } catch (_) {
+      // No saved position in time: the hints or the time zone decide.
+    }
+    try {
       await start().timeout(const Duration(seconds: 2));
     } catch (_) {
-      // Auto stays.
+      // The pick did not load in time: Auto, still by the sun.
+      refresh();
     }
   }
 
@@ -130,9 +169,8 @@ abstract final class DriverAppearance {
   }
 
   /// The ThemeMode for [pick] at [now]. Auto: dark from sunset to sunrise at
-  /// [position]. With no position known at all, the phone's clock: dark
-  /// from 18:00 to 07:00 local ([isFallbackNight], PROPOSAL, TestFlight
-  /// 123), never the phone's own setting.
+  /// [position], else at the time-zone point ([timeZonePoint]); never the
+  /// phone's own setting (TestFlight 123, owner: the real sunset).
   static ThemeMode themeModeFor(
     AppearanceMode pick, {
     required DateTime now,
@@ -146,23 +184,11 @@ abstract final class DriverAppearance {
       case AppearanceMode.dark:
         return ThemeMode.dark;
       case AppearanceMode.auto:
-        if (position == null || !position.isValid) {
-          return isFallbackNight(now) ? ThemeMode.dark : ThemeMode.light;
-        }
-        return SunTimes.isDark(now, position)
-            ? ThemeMode.dark
-            : ThemeMode.light;
+        final where = position != null && position.isValid
+            ? position
+            : timeZonePoint(now);
+        return SunTimes.isDark(now, where) ? ThemeMode.dark : ThemeMode.light;
     }
-  }
-
-  /// PROPOSAL (TestFlight 123, for the owner): with nothing known about
-  /// where the phone is, night is 18:00 to 07:00 by the phone's clock.
-  static const int fallbackDarkFrom = 18;
-  static const int fallbackDarkUntil = 7;
-
-  static bool isFallbackNight(DateTime now) {
-    final hour = now.toLocal().hour;
-    return hour >= fallbackDarkFrom || hour < fallbackDarkUntil;
   }
 
   /// Works [themeMode] out again (a pick, a new minute, a new position).
@@ -241,6 +267,7 @@ abstract final class DriverAppearance {
     _lifecycle = null;
     DriverStartPosition.removeMovedListener(_recheck);
     _homeFix = null;
+    _last = null;
     mode.value = AppearanceMode.auto;
     themeMode.value = ThemeMode.light;
     position = () => null;

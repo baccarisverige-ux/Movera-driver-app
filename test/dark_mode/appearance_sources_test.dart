@@ -77,8 +77,7 @@ void main() {
       night,
       offsetAt: stockholmZone,
     );
-    expect(point, isNotNull);
-    expect(point!.longitude, 15, reason: '15 degrees an hour, summer hour off');
+    expect(point.longitude, 15, reason: '15 degrees an hour, summer hour off');
     expect(point.latitude, closeTo(59.33, .01), reason: 'Sweden by default');
     ThemeMode at(DateTime when) => DriverAppearance.themeModeFor(
       AppearanceMode.auto,
@@ -92,7 +91,7 @@ void main() {
       DriverAppearance.timeZonePoint(
         DateTime.utc(2026, 7, 1, 12),
         offsetAt: stockholmZone,
-      )!.longitude,
+      ).longitude,
       15,
     );
     // No position given at all: Auto still never answers "the phone".

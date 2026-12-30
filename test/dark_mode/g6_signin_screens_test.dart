@@ -342,8 +342,8 @@ void main() {
 
   testWidgets('before sign-in, Auto at night with nothing known shows '
       'sign-in dark, even on a phone set to light', (t) async {
-    // TestFlight 123: Auto with no position at all follows the phone's
-    // clock (PROPOSAL, dark 18:00 to 07:00), no longer the phone's setting.
+    // TestFlight 123: Auto with no position at all follows the sun at the
+    // phone's time-zone point (20:00 is night), no longer its setting.
     final mode = DriverAppearance.themeModeFor(
       AppearanceMode.auto,
       now: DateTime(2026, 12, 30, 20),
