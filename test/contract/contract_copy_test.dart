@@ -60,10 +60,10 @@ void main() {
   // 34584209); copy only, the claim is unchanged.
   // Job 13 (2026): the copy is v0.18.342 (movera-contracts b4a553b2, on top
   // of 0.18.341); copy only, the driver reads nothing new from it.
-  test('the copy is contract v0.18.342', () {
+  test('the copy is contract v0.18.343', () {
     expect(
       File('contracts/contract.json').readAsStringSync(),
-      contains('"version": "0.18.342"'),
+      contains('"version": "0.18.343"'),
     );
   });
 
