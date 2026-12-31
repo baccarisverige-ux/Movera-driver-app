@@ -168,8 +168,8 @@ void main() {
       expect(SoundSettings.volume.value, .4);
     });
 
-    test('sections the old screens saved whole: only what differs from the '
-        'old start counts; hidden rows never did', () async {
+    test('sections the old screens saved whole: the volume never counts '
+        '(CRITICAL C); hidden rows never did', () async {
       final repo = SettingsRepository();
       await repo.save('sound', {
         'generalVolume': .35,
@@ -185,7 +185,8 @@ void main() {
       await repo.save('sound', {'generalVolume': .9});
       await repo.save('accessibility', {'flash': true, 'vibration': false});
       await SoundSettings.restore(repository: repo);
-      expect(SoundSettings.volume.value, .9);
+      // CRITICAL C: an old saved volume is never his choice now.
+      expect(SoundSettings.volume.value, .7);
       expect(SoundSettings.flash.value, isTrue);
       expect(OfferAlertSettings.vibrate.value, isFalse);
     });

@@ -89,7 +89,9 @@ void main() {
           });
         } else if (entry.key == 'sound') {
           final slider = tester.widget<Slider>(find.byType(Slider));
-          expect(slider.value, .8);
+          // CRITICAL C: an old saved volume (no own mark) is not his
+          // choice: the start value.
+          expect(slider.value, .7);
           slider.onChanged!(.6);
           await tester.pumpAndSettle();
           // The saved fields stay; SOUND-VOICE adds the new rows' shown

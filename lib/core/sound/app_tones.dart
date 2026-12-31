@@ -205,7 +205,13 @@ class AudioTonePlayer implements TonePlayer {
     _asset = asset;
     TraceLog.instance.sound('loop', asset, caller: 'AppTones');
     await a.setReleaseMode(ReleaseMode.loop);
-    await a.play(AssetSource(asset), volume: SoundSettings.volume.value);
+    // CRITICAL C: the call ring never below SoundSettings.ringFloor.
+    await a.play(
+      AssetSource(asset),
+      volume: asset == AppTones.callRing
+          ? SoundSettings.ringVolume
+          : SoundSettings.volume.value,
+    );
   });
 
   @override

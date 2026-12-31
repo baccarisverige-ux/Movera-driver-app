@@ -7,6 +7,7 @@ import 'package:movera/core/settings/settings_repository.dart';
 import 'package:movera/core/sound/app_tones.dart';
 import 'package:movera/core/sound/offer_alert.dart';
 import 'package:movera/core/sound/phone_sound.dart';
+import 'package:movera/core/sound/sound_settings.dart';
 import 'package:movera/core/logging/trace_log.dart';
 
 /// Owner 2026-11-26: a short sound when the driver goes online
@@ -88,8 +89,9 @@ abstract final class OnlineSwitchSound {
       final data = await (debugSettings?.call() ?? SettingsRepository()).read(
         'sound',
       );
-      final volume = data['generalVolume'];
-      return volume is! num || volume > 0;
+      // CRITICAL C: an old saved 0 (no own mark) is not his choice.
+      final volume = SoundSettings.ownVolume(data);
+      return volume == null || volume > 0;
     } catch (_) {
       return true;
     }

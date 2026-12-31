@@ -267,10 +267,11 @@ class AudioRadarSound implements RadarSoundPlayer {
   Future<void> startLoop() => _then((audio) async {
     TraceLog.instance.sound('loop', file, caller: 'AudioRadarSound');
     await audio.setReleaseMode(ReleaseMode.loop);
-    // SOUND-VOICE 5.3: at the driver's General volume.
+    // SOUND-VOICE 5.3: at the driver's General volume, never below
+    // SoundSettings.ringFloor (CRITICAL C).
     await audio.play(
       _source(),
-      volume: SoundSettings.volume.value,
+      volume: SoundSettings.ringVolume,
       ctx: _context(),
     );
   });
@@ -287,7 +288,7 @@ class AudioRadarSound implements RadarSoundPlayer {
     await audio.setReleaseMode(ReleaseMode.stop);
     await audio.play(
       _source(id),
-      volume: SoundSettings.volume.value,
+      volume: SoundSettings.ringVolume,
       ctx: _context(),
     );
   });

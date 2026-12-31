@@ -56,7 +56,8 @@ void main() {
     expect(stored, containsPair('alwaysPlayRequests', false));
     expect(stored, containsPair('voiceNavigation', false));
     expect(stored, containsPair('readRiderMessages', true));
-    // His own choices: the volume (not the old start) and this switch.
-    expect(stored['own'], ['generalVolume', 'readRiderMessages']);
+    // His own choice: this switch. The old saved volume stays stored but
+    // is not his choice (CRITICAL C: the start value until he moves it).
+    expect(stored['own'], ['readRiderMessages']);
   });
 }

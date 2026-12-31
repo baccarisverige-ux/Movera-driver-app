@@ -128,8 +128,15 @@ abstract final class SoundSettings {
   /// The saved list of the keys the driver chose himself.
   static const String ownKey = 'own';
 
-  /// The old Sound & voice screen's start volume (before 0.18.346).
-  static const double oldStartVolume = 0.35;
+  /// The General volume the driver chose in this version, in [saved] (the
+  /// sound section); null = the start value (CRITICAL C: an old saved
+  /// volume without the own mark is not his choice).
+  static double? ownVolume(Map<String, Object?> saved) {
+    final v = saved['generalVolume'];
+    return _ownOf('sound', saved).contains('generalVolume') && v is num
+        ? v.toDouble().clamp(0.0, 1.0)
+        : null;
+  }
 
   static DriverSoundDefaults _defaults = DriverSoundDefaults.standard;
   static Map<String, Object?> _sound = const {};
@@ -139,6 +146,16 @@ abstract final class SoundSettings {
   static DriverSoundDefaults get defaults => _defaults;
 
   static final ValueNotifier<double> volume = ValueNotifier<double>(.7);
+
+  /// CRITICAL C (owner 31 Dec: "Always ring, at least 30%"): the offer
+  /// sound and the incoming trip call never play below this, whatever the
+  /// General volume. Notices and the voice follow the slider.
+  static const double ringFloor = 0.30;
+
+  /// The offer sound's and the call ring's volume: the slider, at least
+  /// [ringFloor].
+  static double get ringVolume =>
+      volume.value < ringFloor ? ringFloor : volume.value;
   static final ValueNotifier<bool> alwaysPlayRequests = ValueNotifier<bool>(
     true,
   );
@@ -273,8 +290,9 @@ abstract final class SoundSettings {
     // Saved by the old screens (whole section, hidden rows too).
     final own = <String>{};
     if (section == 'sound') {
-      final v = saved['generalVolume'];
-      if (v is num && v != oldStartVolume) own.add('generalVolume');
+      // CRITICAL C: a General volume saved before this version is never
+      // the driver's choice (an old 0 must not carry over); the start
+      // value until he moves the slider in this version.
       if (saved['readRiderMessages'] is bool) own.add('readRiderMessages');
     } else {
       if (saved['flash'] == true) own.add('flash');
