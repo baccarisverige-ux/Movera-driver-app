@@ -133,7 +133,8 @@ class _SettingsState extends State<Settings> {
     AppearanceMode.dark => tr.appearanceDark,
   };
 
-  /// Dark mode S1 (hidden behind MOVERA_DARK_MODE until the owner's yes).
+  /// Dark mode S1 (behind MOVERA_DARK_MODE: shown in the iOS and Android
+  /// builds, not on the web; owner 2026-12-31 "iOS and android").
   Widget _darkModeRow() => ValueListenableBuilder<AppearanceMode>(
     valueListenable: DriverAppearance.mode,
     builder: (context, mode, _) => KeyedSubtree(

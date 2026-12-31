@@ -541,8 +541,9 @@ class _MoveraAppState extends State<MoveraApp> {
         minTextAdapt: true,
         splitScreenMode: true,
         useInheritedMediaQuery: true,
-        // Dark mode S1: with the build flag off (every release until the
-        // owner's yes) the app is always light and none of this is built.
+        // Dark mode S1: with the build flag off (the web; owner 2026-12-31:
+        // on in the iOS and Android builds) the app is always light and none
+        // of this is built.
         builder: (_, __) => DriverAppearance.isOn
             ? ValueListenableBuilder<ThemeMode>(
                 valueListenable: DriverAppearance.themeMode,

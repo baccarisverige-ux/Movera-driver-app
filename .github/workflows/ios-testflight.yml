@@ -14,9 +14,9 @@ on:
         type: boolean
         default: true
       dark_mode:
-        description: 'Dark mode test build (adds MOVERA_DARK_MODE=true; the Map ID is passed as always; off = as before)'
+        description: 'Dark mode (MOVERA_DARK_MODE=true): ON in every driver build since the owner answered on 2026-12-31 "iOS and android". Untick only for a light-only comparison build. The Map ID is passed as always.'
         type: boolean
-        default: false
+        default: true
 
 permissions:
   contents: read
@@ -147,10 +147,11 @@ jobs:
           if [ -n "${MAP_ID:-}" ] && ! printf '%s' "$MAP_ID" | grep -Eq '^[A-Za-z0-9]+$'; then
             echo "::error::Invalid map id (letters and digits only)."; exit 1
           fi
-          # Dark mode: only when the dark_mode input is on, this build gets the
-          # dark mode flag. The Map ID is passed as in every build (owner
+          # Dark mode: on in every build (owner 2026-12-31 "iOS and android");
+          # the dark_mode input is kept (default true) so a light-only build
+          # stays possible. The Map ID is passed as in every build (owner
           # 2026-12-30 18:50 UTC: light = the usual cloud map; the app itself
-          # drops the Map ID by night). Off: exactly as before.
+          # drops the Map ID by night).
           DARK_DEFINE=""
           if [ "${DARK_MODE:-false}" = "true" ]; then
             DARK_DEFINE="--dart-define=MOVERA_DARK_MODE=true"

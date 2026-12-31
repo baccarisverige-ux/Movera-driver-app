@@ -2,13 +2,34 @@
 
 Plan: Rules `plan/reports/DARK-MODE-DRIVER-PLAN-2026-12-30.md` (branch `claude/dark-mode-driver-plan`). Work branch: `claude/driver-dark-mode`, on the TestFlight line `claude/ny-driver-tf`.
 
+## Where dark mode is on (owner 2026-12-31, about 01:40 UTC)
+
+Asked "Dark mode after the release?", the owner answered **"iOS and android"**; told there is no real Android driver build, he answered (about 01:45 UTC) **"Put dark mode in the test APK now"**.
+- **ON in every iOS and Android driver build**: `MOVERA_DARK_MODE=true` in
+  the release APK and App Bundle and the Test Lab APKs
+  (`android-test-apk.yml`), in TestFlight (`ios-testflight.yml`: the
+  `dark_mode` input is kept, now default true; untick only for a light-only
+  comparison build), and in the CI compile checks that stand for the
+  shipped app (`drider-ci.yml` internal preview APK, `drider-ios.yml`
+  release compile).
+- **OFF on the web**: `deploy-pages.yml` and the CI web builds have no flag,
+  the web stays light, byte for byte as before.
+- The code's default stays off (tests and local runs as before).
+- Today there is no production Android driver build, only the test APK
+  workflow (owner 2026-12-31 about 01:45 UTC: "Put dark mode in the test
+  APK now"). **A future real Play Store build must set
+  `--dart-define=MOVERA_DARK_MODE=true` too**; the workflow-reading test
+  below fails for a new phone build until it is listed with the flag.
+- `test/dark_mode/release_builds_flag_test.dart` reads the workflows: every
+  phone build for people carries the flag, no web build does.
+
 ## S1 (tokens, the mode, the hidden switch)
 
 | Picture | What it shows |
 |---|---|
 | `s1-tokens-light.png` | Every token in light. These are today's exact colours. |
 | `s1-tokens-dark.png` | Every token in dark. **All dark values are a PROPOSAL** (Fable 2026-12-30) for the owner: keep it or change it? |
-| `s1-settings-row-flag-off.png` | App settings with the build flag OFF (every release): the Dark mode row as before. |
+| `s1-settings-row-flag-off.png` | App settings with the build flag OFF (the web; before 2026-12-31 every release): the Dark mode row as before. |
 | `s1-settings-row-flag-on.png` | The flag ON (`--dart-define=MOVERA_DARK_MODE=true`): the row shows the chosen mode, Auto by default. |
 | `s1-settings-picker-flag-on.png` | The flag ON: the picker with Auto / Light / Dark. The English words are the owner's; fr (Auto / Clair / Sombre) and sv (Auto / Ljust / Mörkt) are a PROPOSAL. |
 
