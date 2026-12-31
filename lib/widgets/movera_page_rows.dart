@@ -44,14 +44,15 @@ class MoveraBand extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const line = BorderSide(color: MoveraPageColors.bandLine, width: .98);
+    final k = MoveraTokens.of(context);
+    final line = BorderSide(color: k.bandLine, width: .98);
     return DecoratedBox(
       position: DecorationPosition.foreground,
       decoration: BoxDecoration(
         border: Border(top: line, bottom: bottomLine ? line : BorderSide.none),
       ),
       child: Material(
-        color: Colors.white,
+        color: k.surfaceRaised,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -73,22 +74,36 @@ class _LineAbove extends SingleChildRenderObjectWidget {
 
   final MoveraSeparator separator;
 
-  @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderLineAbove(separator);
+  /// Full lines are the band's line colour, the others the separator's.
+  Color _colour(BuildContext context) {
+    final k = MoveraTokens.of(context);
+    return separator == MoveraSeparator.full ? k.bandLine : k.line;
+  }
 
   @override
-  void updateRenderObject(BuildContext context, _RenderLineAbove line) =>
-      line.separator = separator;
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderLineAbove(separator, _colour(context));
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderLineAbove line) => line
+    ..separator = separator
+    ..colour = _colour(context);
 }
 
 class _RenderLineAbove extends RenderProxyBox {
-  _RenderLineAbove(this._separator);
+  _RenderLineAbove(this._separator, this._colour);
 
   MoveraSeparator _separator;
   set separator(MoveraSeparator value) {
     if (value == _separator) return;
     _separator = value;
+    markNeedsPaint();
+  }
+
+  Color _colour;
+  set colour(Color value) {
+    if (value == _colour) return;
+    _colour = value;
     markNeedsPaint();
   }
 
@@ -103,10 +118,7 @@ class _RenderLineAbove extends RenderProxyBox {
         offset.dx + size.width - _separator.right,
         offset.dy + .98,
       ),
-      Paint()
-        ..color = _separator == MoveraSeparator.full
-            ? MoveraPageColors.bandLine
-            : MoveraPageColors.separator,
+      Paint()..color = _colour,
     );
   }
 }
@@ -114,14 +126,26 @@ class _RenderLineAbove extends RenderProxyBox {
 /// The colour of a row: normal, blue (an action: "Add contact"), red
 /// (112, "Delete") or off (shown but not to be used now).
 enum MoveraTone {
-  normal(MoveraPageColors.ink, MoveraPageColors.icon),
-  blue(MoveraPageColors.blueText, MoveraPageColors.blueText),
-  red(MoveraPageColors.red, MoveraPageColors.red),
-  off(MoveraPageColors.off, MoveraPageColors.chevron);
+  normal,
+  blue,
+  red,
+  off;
 
-  const MoveraTone(this.text, this.icon);
-  final Color text;
-  final Color icon;
+  /// The words' colour in the theme's [k].
+  Color text(MoveraTokens k) => switch (this) {
+    normal => k.text,
+    blue => k.brandText,
+    red => k.danger,
+    off => k.textMuted,
+  };
+
+  /// The icon's colour in the theme's [k].
+  Color icon(MoveraTokens k) => switch (this) {
+    normal => k.icon,
+    blue => k.brandText,
+    red => k.danger,
+    off => k.chevron,
+  };
 }
 
 /// A row of a [MoveraBand]: icon, text, second line, value, and at the end
@@ -189,6 +213,7 @@ class MoveraRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final large = isLargeText(context);
+    final k = MoveraTokens.of(context);
     final second =
         subtitleWidget ??
         (subtitle == null
@@ -199,12 +224,16 @@ class MoveraRow extends StatelessWidget {
                     ? MoveraPageText.second.copyWith(
                         fontSize: 13.7,
                         height: 20.2 / 13.7,
+                        color: k.textSecond,
                       )
-                    : MoveraPageText.second,
+                    : MoveraPageText.second.copyWith(color: k.textSecond),
               ));
     final valueText = value == null
         ? null
-        : KeepWordsText(value!, style: MoveraPageText.value);
+        : KeepWordsText(
+            value!,
+            style: MoveraPageText.value.copyWith(color: k.textSecond),
+          );
     final hasChevron = chevron ?? (onTap != null && trailing == null);
     final lead =
         leading ??
@@ -215,8 +244,8 @@ class MoveraRow extends StatelessWidget {
                 thin: thin,
                 size: thin ? 24.1 : 27.4,
                 color: thin && tone == MoveraTone.normal
-                    ? MoveraPageColors.thinIcon
-                    : tone.icon,
+                    ? k.thinIcon
+                    : tone.icon(k),
               ));
     final minHeight = thin
         ? (second == null ? 61.6 : 73.6)
@@ -244,7 +273,7 @@ class MoveraRow extends StatelessWidget {
                     KeepWordsText(
                       title,
                       textKey: titleKey,
-                      style: MoveraPageText.row.copyWith(color: tone.text),
+                      style: MoveraPageText.row.copyWith(color: tone.text(k)),
                     ),
                     ?second,
                     // From text 1.6 the value stands under the words.
@@ -276,9 +305,7 @@ class MoveraRow extends StatelessWidget {
             if (trailing != null) ...[const SizedBox(width: 12), trailing!],
             if (hasChevron) ...[
               const SizedBox(width: 9),
-              MoveraStrokeIcon.chevron(
-                color: thin ? MoveraPageColors.ink : MoveraPageColors.chevron,
-              ),
+              MoveraStrokeIcon.chevron(color: thin ? k.text : k.chevron),
             ],
           ],
         ),
@@ -325,7 +352,7 @@ class MoveraCheckRow extends StatelessWidget {
     chevron: false,
     trailing: SizedBox(
       width: 20.9,
-      child: selected ? const MoveraStrokeIcon.check() : null,
+      child: selected ? MoveraStrokeIcon.check() : null,
     ),
   );
 }
@@ -377,7 +404,7 @@ class MoveraValueRow extends StatelessWidget {
     this.valueWidget,
     this.second,
     this.strong = true,
-    this.valueColor = MoveraPageColors.ink,
+    this.valueColor,
     this.valueKey,
     this.secondKey,
   });
@@ -391,7 +418,9 @@ class MoveraValueRow extends StatelessWidget {
   /// A small grey line under the label.
   final String? second;
   final bool strong;
-  final Color valueColor;
+
+  /// The main text colour ([MoveraTokens.text]) when not given.
+  final Color? valueColor;
   final Key? valueKey;
 
   /// The [second] line's own key (a test reads it alone).
@@ -400,6 +429,7 @@ class MoveraValueRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final large = isLargeText(context);
+    final k = MoveraTokens.of(context);
     final end =
         valueWidget ??
         KeepWordsText(
@@ -410,7 +440,7 @@ class MoveraValueRow extends StatelessWidget {
             15,
             line: 19.6,
             weight: strong ? FontWeight.w600 : FontWeight.w400,
-            color: valueColor,
+            color: valueColor ?? k.text,
           ),
         );
     final start = Column(
@@ -419,17 +449,13 @@ class MoveraValueRow extends StatelessWidget {
       children: [
         KeepWordsText(
           label,
-          style: MoveraPageText.style(
-            15,
-            line: 19.6,
-            color: const Color(0xFF3A3D44),
-          ),
+          style: MoveraPageText.style(15, line: 19.6, color: k.textSoft),
         ),
         if (second != null)
           KeepWordsText(
             second!,
             textKey: secondKey,
-            style: MoveraPageText.second,
+            style: MoveraPageText.second.copyWith(color: k.textSecond),
           ),
       ],
     );
@@ -453,13 +479,18 @@ class MoveraValueRow extends StatelessWidget {
 
 /// A status word in the text: green, amber, red or grey.
 enum MoveraStatus {
-  good(MoveraPageColors.green),
-  waiting(MoveraPageColors.amber),
-  bad(MoveraPageColors.red),
-  neutral(MoveraPageColors.label);
+  good,
+  waiting,
+  bad,
+  neutral;
 
-  const MoveraStatus(this.color);
-  final Color color;
+  /// The word's colour in the theme's [k].
+  Color color(MoveraTokens k) => switch (this) {
+    good => k.success,
+    waiting => k.warning,
+    bad => k.danger,
+    neutral => k.label,
+  };
 }
 
 class MoveraStatusText extends StatelessWidget {
@@ -476,7 +507,7 @@ class MoveraStatusText extends StatelessWidget {
     style: MoveraPageText.style(
       13.7,
       weight: FontWeight.w500,
-      color: status.color,
+      color: status.color(MoveraTokens.of(context)),
     ),
   );
 }
@@ -490,7 +521,7 @@ class MoveraThinList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: Colors.white,
+    color: MoveraTokens.of(context).surfaceRaised,
     child: Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,

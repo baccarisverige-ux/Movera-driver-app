@@ -148,12 +148,12 @@ class _RouteChangeSheetState extends State<RouteChangeSheet> {
             Text(
               tr.g7RouteStops(change.stops.length, widget.maxStops),
               key: const ValueKey<String>('route-change-stops'),
-              style: _Look.under,
+              style: _Look.under(context),
             ),
             Text(
               tr.g7RouteSecondsLeft(left),
               key: const ValueKey<String>('route-change-timer'),
-              style: _Look.under,
+              style: _Look.under(context),
             ),
           ],
         ),
@@ -195,8 +195,8 @@ class _RouteChangeSheetState extends State<RouteChangeSheet> {
             child: RideQuestionPill(
               key: const ValueKey<String>('route-change-refuse'),
               label: tr.g7RouteRefuse,
-              color: RideSheet.grey,
-              ink: MoveraPageColors.ink,
+              color: MoveraTokens.of(context).greyButton,
+              ink: MoveraTokens.of(context).text,
               fontSize: 15.3,
               weight: FontWeight.w700,
               onTap: off ? null : () => unawaited(_answer(false)),
@@ -213,27 +213,33 @@ class _RouteChangeSheetState extends State<RouteChangeSheet> {
 /// The approved picture's sizes (its px x 402 / 920).
 abstract final class _Look {
   static const inside = BottomAskSheet.inside;
-  static const _quiet = BottomAskSheet.quiet;
+  static Color _quiet(BuildContext c) => MoveraTokens.of(c).askQuiet;
+  static Color _ink(BuildContext c) => MoveraTokens.of(c).text;
 
-  static final label = MoveraPageText.style(12.2, color: _quiet, line: 14.8);
-  static final place = MoveraPageText.style(
+  static TextStyle label(BuildContext c) =>
+      MoveraPageText.style(12.2, color: _quiet(c), line: 14.8);
+  static TextStyle place(BuildContext c) => MoveraPageText.style(
     16.6,
+    color: _ink(c),
     weight: FontWeight.w700,
     line: 20.1,
     spacing: -.13,
   );
-  static final sum = MoveraPageText.style(
+  static TextStyle sum(BuildContext c) => MoveraPageText.style(
     20.1,
+    color: _ink(c),
     weight: FontWeight.w700,
     line: 24.3,
     spacing: -.35,
   );
-  static final more = MoveraPageText.style(
+  static TextStyle more(BuildContext c) => MoveraPageText.style(
     14,
+    color: _ink(c),
     weight: FontWeight.w700,
     line: 17,
   );
-  static final under = MoveraPageText.style(12.7, color: _quiet, line: 15.4);
+  static TextStyle under(BuildContext c) =>
+      MoveraPageText.style(12.7, color: _quiet(c), line: 15.4);
 }
 
 class _PlaceRow extends StatelessWidget {
@@ -264,12 +270,12 @@ class _PlaceRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (label case final label?)
-                KeepWordsText(label, style: _Look.label),
+                KeepWordsText(label, style: _Look.label(context)),
               if (label != null) const SizedBox(height: 1.7),
               KeepWordsText(
                 address ?? '',
                 textKey: addressKey,
-                style: _Look.place,
+                style: _Look.place(context),
               ),
             ],
           ),
@@ -300,12 +306,12 @@ class _EarningsRow extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            KeepWordsText(tr.g7RouteNewEarnings, style: _Look.label),
+            KeepWordsText(tr.g7RouteNewEarnings, style: _Look.label(context)),
             const SizedBox(height: .9),
             KeepWordsText(
               earnings.formatted,
               textKey: const ValueKey<String>('route-change-earnings'),
-              style: _Look.sum,
+              style: _Look.sum(context),
             ),
           ],
         ),
@@ -314,15 +320,19 @@ class _EarningsRow extends StatelessWidget {
             key: const ValueKey<String>('route-change-difference-pill'),
             padding: const EdgeInsets.symmetric(horizontal: 11.4, vertical: 6),
             decoration: BoxDecoration(
-              color: more ? const Color(0xFFE4F6EB) : RideSheet.grey,
+              color: more
+                  ? MoveraTokens.of(context).routeMoreSoft
+                  : MoveraTokens.of(context).greyButton,
               borderRadius: BorderRadius.circular(14.9),
             ),
             child: KeepWordsText(
               signedMoneyLabel(difference),
               textKey: const ValueKey<String>('route-change-difference'),
               style: more
-                  ? _Look.more.copyWith(color: const Color(0xFF1B8A4C))
-                  : _Look.more,
+                  ? _Look.more(
+                      context,
+                    ).copyWith(color: MoveraTokens.of(context).routeMore)
+                  : _Look.more(context),
             ),
           ),
       ],
@@ -358,7 +368,7 @@ class _TimeBar extends StatelessWidget {
       borderRadius: BorderRadius.circular(1.75),
       child: ColoredBox(
         key: const ValueKey<String>('route-change-bar'),
-        color: const Color(0xFFDADDE5),
+        color: MoveraTokens.of(context).routeBar,
         child: SizedBox(
           height: 3.5,
           child: AnimatedFractionallySizedBox(

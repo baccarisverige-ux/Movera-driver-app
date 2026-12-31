@@ -1,4 +1,5 @@
 import 'package:flutter/painting.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 
 /// The Movera map colours ([moveraMapStyle] and the cloud style
 /// linked to the web Map ID) as Flutter colours, for drawn map pictures that
@@ -7,6 +8,10 @@ import 'package:flutter/painting.dart';
 /// test/widgets/movera_map_palette_test.dart checks both match.
 abstract final class MoveraMapPalette {
   static const Color land = Color(0xFFF8FAF8);
+
+  /// Dark mode G3: the night map's land (MoveraTokens.dark.surfaceRaised,
+  /// PROPOSAL), shown while the map loads by night.
+  static final Color nightLand = MoveraTokens.dark.surfaceRaised;
   static const Color building = Color(0xFFDDDEE0);
   static const Color park = Color(0xFFB6EFC2);
 

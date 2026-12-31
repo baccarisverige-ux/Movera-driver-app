@@ -1,16 +1,15 @@
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/widgets/movera_modal_sheet.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/presentation/driver/home/components/home_island_notices.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/button_label.dart';
 
-const Color _ink = Color(0xFF202A31);
-const Color _muted = Color(0xFF6D797F);
-const Color _danger = Color(0xFF9B3B34);
-const Color _dangerSoft = Color(0xFFF9E9E7);
+/// The OK button: dark with white words in both modes.
+const Color _button = Color(0xFF202A31);
 
 /// Presents an authoritative rider-cancelled event to the driver.
 ///
@@ -95,7 +94,7 @@ class RiderCancelledSheet extends StatelessWidget {
     // text needs it. The text scrolls when even that is not enough, so the
     // only exit of this non-dismissible sheet stays on screen (UI-01).
     return Material(
-      color: const Color(0xFFF8FAF9),
+      color: MoveraTokens.of(context).goneGround,
       clipBehavior: Clip.antiAlias,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
@@ -125,7 +124,7 @@ class RiderCancelledSheet extends StatelessWidget {
                           width: 38,
                           height: 4,
                           decoration: BoxDecoration(
-                            color: const Color(0xFFD8DEDC),
+                            color: MoveraTokens.of(context).goneHandle,
                             borderRadius: BorderRadius.circular(99),
                           ),
                         ),
@@ -137,13 +136,13 @@ class RiderCancelledSheet extends StatelessWidget {
                           Container(
                             width: 50,
                             height: 50,
-                            decoration: const BoxDecoration(
-                              color: _dangerSoft,
+                            decoration: BoxDecoration(
+                              color: MoveraTokens.of(context).goneDangerSoft,
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.person_off_outlined,
-                              color: _danger,
+                              color: MoveraTokens.of(context).goneDanger,
                               size: 25,
                             ),
                           ),
@@ -155,7 +154,7 @@ class RiderCancelledSheet extends StatelessWidget {
                                 KeepWordsText(
                                   tr.tripUpdate,
                                   style: TextStyle(
-                                    color: _muted,
+                                    color: MoveraTokens.of(context).goneMuted,
                                     fontSize: 11,
                                     fontWeight: FontWeight.w800,
                                     letterSpacing: 0.9,
@@ -164,8 +163,8 @@ class RiderCancelledSheet extends StatelessWidget {
                                 const SizedBox(height: 3),
                                 KeepWordsText(
                                   title,
-                                  style: const TextStyle(
-                                    color: _ink,
+                                  style: TextStyle(
+                                    color: MoveraTokens.of(context).goneInk,
                                     fontSize: 22,
                                     height: 1.15,
                                     fontWeight: FontWeight.w900,
@@ -180,8 +179,8 @@ class RiderCancelledSheet extends StatelessWidget {
                       const SizedBox(height: 16),
                       KeepWordsText(
                         body,
-                        style: const TextStyle(
-                          color: _muted,
+                        style: TextStyle(
+                          color: MoveraTokens.of(context).goneMuted,
                           fontSize: 14,
                           height: 1.5,
                           fontWeight: FontWeight.w500,
@@ -195,16 +194,18 @@ class RiderCancelledSheet extends StatelessWidget {
                           vertical: 13,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: MoveraTokens.of(context).surfaceRaised,
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: const Color(0xFFE3E9E6)),
+                          border: Border.all(
+                            color: MoveraTokens.of(context).goneLine,
+                          ),
                         ),
                         child: Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.verified_outlined,
                               size: 20,
-                              color: Color(0xFF247254),
+                              color: MoveraTokens.of(context).goneGreen,
                             ),
                             const SizedBox(width: 10),
                             Expanded(
@@ -213,8 +214,8 @@ class RiderCancelledSheet extends StatelessWidget {
                                 children: [
                                   KeepWordsText(
                                     status,
-                                    style: const TextStyle(
-                                      color: _ink,
+                                    style: TextStyle(
+                                      color: MoveraTokens.of(context).goneInk,
                                       fontSize: 13,
                                       fontWeight: FontWeight.w800,
                                     ),
@@ -226,8 +227,10 @@ class RiderCancelledSheet extends StatelessWidget {
                                       key: const ValueKey<String>(
                                         'rider-cancelled-fee-kind',
                                       ),
-                                      style: const TextStyle(
-                                        color: _muted,
+                                      style: TextStyle(
+                                        color: MoveraTokens.of(
+                                          context,
+                                        ).goneMuted,
                                         fontSize: 12,
                                         fontWeight: FontWeight.w600,
                                       ),
@@ -247,14 +250,14 @@ class RiderCancelledSheet extends StatelessWidget {
                             Icon(
                               Icons.health_and_safety_outlined,
                               size: 19,
-                              color: Color(0xFF526168),
+                              color: MoveraTokens.of(context).goneIcon,
                             ),
                             SizedBox(width: 9),
                             Expanded(
                               child: Text(
                                 tr.keepControlOfVehicleAndStop,
                                 style: TextStyle(
-                                  color: _muted,
+                                  color: MoveraTokens.of(context).goneMuted,
                                   fontSize: 12.5,
                                   height: 1.4,
                                   fontWeight: FontWeight.w600,
@@ -277,7 +280,7 @@ class RiderCancelledSheet extends StatelessWidget {
                   onPressed: onAcknowledge,
                   style: FilledButton.styleFrom(
                     elevation: 0,
-                    backgroundColor: _ink,
+                    backgroundColor: _button,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(17),

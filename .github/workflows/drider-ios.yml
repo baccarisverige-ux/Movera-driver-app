@@ -130,6 +130,7 @@ jobs:
             exit 1
           fi
           # v0.18.154 P16c: the build knows its version (minimum app version check).
+          # Dark mode on, as in every iOS and Android driver build (owner 2026-12-31).
           flutter build ios --release --no-codesign \
             --dart-define=MOVERA_GOOGLE_MAP_ID="${DRIVER_MAP_ID:-}" \
             --dart-define=MOVERA_APP_VERSION="$(sh tool/app_version.sh "${GITHUB_RUN_NUMBER:-}")" \
@@ -138,7 +139,8 @@ jobs:
             --dart-define=GOOGLE_CLIENT_ID_IOS="${GOOGLE_CLIENT_ID_IOS:-}" \
             --dart-define=GOOGLE_SERVER_CLIENT_ID="${GOOGLE_SERVER_CLIENT_ID:-}" \
             --dart-define=APPLE_SERVICE_ID="${APPLE_SERVICE_ID:-}" \
-            --dart-define=APPLE_REDIRECT_URI="${APPLE_REDIRECT_URI:-}"
+            --dart-define=APPLE_REDIRECT_URI="${APPLE_REDIRECT_URI:-}" \
+            --dart-define=MOVERA_DARK_MODE=true
 
       - name: Missing maps key fails an iOS release candidate
         run: |

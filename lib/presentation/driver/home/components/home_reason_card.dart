@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/presentation/driver/home/components/home_island.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 
@@ -31,22 +32,19 @@ class HomeReasonCard extends StatelessWidget {
   final VoidCallback? onClose;
   final HomeReasonTone tone;
 
-  static const red = Color(0xFFD03A2B);
-  static const orange = Color(0xFFE08A00);
-  static const blue = Color(0xFF237F9B);
-
   @override
   Widget build(BuildContext context) {
+    final k = MoveraTokens.of(context);
     final accent = switch (tone) {
-      HomeReasonTone.problem => red,
-      HomeReasonTone.warning => orange,
-      HomeReasonTone.info => blue,
+      HomeReasonTone.problem => k.reasonProblem,
+      HomeReasonTone.warning => k.reasonWarning,
+      HomeReasonTone.info => k.reasonInfo,
     };
     return Semantics(
       liveRegion: true,
       button: onTap != null,
       child: Material(
-        color: Colors.white,
+        color: k.surfaceRaised,
         elevation: 6,
         shadowColor: const Color(0x33000000),
         borderRadius: BorderRadius.circular(16),
@@ -71,8 +69,8 @@ class HomeReasonCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     text,
-                    style: const TextStyle(
-                      color: Color(0xFF1D2427),
+                    style: TextStyle(
+                      color: k.textCard,
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                       height: 1.3,
@@ -99,7 +97,7 @@ class HomeReasonCard extends StatelessWidget {
                     tooltip: tr.close,
                     onPressed: onClose,
                     icon: const Icon(Icons.close_rounded, size: 20),
-                    color: const Color(0xFF7D898F),
+                    color: k.closeIcon,
                   ),
               ],
             ),

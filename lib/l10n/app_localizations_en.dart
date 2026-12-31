@@ -627,6 +627,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get minVersionUpdate => 'Update';
 
   @override
+  String get appearanceAuto => 'Auto';
+
+  @override
+  String get appearanceLight => 'Light';
+
+  @override
+  String get appearanceDark => 'Dark';
+
+  @override
   String get phoneVibratesWhenRequestArrives =>
       'The phone vibrates when a request arrives.';
 
@@ -6505,6 +6514,118 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sellerVatRegisteredFrom => 'VAT registered from';
+
+  @override
+  String get soundRecommended => 'Recommended';
+
+  @override
+  String get soundAlwaysPlaySubtitle =>
+      'Plays even when the phone is on silent, while the app is open.';
+
+  @override
+  String get soundVoiceRowTitle => 'Trip voice';
+
+  @override
+  String get soundNavigationLower => 'Navigation 30% lower';
+
+  @override
+  String get soundNavigationLowerSubtitle =>
+      'The turn voice is a little quieter.';
+
+  @override
+  String get soundTripEvents => 'Announce trip events';
+
+  @override
+  String get soundTripEventsSubtitle =>
+      'New request, cancel, start, arrival and more.';
+
+  @override
+  String get soundDeviceIssues => 'Announce device issues';
+
+  @override
+  String get soundDeviceIssuesSubtitle =>
+      'No internet, no GPS, sound off, low battery.';
+
+  @override
+  String get soundFlashSubtitle =>
+      'The screen blinks white and the phone light flashes when a request arrives.';
+
+  @override
+  String soundBatteryBanner(int percent) {
+    return 'Battery $percent%, charge your phone';
+  }
+
+  @override
+  String get soundSaySample => 'Hello, this is your Movera trip voice.';
+
+  @override
+  String get soundSayNewRequest => 'New trip request.';
+
+  @override
+  String get soundSayRiderCancelled => 'The rider cancelled the trip.';
+
+  @override
+  String get soundSayRiderOnTheWay => 'The rider is on the way.';
+
+  @override
+  String get soundSayWaitingStarted => 'Waiting time has started.';
+
+  @override
+  String get soundSayTripStarted => 'Trip started.';
+
+  @override
+  String get soundSayOneMinute => 'One minute to the destination.';
+
+  @override
+  String get soundSayArrived => 'You have arrived.';
+
+  @override
+  String get soundSayRouteChanged => 'The rider changed the route.';
+
+  @override
+  String get soundSayNoInternet => 'No internet connection.';
+
+  @override
+  String get soundSayGpsLost => 'GPS signal lost.';
+
+  @override
+  String get soundSaySoundOff =>
+      'The phone sound is off or very low. You may miss requests.';
+
+  @override
+  String soundSayBattery(int percent) {
+    return 'Battery $percent percent. Charge your phone.';
+  }
+
+  @override
+  String get soundNoManVoiceHint =>
+      'This phone has no man\'s voice for this language. To add one: Settings › Accessibility › Spoken Content › Voices (iPhone), or Settings › Text-to-speech (Android).';
+
+  @override
+  String soundSayMeters(String meters) {
+    return '$meters metres';
+  }
+
+  @override
+  String soundSayKilometers(String km) {
+    return '$km kilometres';
+  }
+
+  @override
+  String get soundSayMessageIntro => 'Message from the rider:';
+
+  @override
+  String soundSayRoundaboutExit(String exit) {
+    return 'At the roundabout, take exit $exit';
+  }
+
+  @override
+  String get soundOfferSound => 'Offer sound';
+
+  @override
+  String soundPlayOfferSound(String name) {
+    return 'Play $name';
+  }
 
   @override
   String get staleFixBanner => 'Your position is old — open Movera';

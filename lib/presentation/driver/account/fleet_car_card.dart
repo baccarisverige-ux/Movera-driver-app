@@ -8,6 +8,7 @@ import 'package:movera/core/onboarding/onboarding_settings.dart';
 import 'package:movera/presentation/driver/account/account_style.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
 import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/movera_auth_colours.dart';
 
 /// A fleet's car as My fleet and Vehicles show it: make, model, plate,
 /// its review status, who drives it, and "Choose this car" for an
@@ -42,13 +43,20 @@ class FleetCarCard extends StatelessWidget {
   final VoidCallback? onPick;
   final bool busy;
 
-  static (String, Color) statusOf(String status) => switch (status) {
-    // v0.10.4: contract words (statusWords vehicleReviewStatus).
-    'approved' => (tr.swVehicleReviewStatusApproved, AccountStyle.green),
-    'rejected' => (tr.swVehicleReviewStatusRejected, AccountStyle.error),
-    'blocked' => (tr.vehStatusBlocked, AccountStyle.error),
-    _ => (tr.swVehicleReviewStatusInReview, AccountStyle.amber),
-  };
+  static (String, Color) statusOf(BuildContext context, String status) =>
+      switch (status) {
+        // v0.10.4: contract words (statusWords vehicleReviewStatus).
+        'approved' => (
+          tr.swVehicleReviewStatusApproved,
+          AccountStyle.of(context).green,
+        ),
+        'rejected' => (
+          tr.swVehicleReviewStatusRejected,
+          AccountStyle.of(context).error,
+        ),
+        'blocked' => (tr.vehStatusBlocked, AccountStyle.of(context).error),
+        _ => (tr.swVehicleReviewStatusInReview, AccountStyle.of(context).amber),
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +68,7 @@ class FleetCarCard extends StatelessWidget {
         ? vehicle.vehicleId == active
         : vehicle.driverId == myDriverId;
     final takenByOther = vehicle.driverId != null && !mine;
-    final (statusLabel, statusColor) = statusOf(vehicle.status);
+    final (statusLabel, statusColor) = statusOf(context, vehicle.status);
     // Page audit round 2: an empty or unknown category id adds nothing, so the line never ends with " · ".
     final types = [
       for (final id in vehicle.categoryIds)
@@ -71,9 +79,13 @@ class FleetCarCard extends StatelessWidget {
       key: ValueKey('car-${vehicle.vehicleId}'),
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AuthPalette.of(context).card,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: mine ? AccountStyle.ink : AccountStyle.line),
+        border: Border.all(
+          color: mine
+              ? AccountStyle.of(context).ink
+              : AccountStyle.of(context).line,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -83,7 +95,9 @@ class FleetCarCard extends StatelessWidget {
               Expanded(
                 child: KeepWordsText(
                   vehicle.title,
-                  style: AuthText.urbanist(size: 17, weight: FontWeight.w800),
+                  style: AuthText.of(
+                    context,
+                  ).urbanist(size: 17, weight: FontWeight.w800),
                 ),
               ),
               StatusChip(statusLabel, color: statusColor),
@@ -96,31 +110,31 @@ class FleetCarCard extends StatelessWidget {
               localizedCarColor(vehicle.color),
               tr.fleetCarSeatsCount(vehicle.seats),
             ].where((s) => s.isNotEmpty).join(' · '),
-            style: AccountStyle.hint(),
+            style: AccountStyle.of(context).hint(),
           ),
           if (types.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 2),
-              child: Text(types, style: AccountStyle.hint()),
+              child: Text(types, style: AccountStyle.of(context).hint()),
             ),
           if (mine)
             Padding(
               padding: const EdgeInsets.only(top: 10),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.check_circle_rounded,
                     size: 18,
-                    color: AccountStyle.green,
+                    color: AccountStyle.of(context).green,
                   ),
                   const SizedBox(width: 6),
                   Flexible(
                     child: Text(
                       tr.fleetYourCar,
-                      style: AuthText.urbanist(
+                      style: AuthText.of(context).urbanist(
                         size: 14,
                         weight: FontWeight.w700,
-                        color: AccountStyle.green,
+                        color: AccountStyle.of(context).green,
                       ),
                     ),
                   ),
@@ -133,10 +147,10 @@ class FleetCarCard extends StatelessWidget {
               child: Text(
                 tr.fleetInUse,
                 key: ValueKey('car-in-use-${vehicle.vehicleId}'),
-                style: AuthText.urbanist(
+                style: AuthText.of(context).urbanist(
                   size: 13.5,
                   weight: FontWeight.w600,
-                  color: AccountStyle.muted,
+                  color: AccountStyle.of(context).muted,
                 ),
               ),
             )
@@ -145,7 +159,7 @@ class FleetCarCard extends StatelessWidget {
               padding: const EdgeInsets.only(top: 10),
               child: Text(
                 tr.fleetPickedBy(pickedByName!),
-                style: AccountStyle.hint(),
+                style: AccountStyle.of(context).hint(),
               ),
             ),
           if (!owner && vehicle.cantDriveReason == 'vehicle_not_approved')
@@ -154,10 +168,10 @@ class FleetCarCard extends StatelessWidget {
               child: Text(
                 tr.vehNotApprovedCantDrive,
                 key: ValueKey('car-not-approved-${vehicle.vehicleId}'),
-                style: AuthText.urbanist(
+                style: AuthText.of(context).urbanist(
                   size: 14,
                   weight: FontWeight.w700,
-                  color: AccountStyle.error,
+                  color: AccountStyle.of(context).error,
                 ),
               ),
             ),
@@ -168,10 +182,10 @@ class FleetCarCard extends StatelessWidget {
               child: Text(
                 tr.vehDocsMissingOwnerUploads,
                 key: ValueKey('car-docs-missing-${vehicle.vehicleId}'),
-                style: AuthText.urbanist(
+                style: AuthText.of(context).urbanist(
                   size: 14,
                   weight: FontWeight.w700,
-                  color: AccountStyle.error,
+                  color: AccountStyle.of(context).error,
                 ),
               ),
             ),
@@ -186,10 +200,10 @@ class FleetCarCard extends StatelessWidget {
                 children: [
                   Text(
                     tr.vehDocsMissingCantDrive,
-                    style: AuthText.urbanist(
+                    style: AuthText.of(context).urbanist(
                       size: 14,
                       weight: FontWeight.w700,
-                      color: AccountStyle.error,
+                      color: AccountStyle.of(context).error,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -201,7 +215,7 @@ class FleetCarCard extends StatelessWidget {
                           tr.localeName,
                         ),
                     }.join(', '),
-                    style: AccountStyle.hint(),
+                    style: AccountStyle.of(context).hint(),
                   ),
                 ],
               ),

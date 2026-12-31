@@ -13,6 +13,10 @@ on:
         description: 'Upload to TestFlight (off = build and sign only)'
         type: boolean
         default: true
+      dark_mode:
+        description: 'Dark mode (MOVERA_DARK_MODE=true): ON in every driver build since the owner answered on 2026-12-31 "iOS and android". Untick only for a light-only comparison build. The Map ID is passed as always.'
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -130,6 +134,7 @@ jobs:
           LIVE_API: ${{ vars.MOVERA_LIVE_API_URL }}
           MAPS_KEY: ${{ secrets.IOS_MAPS_API_KEY }}
           MAP_ID: ${{ vars.DRIVER_MAP_ID }}
+          DARK_MODE: ${{ inputs.dark_mode }}
         run: |
           set -euo pipefail
           # A pasted line break or space in the repository variable must never reach the build or a check.
@@ -141,6 +146,15 @@ jobs:
           fi
           if [ -n "${MAP_ID:-}" ] && ! printf '%s' "$MAP_ID" | grep -Eq '^[A-Za-z0-9]+$'; then
             echo "::error::Invalid map id (letters and digits only)."; exit 1
+          fi
+          # Dark mode: on in every build (owner 2026-12-31 "iOS and android");
+          # the dark_mode input is kept (default true) so a light-only build
+          # stays possible. The Map ID is passed as in every build (owner
+          # 2026-12-30 18:50 UTC: light = the usual cloud map; the app itself
+          # drops the Map ID by night).
+          DARK_DEFINE=""
+          if [ "${DARK_MODE:-false}" = "true" ]; then
+            DARK_DEFINE="--dart-define=MOVERA_DARK_MODE=true"
           fi
           MAPS_KEY="$(printf '%s' "${MAPS_KEY:-}" | tr -d '[:space:]')"
           # Only the iOS-restricted key (Maps SDK for iOS, bundle ids com.movera.rider / se.movera.driver).
@@ -166,7 +180,8 @@ jobs:
             --dart-define=GOOGLE_CLIENT_ID_IOS="${GOOGLE_CLIENT_ID_IOS:-}" \
             --dart-define=GOOGLE_SERVER_CLIENT_ID="${GOOGLE_SERVER_CLIENT_ID:-}" \
             --dart-define=APPLE_SERVICE_ID="${APPLE_SERVICE_ID:-}" \
-            --dart-define=APPLE_REDIRECT_URI="${APPLE_REDIRECT_URI:-}"
+            --dart-define=APPLE_REDIRECT_URI="${APPLE_REDIRECT_URI:-}" \
+            ${DARK_DEFINE:+"$DARK_DEFINE"}
           rm -f ios/Flutter/Secrets.xcconfig
           plist=build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app/Info.plist
           echo "Built: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist") $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$plist") ($(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$plist"))"

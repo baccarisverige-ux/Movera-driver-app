@@ -90,9 +90,6 @@ Future<void> openTripHelp(BuildContext context, SupportTrip trip) async {
 }
 
 class _TripDetailsPageState extends State<TripDetailsPage> {
-  static const Color _ink = Color(0xFF1F2933);
-  static const Color _chip = Color(0xFFF1F2F3);
-
   late final Future<TripPath?> _path = (widget.loadPath ?? loadTripDetailsPath)(
     widget.details.tripId,
   ).catchError((Object _) => null).then(_withPins);
@@ -145,7 +142,11 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
         maxScaleFactor: 1.5,
         child: Text(
           '?',
-          style: MoveraPageText.style(20.9, weight: FontWeight.w500),
+          style: MoveraPageText.style(
+            20.9,
+            color: MoveraTokens.of(context).text,
+            weight: FontWeight.w500,
+          ),
         ),
       ),
     ),
@@ -158,7 +159,10 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
           MoveraBand(
             children: [
               DefaultTextStyle.merge(
-                style: MoveraPageText.style(15),
+                style: MoveraPageText.style(
+                  15,
+                  color: MoveraTokens.of(context).text,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -188,7 +192,10 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
                               ? guest
                               : '$guest · ${tr.guestOfName(_d.riderFirstName ?? '—')}',
                           textKey: const ValueKey<String>('trip-details-guest'),
-                          style: MoveraPageText.style(15),
+                          style: MoveraPageText.style(
+                            15,
+                            color: MoveraTokens.of(context).text,
+                          ),
                         ),
                       ],
                       if (_d.callOpenUntil case final until?
@@ -206,7 +213,10 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
             children: [
               MoveraInset(
                 child: DefaultTextStyle.merge(
-                  style: MoveraPageText.style(15),
+                  style: MoveraPageText.style(
+                    15,
+                    color: MoveraTokens.of(context).text,
+                  ),
                   child: TripDetailsSummaryBlock(details: _d),
                 ),
               ),
@@ -246,20 +256,31 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
         Text(
           '${_d.categoryText} · $date · ${DriverDates.time(at)}',
           textAlign: TextAlign.center,
-          style: MoveraPageText.style(13.7, color: MoveraPageColors.second),
+          style: MoveraPageText.style(
+            13.7,
+            color: MoveraTokens.of(context).textSecond,
+          ),
         ),
         KeepWordsText(
           _d.summary.earnings.formatted,
           textKey: const ValueKey<String>('trip-details-amount'),
           textAlign: TextAlign.center,
-          style: MoveraPageText.style(31.3, weight: FontWeight.w700, line: 38),
+          style: MoveraPageText.style(
+            31.3,
+            color: MoveraTokens.of(context).text,
+            weight: FontWeight.w700,
+            line: 38,
+          ),
         ),
         Text(
           feeOnly
               ? tr.tripDetailsYourEarningsCancelFee
               : tr.tripDetailsYourEarnings,
           textAlign: TextAlign.center,
-          style: MoveraPageText.style(14.3, color: MoveraPageColors.second),
+          style: MoveraPageText.style(
+            14.3,
+            color: MoveraTokens.of(context).textSecond,
+          ),
         ),
         if (chip != null) ...[
           const SizedBox(height: 10),
@@ -267,13 +288,13 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
             key: const ValueKey<String>('trip-details-status'),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
             decoration: BoxDecoration(
-              color: _chip,
+              color: MoveraTokens.of(context).detailChip,
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
               chip,
-              style: const TextStyle(
-                color: _ink,
+              style: TextStyle(
+                color: MoveraTokens.of(context).detailInk,
                 fontSize: 13.5,
                 fontWeight: FontWeight.w600,
               ),
@@ -304,7 +325,9 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
               width: 9,
               height: 9,
               decoration: BoxDecoration(
-                color: start ? MoveraPageColors.green : MoveraPageColors.red,
+                color: start
+                    ? MoveraTokens.of(context).success
+                    : MoveraTokens.of(context).danger,
                 shape: start ? BoxShape.circle : BoxShape.rectangle,
                 borderRadius: start ? null : BorderRadius.circular(1.5),
               ),
@@ -316,17 +339,32 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
           // Job 35 (H2): from text 1.6 the place shows whole, its words
           // never broken inside.
           child: isLargeText(context)
-              ? KeepWordsText(text, style: MoveraPageText.style(14.3))
+              ? KeepWordsText(
+                  text,
+                  style: MoveraPageText.style(
+                    14.3,
+                    color: MoveraTokens.of(context).text,
+                  ),
+                )
               : Text(
                   text,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: MoveraPageText.style(14.3),
+                  style: MoveraPageText.style(
+                    14.3,
+                    color: MoveraTokens.of(context).text,
+                  ),
                 ),
         ),
         if (time != null) ...[
           const SizedBox(width: 12),
-          Text(time, style: MoveraPageText.style(14.3)),
+          Text(
+            time,
+            style: MoveraPageText.style(
+              14.3,
+              color: MoveraTokens.of(context).text,
+            ),
+          ),
         ],
       ],
     ),
@@ -365,13 +403,13 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
         Stack(
           children: [
             // The thin line from the pickup dot to the drop-off square.
-            const Positioned(
+            Positioned(
               left: 8.5,
               top: 24,
               bottom: 24,
               child: SizedBox(
                 width: 1,
-                child: ColoredBox(color: Color(0xFFB8BEC2)),
+                child: ColoredBox(color: MoveraTokens.of(context).detailRail),
               ),
             ),
             rows,
@@ -382,7 +420,10 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
           child: KeepWordsText(
             tr.tripDetailsPrivacyNote,
             textKey: const ValueKey<String>('trip-details-privacy'),
-            style: MoveraPageText.style(12.4, color: MoveraPageColors.second),
+            style: MoveraPageText.style(
+              12.4,
+              color: MoveraTokens.of(context).textSecond,
+            ),
           ),
         ),
       ],
@@ -403,8 +444,11 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
           riderName: widget.record.riderName,
         ),
         style: OutlinedButton.styleFrom(
-          foregroundColor: _ink,
-          side: const BorderSide(color: _ink, width: 1.5),
+          foregroundColor: MoveraTokens.of(context).detailInk,
+          side: BorderSide(
+            color: MoveraTokens.of(context).detailInk,
+            width: 1.5,
+          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
@@ -420,64 +464,81 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
 
   /// R1: the phone's Ride check line when it has one (as today), else the
   /// server's record without the measured number.
-  Widget _rideCheckRow(
-    BuildContext context,
-  ) => FutureBuilder<List<RideCheckRecord>>(
-    future: _phoneChecks,
-    builder: (context, snapshot) {
-      final phone = snapshot.data ?? const <RideCheckRecord>[];
-      final server = _d.rideCheck;
-      final String time;
-      final String line;
-      if (phone.isNotEmpty) {
-        final check = phone.first;
-        final first = check.answers.where(
-          (a) => a.question == RideCheckAnswer.first,
-        );
-        time = DriverDates.time(check.openedAt);
-        line = [
-          check.reasonText,
-          first.isEmpty
-              ? tr.noAnswer
-              : tr.answerAnswer(rideCheckAnswerWords(first.first.answer)),
-        ].join(' · ');
-      } else if (server != null) {
-        time = DriverDates.time(server.askedAt);
-        line = [
-          ?_serverTrigger(server.trigger),
-          switch (server.driverAnswer) {
-            'ok' => tr.answerAnswer(tr.iMOk),
-            'need_help' => tr.answerAnswer(tr.rcAnswerNo),
-            _ => tr.noAnswer,
-          },
-        ].join(' · ');
-      } else {
-        return const SizedBox.shrink();
-      }
-      return Container(
-        key: const ValueKey<String>('trip-details-ride-check'),
-        padding: const EdgeInsets.symmetric(horizontal: 15.64, vertical: 14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+  Widget _rideCheckRow(BuildContext context) =>
+      FutureBuilder<List<RideCheckRecord>>(
+        future: _phoneChecks,
+        builder: (context, snapshot) {
+          final phone = snapshot.data ?? const <RideCheckRecord>[];
+          final server = _d.rideCheck;
+          final String time;
+          final String line;
+          if (phone.isNotEmpty) {
+            final check = phone.first;
+            final first = check.answers.where(
+              (a) => a.question == RideCheckAnswer.first,
+            );
+            time = DriverDates.time(check.openedAt);
+            line = [
+              check.reasonText,
+              first.isEmpty
+                  ? tr.noAnswer
+                  : tr.answerAnswer(rideCheckAnswerWords(first.first.answer)),
+            ].join(' · ');
+          } else if (server != null) {
+            time = DriverDates.time(server.askedAt);
+            line = [
+              ?_serverTrigger(server.trigger),
+              switch (server.driverAnswer) {
+                'ok' => tr.answerAnswer(tr.iMOk),
+                'need_help' => tr.answerAnswer(tr.rcAnswerNo),
+                _ => tr.noAnswer,
+              },
+            ].join(' · ');
+          } else {
+            return const SizedBox.shrink();
+          }
+          return Container(
+            key: const ValueKey<String>('trip-details-ride-check'),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 15.64,
+              vertical: 14,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Text(
-                    tr.rideCheck,
-                    style: MoveraPageText.style(15.6, weight: FontWeight.w500),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        tr.rideCheck,
+                        style: MoveraPageText.style(
+                          15.6,
+                          color: MoveraTokens.of(context).text,
+                          weight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      time,
+                      style: MoveraPageText.style(
+                        14.3,
+                        color: MoveraTokens.of(context).text,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                KeepWordsText(
+                  line,
+                  style: MoveraPageText.second.copyWith(
+                    color: MoveraTokens.of(context).textSecond,
                   ),
                 ),
-                Text(time, style: MoveraPageText.style(14.3)),
               ],
             ),
-            const SizedBox(height: 4),
-            KeepWordsText(line, style: MoveraPageText.second),
-          ],
-        ),
+          );
+        },
       );
-    },
-  );
 
   static String? _serverTrigger(String wire) => switch (wire) {
     'dropped_far' => RideCheckTrigger.droppedFar.text,
@@ -498,7 +559,10 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
     final when = ended == null
         ? null
         : '${DriverDates.numericDate(ended)} ${DriverDates.time(ended)}';
-    final style = MoveraPageText.style(12.4, color: MoveraPageColors.second);
+    final style = MoveraPageText.style(
+      12.4,
+      color: MoveraTokens.of(context).textSecond,
+    );
     return Column(
       key: const ValueKey<String>('trip-details-footer'),
       crossAxisAlignment: CrossAxisAlignment.start,

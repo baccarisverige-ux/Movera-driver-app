@@ -8,6 +8,7 @@ import 'package:movera/presentation/common/chat/calls_on_gate.dart';
 import 'package:movera/presentation/driver/accept%20ride/ride_sheet_style.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/movera_page.dart';
+import 'package:movera/widgets/movera_support_colours.dart';
 
 /// The message screen with the rider as in the approved picture wmsg1, in
 /// the style of the Support conversation (blue and the pages' grey).
@@ -83,7 +84,9 @@ class SenderMessage extends StatelessWidget {
       excludeFromSemantics: true,
       child: _under(
         label ?? tr.chatLocalNotSent,
-        onTap == null ? MoveraPageColors.second : MoveraPageColors.red,
+        onTap == null
+            ? MoveraTokens.of(context).textSecond
+            : MoveraTokens.of(context).danger,
         align: TextAlign.end,
       ),
     ),
@@ -122,13 +125,15 @@ class RiderMessage extends StatelessWidget {
     ),
     under: Wrap(
       children: [
-        _under(label, MoveraPageColors.second),
+        _under(label, MoveraTokens.of(context).textSecond),
         if (footer case final link?) ...[
           // At large text the link has a line of its own: no dot there.
           if (isLargeText(context))
             const SizedBox(width: 8)
           else
-            ExcludeSemantics(child: _under('  ·  ', MoveraPageColors.second)),
+            ExcludeSemantics(
+              child: _under('  ·  ', MoveraTokens.of(context).textSecond),
+            ),
           link,
         ],
       ],
@@ -177,7 +182,7 @@ class _Message extends StatelessWidget {
             style: MoveraPageText.style(
               12.4,
               weight: FontWeight.w600,
-              color: MoveraPageColors.label,
+              color: MoveraTokens.of(context).label,
             ),
           ),
         ),
@@ -215,7 +220,9 @@ class _Bubble extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11.1),
       decoration: BoxDecoration(
-        color: mine ? MoveraPageColors.blue : MoveraPageColors.body,
+        color: mine
+            ? MoveraTokens.of(context).brand
+            : SupportColours.of(context).chatTheirs,
         borderRadius: BorderRadius.only(
           topLeft: round,
           topRight: round,
@@ -228,7 +235,9 @@ class _Bubble extends StatelessWidget {
         style: MoveraPageText.style(
           15,
           line: 20.9,
-          color: mine ? Colors.white : MoveraPageColors.ink,
+          color: mine
+              ? MoveraTokens.of(context).onBrand
+              : SupportColours.of(context).chatTheirsInk,
         ),
       ),
     );
@@ -280,9 +289,9 @@ class ChatBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(
-      color: Colors.white,
-      boxShadow: [
+    decoration: BoxDecoration(
+      color: SupportColours.of(context).chatBar,
+      boxShadow: const [
         BoxShadow(
           color: Color.fromRGBO(40, 44, 56, .22),
           offset: Offset(0, -2.6),
@@ -334,14 +343,17 @@ class ChatField extends StatelessWidget {
       // §78: the country's chat max length; the server refuses longer
       // messages.
       inputFormatters: [LengthLimitingTextInputFormatter(maxLength)],
-      cursorColor: MoveraPageColors.blue,
-      style: MoveraPageText.style(15),
+      cursorColor: MoveraTokens.of(context).brand,
+      style: MoveraPageText.style(15, color: MoveraTokens.of(context).text),
       decoration: InputDecoration(
         hintText: tr.chatSendMessageHint,
         hintMaxLines: 1,
-        hintStyle: MoveraPageText.style(15, color: MoveraPageColors.second),
+        hintStyle: MoveraPageText.style(
+          15,
+          color: MoveraTokens.of(context).textSecond,
+        ),
         filled: true,
-        fillColor: MoveraPageColors.body,
+        fillColor: SupportColours.of(context).chatTile,
         constraints: const BoxConstraints(minHeight: 48.9),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 15.6,
@@ -377,8 +389,8 @@ class ChatSendButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final blue = pale
-        ? MoveraPageColors.blue.withValues(alpha: .4)
-        : MoveraPageColors.blue;
+        ? MoveraTokens.of(context).brand.withValues(alpha: .4)
+        : MoveraTokens.of(context).brand;
     return Semantics(
       container: true,
       label: says,
@@ -392,8 +404,8 @@ class ChatSendButton extends StatelessWidget {
           style: IconButton.styleFrom(
             backgroundColor: blue,
             disabledBackgroundColor: blue,
-            foregroundColor: Colors.white,
-            disabledForegroundColor: Colors.white,
+            foregroundColor: MoveraTokens.of(context).onBrand,
+            disabledForegroundColor: MoveraTokens.of(context).onBrand,
             minimumSize: const Size(75, 48.9),
             // Very large text: the word is held so the field keeps its room.
             maximumSize: Size(
@@ -409,7 +421,7 @@ class ChatSendButton extends StatelessWidget {
             style: MoveraPageText.style(
               15.6,
               weight: FontWeight.w600,
-              color: Colors.white,
+              color: MoveraTokens.of(context).onBrand,
             ),
           ),
         ),

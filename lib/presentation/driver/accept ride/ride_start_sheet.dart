@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/core/geo/compact_address.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/sound/app_tones.dart';
@@ -224,8 +225,6 @@ class _RideStartSheetState extends State<RideStartSheet>
     super.dispose();
   }
 
-  static const _quiet = Color(0xFF737984);
-
   @override
   Widget build(BuildContext context) {
     final large = isLargeText(context);
@@ -249,8 +248,8 @@ class _RideStartSheetState extends State<RideStartSheet>
       children: [
         WholeWordsText(
           widget.small,
-          style: const TextStyle(
-            color: _quiet,
+          style: TextStyle(
+            color: MoveraTokens.of(context).askQuiet,
             fontSize: 13.5,
             height: 17 / 13.5,
             fontWeight: FontWeight.w500,
@@ -262,8 +261,8 @@ class _RideStartSheetState extends State<RideStartSheet>
           header: true,
           child: WholeWordsText(
             widget.title,
-            style: const TextStyle(
-              color: Color(0xFF1B1C20),
+            style: TextStyle(
+              color: MoveraTokens.of(context).text,
               fontSize: 19.7,
               height: 22.7 / 19.7,
               fontWeight: FontWeight.w700,
@@ -275,8 +274,8 @@ class _RideStartSheetState extends State<RideStartSheet>
           const SizedBox(height: 3.5),
           WholeWordsText(
             widget.line,
-            style: const TextStyle(
-              color: _quiet,
+            style: TextStyle(
+              color: MoveraTokens.of(context).askQuiet,
               fontSize: 14.4,
               height: 18 / 14.4,
               fontWeight: FontWeight.w400,
@@ -293,7 +292,7 @@ class _RideStartSheetState extends State<RideStartSheet>
         explicitChildNodes: true,
         label: widget.title,
         child: Material(
-          color: Colors.white,
+          color: MoveraTokens.of(context).surfaceRaised,
           child: SizedBox(
             width: double.infinity,
             child: Padding(
@@ -307,7 +306,11 @@ class _RideStartSheetState extends State<RideStartSheet>
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const RideQuestionGrip(36.7, 3.5, Color(0xFFDDE0E6)),
+                  RideQuestionGrip(
+                    36.7,
+                    3.5,
+                    MoveraTokens.of(context).startGrip,
+                  ),
                   const SizedBox(height: 21),
                   // A small phone or large text: the words scroll, the
                   // buttons stay.
@@ -340,8 +343,8 @@ class _RideStartSheetState extends State<RideStartSheet>
                       key: RideStartSheet.secondKey,
                       label: second,
                       height: 49,
-                      color: const Color(0xFFEFF0F5),
-                      ink: const Color(0xFF1B1C20),
+                      color: MoveraTokens.of(context).greyButton,
+                      ink: MoveraTokens.of(context).text,
                       size: 15.7,
                       onTap: () => unawaited(_second()),
                     ),

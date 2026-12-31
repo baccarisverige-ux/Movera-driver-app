@@ -52,19 +52,27 @@ class BottomAskSheet extends StatelessWidget {
   final Widget buttons;
 
   static const side = 16.2, inside = 16.6;
+
+  /// The light value of MoveraTokens.askQuiet, for pages not yet on the
+  /// tokens.
   static const quiet = Color(0xFF737984);
   static const _footSide = 7.9;
 
   /// Owner 2026-12-25: straight, on every sheet of this look.
   static const _corners = BorderRadius.zero;
 
-  static final _title = MoveraPageText.style(
+  static TextStyle _title(BuildContext context) => MoveraPageText.style(
     19.2,
     weight: FontWeight.w700,
+    color: MoveraTokens.of(context).text,
     line: 23.3,
     spacing: -.26,
   );
-  static final _under = MoveraPageText.style(12.7, color: quiet, line: 15.4);
+  static TextStyle _under(BuildContext context) => MoveraPageText.style(
+    12.7,
+    color: MoveraTokens.of(context).askQuiet,
+    line: 15.4,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -86,7 +94,7 @@ class BottomAskSheet extends StatelessWidget {
           ),
           child: Material(
             key: sheetKey,
-            color: Colors.white,
+            color: MoveraTokens.of(context).surfaceRaised,
             clipBehavior: Clip.antiAlias,
             borderRadius: _corners,
             child: Column(
@@ -97,7 +105,7 @@ class BottomAskSheet extends StatelessWidget {
                 Flexible(
                   child: _Middle(
                     edge: fixedHead,
-                    children: [if (!fixedHead) _head(context), _body()],
+                    children: [if (!fixedHead) _head(context), _body(context)],
                   ),
                 ),
                 _foot(context),
@@ -114,7 +122,7 @@ class BottomAskSheet extends StatelessWidget {
     final close = onClose;
     final words = Column(
       children: [
-        const RideQuestionGrip(40.2, 3.5, Color(0xFFD3D6DD)),
+        RideQuestionGrip(40.2, 3.5, MoveraTokens.of(context).askGrip),
         SizedBox(height: under == null ? 17.6 : 12.3),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: close == null ? 0 : 44),
@@ -128,7 +136,7 @@ class BottomAskSheet extends StatelessWidget {
                   textAlign: TextAlign.center,
                   maxLines: close == null ? null : 2,
                   overflow: close == null ? null : TextOverflow.ellipsis,
-                  style: _title,
+                  style: _title(context),
                 ),
               ),
               if (under != null) ...[
@@ -137,7 +145,7 @@ class BottomAskSheet extends StatelessWidget {
                   under.isEmpty ? '\u00A0' : under,
                   key: underKey,
                   textAlign: TextAlign.center,
-                  style: _under,
+                  style: _under(context),
                 ),
               ],
             ],
@@ -146,7 +154,7 @@ class BottomAskSheet extends StatelessWidget {
       ],
     );
     final white = ColoredBox(
-      color: Colors.white,
+      color: MoveraTokens.of(context).surfaceRaised,
       child: Stack(
         children: [
           Padding(
@@ -163,7 +171,7 @@ class BottomAskSheet extends StatelessWidget {
                 tooltip: tr.close,
                 onPressed: close,
                 style: IconButton.styleFrom(
-                  backgroundColor: RideSheet.grey,
+                  backgroundColor: MoveraTokens.of(context).greyButton,
                   fixedSize: const Size.square(40.2),
                   minimumSize: const Size.square(40.2),
                   padding: EdgeInsets.zero,
@@ -186,21 +194,21 @@ class BottomAskSheet extends StatelessWidget {
           );
   }
 
-  Widget _body() => ConstrainedBox(
+  Widget _body(BuildContext context) => ConstrainedBox(
     constraints: BoxConstraints(minHeight: bodyHeight),
     child: Padding(
       padding: const EdgeInsets.fromLTRB(side, 14.9, side, 20),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [if (rows.isNotEmpty) _card(), ?belowCard],
+        children: [if (rows.isNotEmpty) _card(context), ?belowCard],
       ),
     ),
   );
 
-  Widget _card() => DecoratedBox(
+  Widget _card(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: MoveraTokens.of(context).surfaceRaised,
       borderRadius: BorderRadius.circular(17.5),
       boxShadow: const [
         BoxShadow(
@@ -215,9 +223,9 @@ class BottomAskSheet extends StatelessWidget {
       children: [
         for (final (i, row) in rows.indexed) ...[
           if (i > 0)
-            const SizedBox(
+            SizedBox(
               height: 1,
-              child: ColoredBox(color: Color(0xFFECEEF2)),
+              child: ColoredBox(color: MoveraTokens.of(context).askLine),
             ),
           row,
         ],
@@ -226,8 +234,8 @@ class BottomAskSheet extends StatelessWidget {
   );
 
   Widget _foot(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(
-      color: Colors.white,
+    decoration: BoxDecoration(
+      color: MoveraTokens.of(context).surfaceRaised,
       boxShadow: [
         BoxShadow(
           color: Color(0x101B1C20),
@@ -274,7 +282,7 @@ class _MiddleState extends State<_Middle> {
 
   @override
   Widget build(BuildContext context) => ColoredBox(
-    color: RideSheet.grey,
+    color: MoveraTokens.of(context).greyButton,
     child: Stack(
       children: [
         SingleChildScrollView(

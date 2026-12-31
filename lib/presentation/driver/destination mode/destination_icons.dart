@@ -21,15 +21,21 @@ enum DestinationIcon {
   const DestinationIcon(this.path);
   final String path;
 
-  Widget draw(double size, {Color color = MoveraPageColors.ink}) =>
-      SvgPicture.string(
-        '<svg viewBox="0 0 24 24" fill="none" stroke="#000" '
-        'stroke-width="1.7" stroke-linecap="round" '
-        'stroke-linejoin="round">$path</svg>',
-        key: ValueKey<String>('destination-icon-$name'),
-        width: size,
-        height: size,
-        colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
-        excludeFromSemantics: true,
-      );
+  /// [color] by default: the mode's text colour (dark mode G7).
+  Widget draw(double size, {Color? color}) => color != null
+      ? _draw(size, color)
+      : Builder(
+          builder: (context) => _draw(size, MoveraTokens.of(context).text),
+        );
+
+  Widget _draw(double size, Color color) => SvgPicture.string(
+    '<svg viewBox="0 0 24 24" fill="none" stroke="#000" '
+    'stroke-width="1.7" stroke-linecap="round" '
+    'stroke-linejoin="round">$path</svg>',
+    key: ValueKey<String>('destination-icon-$name'),
+    width: size,
+    height: size,
+    colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+    excludeFromSemantics: true,
+  );
 }

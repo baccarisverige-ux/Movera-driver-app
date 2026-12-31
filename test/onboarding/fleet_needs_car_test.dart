@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:movera/core/account/driver_account.dart';
@@ -16,7 +17,6 @@ import 'package:movera/core/l10n/driver_language.dart';
 import 'package:movera/core/onboarding/driver_reminders.dart';
 import 'package:movera/presentation/driver/account/add_car_screen.dart';
 import 'package:movera/presentation/driver/account/my_fleet_screen.dart';
-import 'package:movera/presentation/driver/home/components/home_sheet_look.dart';
 import 'package:movera/presentation/driver/home/components/important_reminders.dart';
 import 'package:movera/presentation/driver/home/reminder_fix_page.dart';
 
@@ -236,7 +236,7 @@ void main() {
         final status = tester.widget<Text>(
           find.byKey(const ValueKey('home-reminder-1-blocksOnline')),
         );
-        expect(status.style?.color, HomeSheetLook.status);
+        expect(status.style?.color, MoveraTokens.light.textSecond);
         expect(find.text(tr.remFleetNotApprovedDetail), findsOneWidget);
         await tester.tap(find.byKey(const ValueKey('home-reminder-0')));
         await tester.tap(find.byKey(const ValueKey('home-reminder-1')));

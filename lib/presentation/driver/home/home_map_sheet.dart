@@ -403,8 +403,8 @@ extension _HomeMapSheet on _DriverHomeState {
               child: Text(
                 _HomeAccount(this)._holdHeadline(),
                 key: const ValueKey('hold-being-checked'),
-                style: const TextStyle(
-                  color: HomeSheetLook.text,
+                style: TextStyle(
+                  color: MoveraTokens.of(context).notice,
                   fontSize: 13.7,
                   height: 1.38,
                   letterSpacing: 0,
@@ -461,8 +461,8 @@ extension _HomeMapSheet on _DriverHomeState {
               onPressed: _HomeAccount(this)._skipActivationDemo,
               child: Text(
                 tr.skipDemo,
-                style: const TextStyle(
-                  color: HomeSheetLook.ink,
+                style: TextStyle(
+                  color: MoveraTokens.of(context).text,
                   fontSize: 14,
                   fontWeight: FontWeight.w800,
                 ),
@@ -480,7 +480,7 @@ extension _HomeMapSheet on _DriverHomeState {
         child: Stack(
           children: [
             Positioned.fill(child: list),
-            const Positioned(
+            Positioned(
               left: 0,
               right: 0,
               bottom: 0,
@@ -491,7 +491,10 @@ extension _HomeMapSheet on _DriverHomeState {
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [Color(0x00F1F2F7), HomeSheetLook.body],
+                      colors: [
+                        MoveraTokens.of(context).surface.withAlpha(0),
+                        MoveraTokens.of(context).surface,
+                      ],
                     ),
                   ),
                 ),
@@ -719,7 +722,7 @@ extension _HomeMapSheet on _DriverHomeState {
   Widget _buildRadarMapBackdrop() {
     return SizedBox.expand(
       child: !_HomeStartPosition(this)._mapReady
-          ? _HomeStartPosition(this)._locating()
+          ? _HomeStartPosition(this)._locating(context)
           : CustomGoogleMap(
               key: _homeMapKey,
               initialPosition: _initialPosition,
@@ -744,6 +747,13 @@ extension _HomeMapSheet on _DriverHomeState {
               },
               onCameraMove: (position) => _cameraPort?.onMove(position),
               mapType: MapType.normal,
+              // TestFlight 123: the map built again (day / night with a Map
+              // ID): nothing goes to the old one.
+              onMapGone: () {
+                _camera.detach();
+                _cameraPort = null;
+                _mapController = null;
+              },
               onMapCreated: (GoogleMapController controller) {
                 _mapController = controller;
                 _cameraPort = GoogleDriverCameraPort(
@@ -802,7 +812,7 @@ extension _HomeMapSheet on _DriverHomeState {
       child: Stack(
         children: [
           if (!_HomeStartPosition(this)._mapReady)
-            _HomeStartPosition(this)._locating()
+            _HomeStartPosition(this)._locating(context)
           else
             ListenableBuilder(
               // G4-F6: the admin's events, and their icon once painted.
@@ -869,6 +879,13 @@ extension _HomeMapSheet on _DriverHomeState {
                     tiltGesturesEnabled: false,
                     mapType: MapType.normal,
                     padding: _HomeOfferRoute(this)._homeMapPadding(context),
+                    // TestFlight 123: the map built again (day / night with a Map
+                    // ID): nothing goes to the old one.
+                    onMapGone: () {
+                      _camera.detach();
+                      _cameraPort = null;
+                      _mapController = null;
+                    },
                     onMapCreated: (GoogleMapController controller) {
                       _mapController = controller;
                       _cameraPort = GoogleDriverCameraPort(
@@ -1189,8 +1206,8 @@ extension _HomeMapSheet on _DriverHomeState {
     (_headLine - _headHeight / 2) / ((_headHeight - 19 * 1.31) / 2),
   );
 
-  static const TextStyle _todayStyle = TextStyle(
-    color: HomeSheetLook.ink,
+  TextStyle get _todayStyle => TextStyle(
+    color: MoveraTokens.of(context).text,
     fontSize: 19,
     height: 1.31,
     fontWeight: FontWeight.w500,
@@ -1220,9 +1237,6 @@ extension _HomeMapSheet on _DriverHomeState {
     final clear = (_orbTop + 4 - todayBottom) / range;
     return clear > 0.02 ? clear : 0.02;
   }
-
-  static const Color _sheetInk = Color(0xFF121619);
-  static const Color _sheetSub = Color(0xFF80888E);
 
   void _openDrivingTime() {
     final clock = DrivingTimeClock.instance;
@@ -1294,10 +1308,13 @@ extension _HomeMapSheet on _DriverHomeState {
     const button = 48.0;
     return Container(
       height: _headHeight,
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: MoveraTokens.of(context).surfaceRaised,
         border: Border(
-          bottom: BorderSide(color: HomeSheetLook.headLine, width: 1.6),
+          bottom: BorderSide(
+            color: MoveraTokens.of(context).headerLine,
+            width: 1.6,
+          ),
         ),
       ),
       child: Stack(
@@ -1311,7 +1328,7 @@ extension _HomeMapSheet on _DriverHomeState {
                 width: 55,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: HomeSheetLook.handle,
+                  color: MoveraTokens.of(context).handleStrong,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -1329,11 +1346,11 @@ extension _HomeMapSheet on _DriverHomeState {
                 tooltip: tr.closeSheet,
                 onPressed: () => unawaited(_closeDriverSheet()),
                 padding: EdgeInsets.zero,
-                icon: const HomeSheetChevron(
+                icon: HomeSheetChevron(
                   quarterTurns: 1,
                   size: 24.8,
                   stroke: 2,
-                  color: HomeSheetLook.ink,
+                  color: MoveraTokens.of(context).text,
                 ),
               ),
             ),
@@ -1400,7 +1417,7 @@ extension _HomeMapSheet on _DriverHomeState {
   /// The sheet: its white head over [list] on the grey body.
   Widget _sheetShape(Widget list) {
     final content = ColoredBox(
-      color: HomeSheetLook.body,
+      color: MoveraTokens.of(context).surface,
       child: Column(
         children: [
           _sheetHead(),
@@ -1422,7 +1439,7 @@ extension _HomeMapSheet on _DriverHomeState {
       builder: (context, position, child) => PhysicalShape(
         // T18: flat, no hollow for the button.
         clipper: const RadarSheetClipper(notchDepth: 0),
-        color: Colors.white,
+        color: MoveraTokens.of(context).surfaceRaised,
         // Closed, the dock over it has the edge's own soft shadow.
         elevation: 8 * _notchCover(position),
         shadowColor: const Color(0x3311181C),

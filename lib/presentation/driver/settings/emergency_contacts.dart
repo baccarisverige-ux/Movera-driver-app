@@ -147,7 +147,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
         // A swipe closes BottomSheet directly, bypassing the composer's
         // PopScope. Keep Back/barrier dismissal, which respect pending saves.
         enableDrag: false,
-        backgroundColor: Colors.white,
+        backgroundColor: MoveraTokens.of(context).surfaceRaised,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
@@ -211,7 +211,9 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
     tooltip: tr.callName(contact.name),
     icon: MoveraPageIcon(
       MoveraIcon.phone,
-      color: contact.builtIn ? MoveraPageColors.red : MoveraPageColors.blue,
+      color: contact.builtIn
+          ? MoveraTokens.of(context).danger
+          : MoveraTokens.of(context).brand,
     ),
     onPressed: () => _call(contact),
   );
@@ -397,7 +399,8 @@ class _ContactComposerState extends State<_ContactComposer> {
                   FilledButton(
                     onPressed: _saving ? null : _save,
                     style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFF19865C),
+                      backgroundColor: MoveraTokens.of(context).dialogGreen,
+                      foregroundColor: MoveraTokens.of(context).contentOnInk,
                     ),
                     child: Text(
                       _saving ? tr.savingContactEllipsis : tr.saveContact,

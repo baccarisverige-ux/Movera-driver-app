@@ -1,3 +1,4 @@
+import 'package:movera/core/appearance/driver_appearance.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/widgets/single_route_entry.dart';
@@ -53,13 +54,18 @@ class _SettingsState extends State<Settings> {
                 RightToLeftTransition(const TripSettings()),
               ),
             ),
-            MoveraRow(
-              icon: MoveraIcon.moon,
-              title: tr.darkMode,
-              value: LiveDriverServices.active
-                  ? tr.acctComingSoon
-                  : tr.unavailableInDemo,
-            ),
+            // Dark mode S1: with the build flag off the row is exactly as
+            // before; with it on, it shows and changes Auto / Light / Dark.
+            if (DriverAppearance.isOn)
+              _darkModeRow()
+            else
+              MoveraRow(
+                icon: MoveraIcon.moon,
+                title: tr.darkMode,
+                value: LiveDriverServices.active
+                    ? tr.acctComingSoon
+                    : tr.unavailableInDemo,
+              ),
             _languageRow(),
           ],
         ),
@@ -119,6 +125,55 @@ class _SettingsState extends State<Settings> {
         ),
       ),
     );
+  }
+
+  static String _modeWord(AppearanceMode mode) => switch (mode) {
+    AppearanceMode.auto => tr.appearanceAuto,
+    AppearanceMode.light => tr.appearanceLight,
+    AppearanceMode.dark => tr.appearanceDark,
+  };
+
+  /// Dark mode S1 (behind MOVERA_DARK_MODE: shown in the iOS and Android
+  /// builds, not on the web; owner 2026-12-31 "iOS and android").
+  Widget _darkModeRow() => ValueListenableBuilder<AppearanceMode>(
+    valueListenable: DriverAppearance.mode,
+    builder: (context, mode, _) => KeyedSubtree(
+      key: const ValueKey<String>('settings-dark-mode'),
+      child: MoveraRow(
+        icon: MoveraIcon.moon,
+        title: tr.darkMode,
+        value: _modeWord(mode),
+        onTap: _pickAppearance,
+      ),
+    ),
+  );
+
+  Future<void> _pickAppearance() async {
+    final picked = await showMoveraSheet<AppearanceMode>(
+      context: context,
+      title: tr.darkMode,
+      builder: (sheet) => MoveraBand(
+        bottomLine: false,
+        separator: MoveraSeparator.text,
+        children: [
+          for (final mode in AppearanceMode.values)
+            KeyedSubtree(
+              key: ValueKey<String>('settings-dark-mode-${mode.name}'),
+              child: MoveraCheckRow(
+                title: _modeWord(mode),
+                selected: mode == DriverAppearance.mode.value,
+                onTap: () => Navigator.of(sheet).pop(mode),
+              ),
+            ),
+        ],
+      ),
+    );
+    if (picked == null || !mounted) return;
+    try {
+      await DriverAppearance.choose(picked, _settings);
+    } catch (_) {
+      // Used now all the same; only the save on the phone failed.
+    }
   }
 
   Future<void> _pickLanguage() async {

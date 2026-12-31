@@ -565,11 +565,11 @@ extension _HomeOnlineGate on _DriverHomeState {
                     child: _notePill(
                       key: const ValueKey<String>('home-slow-server'),
                       text: tr.authStartingServer,
-                      leading: const SizedBox.square(
+                      leading: SizedBox.square(
                         dimension: 14,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: Color(0xFF7D898F),
+                          color: MoveraTokens.of(context).slateMuted,
                         ),
                       ),
                     ),
@@ -587,7 +587,7 @@ extension _HomeOnlineGate on _DriverHomeState {
       DecoratedBox(
         key: key,
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: MoveraTokens.of(context).surfaceRaised,
           borderRadius: BorderRadius.circular(20),
           boxShadow: const [BoxShadow(color: Color(0x22000000), blurRadius: 8)],
         ),
@@ -602,8 +602,8 @@ extension _HomeOnlineGate on _DriverHomeState {
                 Flexible(
                   child: Text(
                     text,
-                    style: const TextStyle(
-                      color: Color(0xFF1D2427),
+                    style: TextStyle(
+                      color: MoveraTokens.of(context).textCard,
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                     ),

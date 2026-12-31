@@ -16,6 +16,16 @@
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
 		D0160A022B0F000100A0C160 /* movera_offer.caf in Resources */ = {isa = PBXBuildFile; fileRef = D0160A012B0F000100A0C160 /* movera_offer.caf */; };
+		D0160B022B0F000100A0C160 /* movera_offer_sonar.caf in Resources */ = {isa = PBXBuildFile; fileRef = D0160B012B0F000100A0C160 /* movera_offer_sonar.caf */; };
+		D0160B042B0F000100A0C160 /* movera_offer_echo.caf in Resources */ = {isa = PBXBuildFile; fileRef = D0160B032B0F000100A0C160 /* movera_offer_echo.caf */; };
+		D0160B062B0F000100A0C160 /* movera_offer_hop.caf in Resources */ = {isa = PBXBuildFile; fileRef = D0160B052B0F000100A0C160 /* movera_offer_hop.caf */; };
+		D0160B082B0F000100A0C160 /* movera_offer_twin.caf in Resources */ = {isa = PBXBuildFile; fileRef = D0160B072B0F000100A0C160 /* movera_offer_twin.caf */; };
+		D0160B0A2B0F000100A0C160 /* movera_offer_ladder.caf in Resources */ = {isa = PBXBuildFile; fileRef = D0160B092B0F000100A0C160 /* movera_offer_ladder.caf */; };
+		D0160B0C2B0F000100A0C160 /* movera_offer_blip.caf in Resources */ = {isa = PBXBuildFile; fileRef = D0160B0B2B0F000100A0C160 /* movera_offer_blip.caf */; };
+		D0160B0E2B0F000100A0C160 /* movera_offer_signal.caf in Resources */ = {isa = PBXBuildFile; fileRef = D0160B0D2B0F000100A0C160 /* movera_offer_signal.caf */; };
+		D0160B102B0F000100A0C160 /* movera_offer_glide.caf in Resources */ = {isa = PBXBuildFile; fileRef = D0160B0F2B0F000100A0C160 /* movera_offer_glide.caf */; };
+		D0160B122B0F000100A0C160 /* movera_offer_knock.caf in Resources */ = {isa = PBXBuildFile; fileRef = D0160B112B0F000100A0C160 /* movera_offer_knock.caf */; };
+		D0160B142B0F000100A0C160 /* movera_offer_wave.caf in Resources */ = {isa = PBXBuildFile; fileRef = D0160B132B0F000100A0C160 /* movera_offer_wave.caf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -50,6 +60,16 @@
 		331C807B294A618700263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
 		331C8081294A63A400263BE5 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		D0160A012B0F000100A0C160 /* movera_offer.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = movera_offer.caf; sourceTree = "<group>"; };
+		D0160B012B0F000100A0C160 /* movera_offer_sonar.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = movera_offer_sonar.caf; sourceTree = "<group>"; };
+		D0160B032B0F000100A0C160 /* movera_offer_echo.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = movera_offer_echo.caf; sourceTree = "<group>"; };
+		D0160B052B0F000100A0C160 /* movera_offer_hop.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = movera_offer_hop.caf; sourceTree = "<group>"; };
+		D0160B072B0F000100A0C160 /* movera_offer_twin.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = movera_offer_twin.caf; sourceTree = "<group>"; };
+		D0160B092B0F000100A0C160 /* movera_offer_ladder.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = movera_offer_ladder.caf; sourceTree = "<group>"; };
+		D0160B0B2B0F000100A0C160 /* movera_offer_blip.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = movera_offer_blip.caf; sourceTree = "<group>"; };
+		D0160B0D2B0F000100A0C160 /* movera_offer_signal.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = movera_offer_signal.caf; sourceTree = "<group>"; };
+		D0160B0F2B0F000100A0C160 /* movera_offer_glide.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = movera_offer_glide.caf; sourceTree = "<group>"; };
+		D0160B112B0F000100A0C160 /* movera_offer_knock.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = movera_offer_knock.caf; sourceTree = "<group>"; };
+		D0160B132B0F000100A0C160 /* movera_offer_wave.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = movera_offer_wave.caf; sourceTree = "<group>"; };
 		D0160A032B0F000100A0C160 /* Runner.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
@@ -123,6 +143,16 @@
 				97C147021CF9000F007C117D /* Info.plist */,
 				D0160A032B0F000100A0C160 /* Runner.entitlements */,
 				D0160A012B0F000100A0C160 /* movera_offer.caf */,
+				D0160B012B0F000100A0C160 /* movera_offer_sonar.caf */,
+				D0160B032B0F000100A0C160 /* movera_offer_echo.caf */,
+				D0160B052B0F000100A0C160 /* movera_offer_hop.caf */,
+				D0160B072B0F000100A0C160 /* movera_offer_twin.caf */,
+				D0160B092B0F000100A0C160 /* movera_offer_ladder.caf */,
+				D0160B0B2B0F000100A0C160 /* movera_offer_blip.caf */,
+				D0160B0D2B0F000100A0C160 /* movera_offer_signal.caf */,
+				D0160B0F2B0F000100A0C160 /* movera_offer_glide.caf */,
+				D0160B112B0F000100A0C160 /* movera_offer_knock.caf */,
+				D0160B132B0F000100A0C160 /* movera_offer_wave.caf */,
 				1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */,
 				1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */,
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
@@ -231,6 +261,16 @@
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
 				5E1A0D000000000000000002 /* InfoPlist.strings in Resources */,
 				D0160A022B0F000100A0C160 /* movera_offer.caf in Resources */,
+				D0160B022B0F000100A0C160 /* movera_offer_sonar.caf in Resources */,
+				D0160B042B0F000100A0C160 /* movera_offer_echo.caf in Resources */,
+				D0160B062B0F000100A0C160 /* movera_offer_hop.caf in Resources */,
+				D0160B082B0F000100A0C160 /* movera_offer_twin.caf in Resources */,
+				D0160B0A2B0F000100A0C160 /* movera_offer_ladder.caf in Resources */,
+				D0160B0C2B0F000100A0C160 /* movera_offer_blip.caf in Resources */,
+				D0160B0E2B0F000100A0C160 /* movera_offer_signal.caf in Resources */,
+				D0160B102B0F000100A0C160 /* movera_offer_glide.caf in Resources */,
+				D0160B122B0F000100A0C160 /* movera_offer_knock.caf in Resources */,
+				D0160B142B0F000100A0C160 /* movera_offer_wave.caf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -638,6 +638,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get minVersionUpdate => 'Mettre à jour';
 
   @override
+  String get appearanceAuto => 'Auto';
+
+  @override
+  String get appearanceLight => 'Clair';
+
+  @override
+  String get appearanceDark => 'Sombre';
+
+  @override
   String get phoneVibratesWhenRequestArrives =>
       'Le téléphone vibre à l’arrivée d’une demande.';
 
@@ -6619,6 +6628,119 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sellerVatRegisteredFrom => 'Assujetti à la TVA depuis';
+
+  @override
+  String get soundRecommended => 'Recommandé';
+
+  @override
+  String get soundAlwaysPlaySubtitle =>
+      'Sonne même en mode silencieux, quand l\'app est ouverte.';
+
+  @override
+  String get soundVoiceRowTitle => 'Voix des trajets';
+
+  @override
+  String get soundNavigationLower => 'Navigation 30 % plus bas';
+
+  @override
+  String get soundNavigationLowerSubtitle =>
+      'La voix du GPS est un peu plus douce.';
+
+  @override
+  String get soundTripEvents => 'Annoncer les étapes du trajet';
+
+  @override
+  String get soundTripEventsSubtitle =>
+      'Nouvelle demande, annulation, départ, arrivée et plus.';
+
+  @override
+  String get soundDeviceIssues => 'Annoncer les problèmes du téléphone';
+
+  @override
+  String get soundDeviceIssuesSubtitle =>
+      'Pas d\'internet, pas de GPS, son coupé, batterie faible.';
+
+  @override
+  String get soundFlashSubtitle =>
+      'L\'écran clignote en blanc et la lampe du téléphone aussi, à chaque demande.';
+
+  @override
+  String soundBatteryBanner(int percent) {
+    return 'Batterie $percent %, branchez le téléphone';
+  }
+
+  @override
+  String get soundSaySample =>
+      'Bonjour, voici votre voix Movera pour les trajets.';
+
+  @override
+  String get soundSayNewRequest => 'Nouvelle demande de trajet.';
+
+  @override
+  String get soundSayRiderCancelled => 'Le passager a annulé le trajet.';
+
+  @override
+  String get soundSayRiderOnTheWay => 'Le passager arrive.';
+
+  @override
+  String get soundSayWaitingStarted => 'Le temps d’attente a commencé.';
+
+  @override
+  String get soundSayTripStarted => 'Trajet commencé.';
+
+  @override
+  String get soundSayOneMinute => 'Destination dans une minute.';
+
+  @override
+  String get soundSayArrived => 'Vous êtes arrivé.';
+
+  @override
+  String get soundSayRouteChanged => 'Le passager a modifié l’itinéraire.';
+
+  @override
+  String get soundSayNoInternet => 'Pas de connexion internet.';
+
+  @override
+  String get soundSayGpsLost => 'Signal GPS perdu.';
+
+  @override
+  String get soundSaySoundOff =>
+      'Le son du téléphone est coupé ou très bas. Vous pourriez manquer des demandes.';
+
+  @override
+  String soundSayBattery(int percent) {
+    return 'Batterie $percent pour cent. Branchez le téléphone.';
+  }
+
+  @override
+  String get soundNoManVoiceHint =>
+      'Ce téléphone n’a pas de voix d’homme pour cette langue. Pour en ajouter une : Réglages › Accessibilité › Contenu énoncé › Voix (iPhone), ou Réglages › Synthèse vocale (Android).';
+
+  @override
+  String soundSayMeters(String meters) {
+    return '$meters mètres';
+  }
+
+  @override
+  String soundSayKilometers(String km) {
+    return '$km kilomètres';
+  }
+
+  @override
+  String get soundSayMessageIntro => 'Message du passager :';
+
+  @override
+  String soundSayRoundaboutExit(String exit) {
+    return 'Au rond-point, prenez la sortie $exit';
+  }
+
+  @override
+  String get soundOfferSound => 'Son des offres';
+
+  @override
+  String soundPlayOfferSound(String name) {
+    return 'Écouter $name';
+  }
 
   @override
   String get staleFixBanner => 'Votre position est ancienne — ouvrez Movera';

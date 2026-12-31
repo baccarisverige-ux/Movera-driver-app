@@ -1180,6 +1180,24 @@ abstract class AppLocalizations {
   /// **'Update'**
   String get minVersionUpdate;
 
+  /// Dark mode S1 (owner 2026-12-30): the picker choice for light by day and dark from sunset to sunrise; also the Dark mode row's value. English words are the owner's; fr and sv are a PROPOSAL (Fable 2026-12-30) for the owner.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get appearanceAuto;
+
+  /// Dark mode S1: the picker choice for always light; also the row's value. fr/sv: PROPOSAL.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get appearanceLight;
+
+  /// Dark mode S1: the picker choice for always dark; also the row's value. fr/sv: PROPOSAL.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get appearanceDark;
+
   /// No description provided for @phoneVibratesWhenRequestArrives.
   ///
   /// In en, this message translates to:
@@ -11079,6 +11097,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'VAT registered from'**
   String get sellerVatRegisteredFrom;
+
+  /// Sound & voice job, step 0 mockup (owner 2026-12-30): the small mark under the volume slider at 70%, the start value. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get soundRecommended;
+
+  /// Sound & voice job, step 0 mockup (owner 2026-12-30): subtitle of Always play trip requests (owner Q6: app open). fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'Plays even when the phone is on silent, while the app is open.'**
+  String get soundAlwaysPlaySubtitle;
+
+  /// Sound & voice job, step 0 mockup (owner 2026-12-30): the row that shows the chosen voice and opens the list of 10 voices. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip voice'**
+  String get soundVoiceRowTitle;
+
+  /// Sound & voice job, step 0 mockup (owner 2026-12-30): switch: the turn voice plays 30% lower than the other voices. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigation 30% lower'**
+  String get soundNavigationLower;
+
+  /// Sound & voice job, step 0 mockup (owner 2026-12-30): subtitle of Navigation 30% lower. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'The turn voice is a little quieter.'**
+  String get soundNavigationLowerSubtitle;
+
+  /// Sound & voice job, step 0 mockup (owner 2026-12-30): switch: the voice says new request, rider cancelled, trip started and more. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'Announce trip events'**
+  String get soundTripEvents;
+
+  /// Sound & voice job, step 0 mockup (owner 2026-12-30): subtitle of Announce trip events (owner Q4: the 8 events). fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'New request, cancel, start, arrival and more.'**
+  String get soundTripEventsSubtitle;
+
+  /// Sound & voice job, step 0 mockup (owner 2026-12-30): switch: the voice says no internet, GPS lost, sound off, low battery. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'Announce device issues'**
+  String get soundDeviceIssues;
+
+  /// Sound & voice job, step 0 mockup (owner 2026-12-30): subtitle of Announce device issues (owner Q5: the 4). fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet, no GPS, sound off, low battery.'**
+  String get soundDeviceIssuesSubtitle;
+
+  /// Sound & voice job, step 0 mockup (owner 2026-12-30): subtitle of Flash for requests (owner Q8 final: soft white blink + torch). fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'The screen blinks white and the phone light flashes when a request arrives.'**
+  String get soundFlashSubtitle;
+
+  /// Sound & voice job, step 0 mockup (owner 2026-12-30 ~16:05): the low battery banner at the top of Home, first at 25 %, again at 15 %. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery {percent}%, charge your phone'**
+  String soundBatteryBanner(int percent);
+
+  /// Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: the sample of Test voice and of each voice's play button. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello, this is your Movera trip voice.'**
+  String get soundSaySample;
+
+  /// Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: trip event: a new request that rings. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'New trip request.'**
+  String get soundSayNewRequest;
+
+  /// Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: trip event: rider cancelled. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'The rider cancelled the trip.'**
+  String get soundSayRiderCancelled;
+
+  /// Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: trip event: rider on the way. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'The rider is on the way.'**
+  String get soundSayRiderOnTheWay;
+
+  /// Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: trip event: waiting time started. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting time has started.'**
+  String get soundSayWaitingStarted;
+
+  /// Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: trip event: trip started. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip started.'**
+  String get soundSayTripStarted;
+
+  /// Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: trip event: 1 minute to destination. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'One minute to the destination.'**
+  String get soundSayOneMinute;
+
+  /// Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: trip event: arrived. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'You have arrived.'**
+  String get soundSayArrived;
+
+  /// Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: trip event: route changed by the rider. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'The rider changed the route.'**
+  String get soundSayRouteChanged;
+
+  /// Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: device issue: no internet. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection.'**
+  String get soundSayNoInternet;
+
+  /// Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: device issue: GPS lost. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS signal lost.'**
+  String get soundSayGpsLost;
+
+  /// Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: device issue: phone sound off or very low. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone sound is off or very low. You may miss requests.'**
+  String get soundSaySoundOff;
+
+  /// Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: device issue: low battery, at 25 % then 15 %. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery {percent} percent. Charge your phone.'**
+  String soundSayBattery(int percent);
+
+  /// Sound & voice job (owner V1 ~19:00 UTC 2026-12-30): under the Trip voice switch when the phone has no man's voice for the app language; the voice is then the phone's own, deeper. fr/sv: PROPOSAL for the owner's word check.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no man\'s voice for this language. To add one: Settings › Accessibility › Spoken Content › Voices (iPhone), or Settings › Text-to-speech (Android).'**
+  String get soundNoManVoiceHint;
+
+  /// Sound & voice job (owner V2 a ~19:15 UTC 2026-12-30): the distance as the trip voice SAYS it, the unit in full (the screen keeps "m"), e.g. "Turn right in 600 metres". fr approved by the owner; sv PROPOSAL.
+  ///
+  /// In en, this message translates to:
+  /// **'{meters} metres'**
+  String soundSayMeters(String meters);
+
+  /// Sound & voice job (owner V2 a): a distance in kilometres as the trip voice says it (the screen keeps "km"). fr approved pattern; sv PROPOSAL.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} kilometres'**
+  String soundSayKilometers(String km);
+
+  /// Sound & voice job (owner V2 b ~19:15 UTC 2026-12-30): said before a rider message is read aloud, then the message. fr approved by the owner; sv PROPOSAL.
+  ///
+  /// In en, this message translates to:
+  /// **'Message from the rider:'**
+  String get soundSayMessageIntro;
+
+  /// Sound & voice job (owner ~19:25 UTC 2026-12-30): the roundabout line as the trip voice SAYS it; en gets "the" (the screen banner keeps navRoundaboutTakeExit). fr and sv = the banner's words; sv approved by the owner.
+  ///
+  /// In en, this message translates to:
+  /// **'At the roundabout, take exit {exit}'**
+  String soundSayRoundaboutExit(String exit);
+
+  /// Sound & voice offer sound picker (owner GO ~19:30 UTC 2026-12-30, mockups 6 + 7): the row in the Volume band and the title of the list of 11 sounds. fr / sv approved by the owner.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer sound'**
+  String get soundOfferSound;
+
+  /// Owner GO ~19:30 UTC 2026-12-30: what a screen reader says for a sound's play button in the offer sound list; name = the sound (Movera, Sonar…, the same in every language).
+  ///
+  /// In en, this message translates to:
+  /// **'Play {name}'**
+  String soundPlayOfferSound(String name);
 
   /// Banner under the online strip when the driver's last sent position nears the server's limit and the driver would soon be dropped from dispatch (stale standing fix, 2026-12-11).
   ///

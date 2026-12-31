@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/constants/appassets.dart';
 import 'package:movera/presentation/driver/home/components/island_messages.dart';
 
@@ -49,6 +50,61 @@ abstract final class HomeIslandLook {
   /// search icons' ink (the rider app's #35383F).
   static const Color edge = Color(0xFFE4E6EB);
   static const Color topIcons = Color(0xFF35383F);
+
+  /// Dark mode G3, THE ONE-LINE SETTING. DECIDED (owner, TestFlight 123,
+  /// 30 Dec: "All island must same color and also icons in home page"):
+  /// true = every island face, the offer pills and Home's round buttons
+  /// turn dark with the app, in the one fill [MoveraTokens.islandFill];
+  /// false = their white face on the night map (the old look). "LAST TRIP"
+  /// follows it. By day nothing changes either way.
+  static bool darkWithApp = true;
+
+  /// Whether the island is drawn dark here.
+  static bool nightOf(BuildContext context) =>
+      darkWithApp && Theme.of(context).brightness == Brightness.dark;
+
+  /// The island's colours by night: MoveraTokens.dark (PROPOSAL: the app's
+  /// dark card, line and texts; island* = hues lifted); by day as today.
+  static Color faceOf(BuildContext c) =>
+      nightOf(c) ? MoveraTokens.dark.islandFill : MoveraTokens.light.islandFill;
+
+  /// The offer ring (radar offers, an Exclusive): 2 px by day as today; by
+  /// night the owner's option B, a thin 1.5 px brand-blue edge.
+  static const double ringDay = 2;
+  static const double ringNight = 1.5;
+  static double ringOf(BuildContext c) => nightOf(c) ? ringNight : ringDay;
+
+  /// An offer pill's icon: its own colour by day; by night light blue
+  /// (option B; 6.1:1 on the fill).
+  static Color offerIconOf(BuildContext c, Color day) =>
+      nightOf(c) ? MoveraTokens.dark.islandBlue : day;
+  static Color edgeOf(BuildContext c) =>
+      nightOf(c) ? MoveraTokens.dark.line : edge;
+  static Color inkOf(BuildContext c) =>
+      nightOf(c) ? MoveraTokens.dark.text : ink;
+  static Color iconsOf(BuildContext c) =>
+      nightOf(c) ? MoveraTokens.dark.text : icons;
+  static Color greyOf(BuildContext c) =>
+      nightOf(c) ? MoveraTokens.dark.textSecond : grey;
+  static Color topIconsOf(BuildContext c) =>
+      nightOf(c) ? MoveraTokens.dark.textSoft : topIcons;
+  static Color blueOf(BuildContext c) =>
+      nightOf(c) ? MoveraTokens.dark.islandBlue : blue;
+  static Color greenOf(BuildContext c) =>
+      nightOf(c) ? MoveraTokens.dark.islandGreen : green;
+
+  /// [day] as today, or [night] when the island is drawn dark.
+  static Color pick(BuildContext c, Color day, Color night) =>
+      nightOf(c) ? night : day;
+  static TextStyle _ink(BuildContext c, TextStyle s) =>
+      nightOf(c) ? s.copyWith(color: inkOf(c)) : s;
+  static TextStyle _grey(BuildContext c, TextStyle s) =>
+      nightOf(c) ? s.copyWith(color: greyOf(c)) : s;
+  static TextStyle wordsOf(BuildContext c) => _ink(c, words);
+  static TextStyle quietOf(BuildContext c) => _grey(c, quiet);
+  static TextStyle hiddenOf(BuildContext c) => _ink(c, hidden);
+  static TextStyle amountOf(BuildContext c) => _ink(c, amount);
+  static TextStyle labelOf(BuildContext c) => _grey(c, label);
 
   static const TextStyle words = TextStyle(
     color: ink,
@@ -166,10 +222,10 @@ class HomeTopSurface extends StatelessWidget {
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
       borderRadius: _radius,
-      color: fill ?? const Color(0xFFFFFFFF),
+      color: fill ?? HomeIslandLook.faceOf(context),
       // T18 (APPROVED-driver-home.png): a thin light grey edge.
-      border: const Border.fromBorderSide(
-        BorderSide(color: HomeIslandLook.edge, width: .5),
+      border: Border.fromBorderSide(
+        BorderSide(color: HomeIslandLook.edgeOf(context), width: .5),
       ),
       boxShadow: const [
         BoxShadow(
@@ -186,7 +242,7 @@ class HomeTopSurface extends StatelessWidget {
     ),
     child: CustomPaint(
       foregroundPainter: switch (ring) {
-        final ring? => _RingPainter(ring),
+        final ring? => IslandRingPainter(ring, HomeIslandLook.ringOf(context)),
         null => null,
       },
       child: ClipRRect(borderRadius: _radius, child: child),
@@ -195,25 +251,29 @@ class HomeTopSurface extends StatelessWidget {
 }
 
 /// The blue ring while offers are up.
-class _RingPainter extends CustomPainter {
-  const _RingPainter(this.ring);
+class IslandRingPainter extends CustomPainter {
+  const IslandRingPainter(this.ring, [this.width = HomeIslandLook.ringDay]);
 
   final Color ring;
+
+  /// The line's width (TestFlight 123: 1.5 by night, 2 by day).
+  final double width;
 
   @override
   void paint(Canvas canvas, Size size) => canvas.drawRRect(
     RRect.fromRectAndRadius(
       Offset.zero & size,
       Radius.circular(size.height / 2),
-    ).deflate(1),
+    ).deflate(width / 2),
     Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
+      ..strokeWidth = width
       ..color = ring,
   );
 
   @override
-  bool shouldRepaint(_RingPainter oldDelegate) => oldDelegate.ring != ring;
+  bool shouldRepaint(IslandRingPainter oldDelegate) =>
+      oldDelegate.ring != ring || oldDelegate.width != width;
 }
 
 /// The island in the middle. Only its width changes, with a soft glide. It
@@ -309,20 +369,22 @@ class HomeMenuIcon extends StatelessWidget {
   const HomeMenuIcon({super.key});
 
   @override
-  Widget build(BuildContext context) => const CustomPaint(
-    key: ValueKey<String>('home-menu-icon'),
-    size: Size.square(18 * HomeIslandLook._grown),
-    painter: _MenuPainter(),
+  Widget build(BuildContext context) => CustomPaint(
+    key: const ValueKey<String>('home-menu-icon'),
+    size: const Size.square(18 * HomeIslandLook._grown),
+    painter: _MenuPainter(HomeIslandLook.topIconsOf(context)),
   );
 }
 
 class _MenuPainter extends CustomPainter {
-  const _MenuPainter();
+  const _MenuPainter(this.colour);
+
+  final Color colour;
 
   @override
   void paint(Canvas canvas, Size size) {
     final line = Paint()
-      ..color = HomeIslandLook.topIcons
+      ..color = colour
       ..strokeWidth = 1.6
       ..strokeCap = StrokeCap.round;
     // Drawn on 18 pt, scaled to the icon's size.
@@ -332,7 +394,7 @@ class _MenuPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_MenuPainter oldDelegate) => false;
+  bool shouldRepaint(_MenuPainter oldDelegate) => oldDelegate.colour != colour;
 }
 
 /// T18 (APPROVED-driver-home.png): a thin magnifier, the menu's ink.
@@ -340,20 +402,22 @@ class HomeSearchIcon extends StatelessWidget {
   const HomeSearchIcon({super.key});
 
   @override
-  Widget build(BuildContext context) => const CustomPaint(
-    key: ValueKey<String>('home-search-icon'),
-    size: Size.square(18 * HomeIslandLook._grown),
-    painter: _SearchPainter(),
+  Widget build(BuildContext context) => CustomPaint(
+    key: const ValueKey<String>('home-search-icon'),
+    size: const Size.square(18 * HomeIslandLook._grown),
+    painter: _SearchPainter(HomeIslandLook.topIconsOf(context)),
   );
 }
 
 class _SearchPainter extends CustomPainter {
-  const _SearchPainter();
+  const _SearchPainter(this.colour);
+
+  final Color colour;
 
   @override
   void paint(Canvas canvas, Size size) {
     final line = Paint()
-      ..color = HomeIslandLook.topIcons
+      ..color = colour
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.6
       ..strokeCap = StrokeCap.round;
@@ -363,7 +427,8 @@ class _SearchPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_SearchPainter oldDelegate) => false;
+  bool shouldRepaint(_SearchPainter oldDelegate) =>
+      oldDelegate.colour != colour;
 }
 
 /// Changes the island's words with a short, soft fade. Every face is laid
@@ -432,7 +497,7 @@ class HomeMessageFace extends StatefulWidget {
       _around(tappable) +
       HomeIslandLook.widthOf(
         context,
-        TextSpan(text: title, style: HomeIslandLook.words),
+        TextSpan(text: title, style: HomeIslandLook.wordsOf(context)),
       );
 
   @override
@@ -501,10 +566,10 @@ class _HomeMessageFaceState extends State<HomeMessageFace>
           ),
         ),
         if (widget.tappable)
-          const Icon(
+          Icon(
             Icons.chevron_right_rounded,
             size: HomeMessageFace._arrow,
-            color: HomeIslandLook.grey,
+            color: HomeIslandLook.greyOf(context),
           ),
       ],
     ),
@@ -539,7 +604,7 @@ class _MessageWords extends StatelessWidget {
       return ok;
     }
 
-    const words = HomeIslandLook.words;
+    final words = HomeIslandLook.wordsOf(context);
     final normal = MediaQuery.textScalerOf(context).scale(words.fontSize!);
     for (var size = normal; size >= _oneLine; size -= 0.5) {
       final style = words.copyWith(fontSize: size);

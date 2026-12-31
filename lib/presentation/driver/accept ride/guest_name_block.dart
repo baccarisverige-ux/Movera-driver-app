@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 
 /// D3 (guest booking, contract v0.18.205 `guestBooking.driver`): the guest's
@@ -23,6 +24,8 @@ class GuestNameBlock extends StatelessWidget {
   final CrossAxisAlignment crossAxisAlignment;
   final TextAlign? textAlign;
 
+  /// The light value of MoveraTokens.guestGrey, for pages not yet on
+  /// the tokens.
   static const Color grey = Color(0xFF6B7280);
 
   /// The holder's first name, as "Guest of" shows it.
@@ -59,8 +62,8 @@ class GuestNameBlock extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: textAlign,
-              style: const TextStyle(
-                color: grey,
+              style: TextStyle(
+                color: MoveraTokens.of(context).guestGrey,
                 fontSize: 13.5,
                 fontWeight: FontWeight.w600,
               ),

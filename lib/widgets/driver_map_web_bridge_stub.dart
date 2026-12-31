@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:movera/widgets/web_map_legal.dart';
 
 bool get ready => true;
+String? get cloudMapId => null;
 void requestMaps() {}
 String? createBlobUrl(Uint8List bytes) => null;
 void revokeBlobUrl(String url) {}

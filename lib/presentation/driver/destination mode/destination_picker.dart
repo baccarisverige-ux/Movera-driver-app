@@ -5,6 +5,7 @@ import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/routing/route_repository.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/presentation/driver/accept%20ride/ride_sheet_style.dart';
 import 'package:movera/presentation/driver/destination%20mode/destination_confirm.dart';
 import 'package:movera/presentation/driver/destination%20mode/destination_icons.dart';
@@ -265,8 +266,8 @@ class _DriverDestinationPickerState extends State<DriverDestinationPicker> {
             _label(results.length),
             DecoratedBox(
               key: const ValueKey<String>('destination-card'),
-              decoration: const BoxDecoration(
-                color: Colors.white,
+              decoration: BoxDecoration(
+                color: MoveraTokens.of(context).surfaceRaised,
                 borderRadius: _DestinationRow.corners,
                 boxShadow: DestinationLook.shadow,
               ),
@@ -290,7 +291,7 @@ class _DriverDestinationPickerState extends State<DriverDestinationPicker> {
       constraints: const BoxConstraints(minHeight: 48.9),
       padding: const EdgeInsetsDirectional.only(start: DestinationLook.inside),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: MoveraTokens.of(context).surfaceRaised,
         borderRadius: BorderRadius.circular(24.5),
         boxShadow: DestinationLook.shadow,
       ),
@@ -307,14 +308,14 @@ class _DriverDestinationPickerState extends State<DriverDestinationPicker> {
               textInputAction: TextInputAction.search,
               cursorColor: DestinationLook.cursor,
               cursorWidth: 1.75,
-              style: DestinationLook.field,
+              style: DestinationLook.of(context).field,
               decoration: InputDecoration(
                 isCollapsed: true,
                 filled: false,
                 hintText: tr.destAddAddress,
-                hintStyle: DestinationLook.field.copyWith(
-                  color: DestinationLook.hint,
-                ),
+                hintStyle: DestinationLook.of(
+                  context,
+                ).field.copyWith(color: DestinationLook.of(context).hint),
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
@@ -334,7 +335,7 @@ class _DriverDestinationPickerState extends State<DriverDestinationPicker> {
               },
               icon: DestinationIcon.clear.draw(
                 14.9,
-                color: DestinationLook.clear,
+                color: DestinationLook.of(context).clear,
               ),
             ),
         ],
@@ -360,27 +361,30 @@ class _DriverDestinationPickerState extends State<DriverDestinationPicker> {
                   : _recent.isNotEmpty
                   ? tr.destRecentAddresses
                   : tr.destSuggestedAddresses,
-              style: DestinationLook.address,
+              style: DestinationLook.of(context).address,
             ),
           ),
         ),
         const SizedBox(width: 8),
         if (_query.isNotEmpty && !_searching)
-          Text(tr.destResultsFound(count), style: DestinationLook.address),
+          Text(
+            tr.destResultsFound(count),
+            style: DestinationLook.of(context).address,
+          ),
       ],
     ),
   );
 
   Widget _card(List<DestinationPlace> results) {
     if (_searching && results.isEmpty) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.all(21.5),
         child: Center(
           child: SizedBox.square(
             dimension: 22,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              color: DestinationLook.ink,
+              color: DestinationLook.of(context).ink,
             ),
           ),
         ),
@@ -450,12 +454,12 @@ class _YourDirection extends StatelessWidget {
             children: [
               KeepWordsText(
                 tr.destTripsInYourDirection,
-                style: DestinationLook.lead,
+                style: DestinationLook.of(context).lead,
               ),
               const SizedBox(height: 1.3),
               KeepWordsText(
                 tr.destMoveraPrioritizes,
-                style: DestinationLook.leadText,
+                style: DestinationLook.of(context).leadText,
               ),
             ],
           ),
@@ -499,9 +503,12 @@ class _CardLine extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 14),
           decoration: line
-              ? const BoxDecoration(
+              ? BoxDecoration(
                   border: Border(
-                    bottom: BorderSide(color: DestinationLook.line, width: .66),
+                    bottom: BorderSide(
+                      color: DestinationLook.of(context).line,
+                      width: .66,
+                    ),
                   ),
                 )
               : null,
@@ -550,7 +557,7 @@ class _DestinationRow extends StatelessWidget {
                     place.name,
                     maxLines: lines,
                     overflow: TextOverflow.ellipsis,
-                    style: DestinationLook.name,
+                    style: DestinationLook.of(context).name,
                   ),
                   if (address != null) ...[
                     const SizedBox(height: 3.5),
@@ -558,7 +565,7 @@ class _DestinationRow extends StatelessWidget {
                       address,
                       maxLines: lines,
                       overflow: TextOverflow.ellipsis,
-                      style: DestinationLook.address,
+                      style: DestinationLook.of(context).address,
                     ),
                   ],
                 ],
@@ -568,7 +575,7 @@ class _DestinationRow extends StatelessWidget {
               padding: const EdgeInsetsDirectional.only(start: 7, end: 14.9),
               child: DestinationIcon.chevron.draw(
                 13.1,
-                color: DestinationLook.chevron,
+                color: DestinationLook.of(context).chevron,
               ),
             ),
           ],
@@ -596,9 +603,9 @@ class _DestinationNote extends StatelessWidget {
     child: _CardLine(
       icon: icon,
       words: [
-        KeepWordsText(title, style: DestinationLook.name),
+        KeepWordsText(title, style: DestinationLook.of(context).name),
         const SizedBox(height: 3.5),
-        KeepWordsText(body, style: DestinationLook.leadText),
+        KeepWordsText(body, style: DestinationLook.of(context).leadText),
       ],
     ),
   );

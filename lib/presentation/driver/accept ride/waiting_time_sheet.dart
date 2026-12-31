@@ -6,6 +6,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/money/money.dart';
 import 'package:movera/core/ride/waiting_rules.dart';
@@ -88,12 +89,8 @@ class WaitingTimeSheet extends StatefulWidget {
 }
 
 class _WaitingTimeSheetState extends State<WaitingTimeSheet> {
-  static const _ink = Color(0xFF1C242C);
-  static const _muted = Color(0xFF7D898F);
-
   /// The approved pictures of 2026-12-24 (wwait9.png, wwait9b.png).
   static const _blue = Color(0xFF058CFF);
-  static const _blueText = Color(0xFF0079E6);
   Timer? _tick;
 
   int get _seconds => widget.readSeconds();
@@ -142,7 +139,7 @@ class _WaitingTimeSheetState extends State<WaitingTimeSheet> {
     // scrolls and the buttons stay.
     return Material(
       key: const ValueKey<String>('waiting-time-sheet'),
-      color: const Color(0xFFF6F7F8),
+      color: MoveraTokens.of(context).waitGround,
       clipBehavior: Clip.antiAlias,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
@@ -160,7 +157,7 @@ class _WaitingTimeSheetState extends State<WaitingTimeSheet> {
                   child: KeepWordsText(
                     widget.fullyPaid ? tr.stopWait : tr.pickupWait,
                     style: TextStyle(
-                      color: _ink,
+                      color: MoveraTokens.of(context).waitInk,
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
                       letterSpacing: -0.3,
@@ -180,9 +177,11 @@ class _WaitingTimeSheetState extends State<WaitingTimeSheet> {
                   width: double.infinity,
                   padding: const EdgeInsets.fromLTRB(18, 22, 18, 20),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: MoveraTokens.of(context).surfaceRaised,
                     borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: const Color(0xFFE6E8EA)),
+                    border: Border.all(
+                      color: MoveraTokens.of(context).waitLine,
+                    ),
                   ),
                   child: Column(
                     children: [
@@ -198,8 +197,8 @@ class _WaitingTimeSheetState extends State<WaitingTimeSheet> {
                       Text(
                         widget.fullyPaid ? tr.everyMinuteIsPaid : phase.title,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: _ink,
+                        style: TextStyle(
+                          color: MoveraTokens.of(context).waitInk,
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
                           letterSpacing: -0.4,
@@ -212,8 +211,8 @@ class _WaitingTimeSheetState extends State<WaitingTimeSheet> {
                               ? tr.thisStopHasNoFreeMinutes
                               : phase.detail,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: _muted,
+                          style: TextStyle(
+                            color: MoveraTokens.of(context).waitMuted,
                             fontSize: 13,
                             height: 1.35,
                             fontWeight: FontWeight.w600,
@@ -236,8 +235,8 @@ class _WaitingTimeSheetState extends State<WaitingTimeSheet> {
                           tr.waitingChargedSoFar(charged.formatted),
                           key: const ValueKey<String>('waiting-charged-so-far'),
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: _muted,
+                          style: TextStyle(
+                            color: MoveraTokens.of(context).waitMuted,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
@@ -252,8 +251,8 @@ class _WaitingTimeSheetState extends State<WaitingTimeSheet> {
                     tr.ruleForThisPickupRule(terms.rule),
                     key: const ValueKey<String>('waiting-rule'),
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: _ink,
+                    style: TextStyle(
+                      color: MoveraTokens.of(context).waitInk,
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
                     ),
@@ -282,7 +281,7 @@ class _WaitingTimeSheetState extends State<WaitingTimeSheet> {
                       ? tr.perMinuteFormattedMin(terms.perMinute.formatted)
                       : '',
                   tone: _blue,
-                  toneText: _blueText,
+                  toneText: MoveraTokens.of(context).waitBlueText,
                   state: widget.fullyPaid || seconds >= graceSeconds
                       ? _PhaseState.now
                       : _PhaseState.later,
@@ -298,7 +297,7 @@ class _WaitingTimeSheetState extends State<WaitingTimeSheet> {
                     value: terms.pricesKnown
                         ? driverNoShow?.formatted ?? '—'
                         : '',
-                    tone: const Color(0xFF9E2B33),
+                    tone: MoveraTokens.of(context).waitRed,
                     state: seconds < noShowSeconds
                         ? _PhaseState.later
                         : _PhaseState.now,
@@ -337,8 +336,10 @@ class _WaitingTimeSheetState extends State<WaitingTimeSheet> {
                               widget.onNoShow?.call();
                             },
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: const Color(0xFF9E2B33),
-                              side: const BorderSide(color: Color(0xFF9E2B33)),
+                              foregroundColor: MoveraTokens.of(context).waitRed,
+                              side: BorderSide(
+                                color: MoveraTokens.of(context).waitRed,
+                              ),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(16),
                               ),
@@ -398,17 +399,15 @@ class WaitingFeeCounter extends StatelessWidget {
   final Money fee;
   final Money perMinute;
 
-  static const _green = Color(0xFF146B45);
-
   @override
   Widget build(BuildContext context) {
     return Container(
       key: const ValueKey<String>('waiting-fee-counter'),
       padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
       decoration: BoxDecoration(
-        color: const Color(0xFFE8F6EE),
+        color: MoveraTokens.of(context).waitGreenSoft,
         borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: const Color(0xFFBFE3CF)),
+        border: Border.all(color: MoveraTokens.of(context).waitGreenLine),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -416,8 +415,8 @@ class WaitingFeeCounter extends StatelessWidget {
           Text(
             '+${fee.formatted}',
             key: const ValueKey<String>('waiting-fee-amount'),
-            style: const TextStyle(
-              color: _green,
+            style: TextStyle(
+              color: MoveraTokens.of(context).waitGreen,
               fontSize: 16,
               fontWeight: FontWeight.w800,
               fontFeatures: [FontFeature.tabularFigures()],
@@ -429,8 +428,8 @@ class WaitingFeeCounter extends StatelessWidget {
               tr.waitingFeePerMinuteFormattedMin(perMinute.formatted),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: _green,
+              style: TextStyle(
+                color: MoveraTokens.of(context).waitGreen,
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
               ),
@@ -450,7 +449,7 @@ class _PhaseCard extends StatelessWidget {
     required this.detail,
     required this.value,
     required this.state,
-    this.tone = const Color(0xFF1C242C),
+    this.tone,
     this.toneText,
   });
 
@@ -458,15 +457,19 @@ class _PhaseCard extends StatelessWidget {
   final String detail;
   final String value;
   final _PhaseState state;
-  final Color tone;
+
+  /// Null: the mode's MoveraTokens.waitInk.
+  final Color? tone;
 
   /// The word "Now"; null: [tone].
   final Color? toneText;
 
   @override
   Widget build(BuildContext context) {
-    const ink = Color(0xFF1C242C);
-    const muted = Color(0xFF7D898F);
+    final k = MoveraTokens.of(context);
+    final ink = k.waitInk;
+    final muted = k.waitMuted;
+    final tone = this.tone ?? ink;
     final active = state == _PhaseState.now;
     final label = switch (state) {
       _PhaseState.now => tr.now,
@@ -491,7 +494,7 @@ class _PhaseCard extends StatelessWidget {
         const SizedBox(height: 2),
         KeepWordsText(
           detail,
-          style: const TextStyle(
+          style: TextStyle(
             color: muted,
             fontSize: 11.5,
             height: 1.3,
@@ -529,10 +532,10 @@ class _PhaseCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: k.surfaceRaised,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: active ? tone : const Color(0xFFE6E8EA),
+          color: active ? tone : MoveraTokens.of(context).waitLine,
           width: active ? 1.4 : 1,
         ),
       ),
@@ -563,7 +566,7 @@ class _CloseMark extends StatelessWidget {
     return Tooltip(
       message: tr.close,
       child: Material(
-        color: Colors.white,
+        color: MoveraTokens.of(context).surfaceRaised,
         shape: const CircleBorder(),
         child: InkWell(
           onTap: onTap,
@@ -574,12 +577,12 @@ class _CloseMark extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xFFE6E8EA)),
+              border: Border.all(color: MoveraTokens.of(context).waitLine),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.close_rounded,
               size: 18,
-              color: Color(0xFF1C242C),
+              color: MoveraTokens.of(context).waitInk,
             ),
           ),
         ),
@@ -651,6 +654,11 @@ class WaitingClock extends StatefulWidget {
 
 class _WaitingClockState extends State<WaitingClock>
     with SingleTickerProviderStateMixin {
+  /// On the black navigation banner the clock keeps today's colours in
+  /// both modes; on the sheet it follows the mode.
+  MoveraTokens get _k =>
+      widget.onDark ? MoveraTokens.light : MoveraTokens.of(context);
+
   late final AnimationController _hand;
 
   @override
@@ -700,10 +708,10 @@ class _WaitingClockState extends State<WaitingClock>
         ? '+${_clockLabel(widget.seconds)}'
         : _clockLabel(widget.seconds - before);
     final tone = widget.ring != null
-        ? const Color(0xFF1C242C)
+        ? _k.waitInk
         : paid
-        ? const Color(0xFF146B45)
-        : _waitTone(widget.seconds, terms);
+        ? _k.waitGreen
+        : _waitTone(widget.seconds, terms, _k);
     final clock = AnimatedBuilder(
       animation: _hand,
       builder: (context, _) {
@@ -713,6 +721,7 @@ class _WaitingClockState extends State<WaitingClock>
             seconds: widget.seconds,
             hand: _hand.value,
             tone: widget.ring ?? tone,
+            track: _k.waitLine,
             minuteRing: paid,
             before: before,
             grace: terms.freeSeconds,
@@ -800,6 +809,7 @@ class _ClockPainter extends CustomPainter {
     required this.seconds,
     required this.hand,
     required this.tone,
+    required this.track,
     this.minuteRing = false,
     this.before = 0,
     required this.grace,
@@ -813,6 +823,9 @@ class _ClockPainter extends CustomPainter {
   final int seconds;
   final double hand;
   final Color tone;
+
+  /// The empty ring.
+  final Color track;
   final bool minuteRing;
 
   @override
@@ -822,7 +835,7 @@ class _ClockPainter extends CustomPainter {
     final track = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = size.width < 70 ? 2 : 3
-      ..color = const Color(0xFFE6E8EA);
+      ..color = this.track;
     canvas.drawCircle(center, radius, track);
 
     final window = minuteRing
@@ -866,18 +879,19 @@ class _ClockPainter extends CustomPainter {
       oldDelegate.seconds != seconds ||
       oldDelegate.hand != hand ||
       oldDelegate.tone != tone ||
+      oldDelegate.track != track ||
       oldDelegate.minuteRing != minuteRing ||
       oldDelegate.before != before ||
       oldDelegate.grace != grace ||
       oldDelegate.noShow != noShow;
 }
 
-Color _waitTone(int seconds, WaitingTerms terms) {
+Color _waitTone(int seconds, WaitingTerms terms, MoveraTokens k) {
   if (seconds >= terms.noShowSeconds) {
-    return const Color(0xFF9E2B33);
+    return k.waitRed;
   }
   if (seconds >= terms.freeSeconds) {
-    return const Color(0xFF146B45);
+    return k.waitGreen;
   }
-  return const Color(0xFF1C242C);
+  return k.waitInk;
 }

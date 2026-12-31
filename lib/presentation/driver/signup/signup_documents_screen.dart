@@ -16,6 +16,7 @@ import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/button_label.dart';
 import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/presentation/driver/signup/signup_look.dart';
+import 'package:movera/widgets/movera_auth_colours.dart';
 
 /// Contract v0.18.166 (`signupV2.documentsScreen`, mockup screen 4):
 /// "Vos documents" / "Dina dokument", optional. Sections "Vous" (the
@@ -111,7 +112,9 @@ class _SignupDocumentsScreenState extends State<SignupDocumentsScreen> {
               twoSided ? st('twoSides') : (help ?? st('onePage')),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: MoveraPageText.second,
+              style: MoveraPageText.second.copyWith(
+                color: MoveraTokens.of(context).textSecond,
+              ),
             ),
       trailing: sent
           ? MoveraStatusText(
@@ -124,7 +127,7 @@ class _SignupDocumentsScreenState extends State<SignupDocumentsScreen> {
               style: MoveraPageText.style(
                 14.3,
                 weight: FontWeight.w500,
-                color: MoveraPageColors.blueText,
+                color: MoveraTokens.of(context).brandText,
               ),
             ),
       chevron: !sent,
@@ -238,7 +241,10 @@ class _AddSheet extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(15.64, 0, 15.64, 12),
           child: KeepWordsText(
             st(twoSided ? 'twoSidesPhotos' : 'onePagePhotos'),
-            style: MoveraPageText.style(14.3, color: MoveraPageColors.second),
+            style: MoveraPageText.style(
+              14.3,
+              color: MoveraTokens.of(context).textSecond,
+            ),
           ),
         ),
         MoveraBand(
@@ -258,7 +264,7 @@ class _AddSheet extends StatelessWidget {
                   style: MoveraPageText.style(
                     14.3,
                     weight: FontWeight.w500,
-                    color: MoveraPageColors.blueText,
+                    color: MoveraTokens.of(context).brandText,
                   ),
                 ),
                 onTap: () => Navigator.of(context).pop('scan'),
@@ -399,7 +405,11 @@ class _DocumentAddScreenState extends State<DocumentAddScreen> {
         children: [
           KeepWordsText(
             label,
-            style: MoveraPageText.style(15.64, weight: FontWeight.w600),
+            style: MoveraPageText.style(
+              15.64,
+              weight: FontWeight.w600,
+              color: MoveraTokens.of(context).text,
+            ),
           ),
           const SizedBox(height: 8),
           Center(
@@ -407,9 +417,12 @@ class _DocumentAddScreenState extends State<DocumentAddScreen> {
               height: 150,
               width: 247,
               decoration: BoxDecoration(
-                color: MoveraPageColors.body,
+                color: AuthPalette.of(context).tile,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFFD5DCE6), width: 1.3),
+                border: Border.all(
+                  color: AuthPalette.of(context).photoLine,
+                  width: 1.3,
+                ),
               ),
               clipBehavior: Clip.antiAlias,
               child: image
@@ -424,7 +437,9 @@ class _DocumentAddScreenState extends State<DocumentAddScreen> {
                           ),
                           KeepWordsText(
                             st('pdfFile'),
-                            style: MoveraPageText.second,
+                            style: MoveraPageText.second.copyWith(
+                              color: MoveraTokens.of(context).textSecond,
+                            ),
                           ),
                         ],
                       ),
@@ -465,7 +480,7 @@ class _DocumentAddScreenState extends State<DocumentAddScreen> {
                           ? st('stepOf', [st(back ? 'back' : 'front'), step])
                           : widget.name,
                       textAlign: TextAlign.center,
-                      style: AuthText.urbanist(
+                      style: AuthText.of(context).urbanist(
                         size: 16,
                         weight: FontWeight.w700,
                         color: Colors.white,
@@ -526,7 +541,7 @@ class _DocumentAddScreenState extends State<DocumentAddScreen> {
                     ? st(back ? 'placeBack' : 'placeFront')
                     : widget.name,
                 textAlign: TextAlign.center,
-                style: AuthText.urbanist(
+                style: AuthText.of(context).urbanist(
                   size: 16,
                   weight: FontWeight.w700,
                   color: Colors.white,
@@ -538,7 +553,9 @@ class _DocumentAddScreenState extends State<DocumentAddScreen> {
                   child: Text(
                     st('autoHint'),
                     textAlign: TextAlign.center,
-                    style: AuthText.urbanist(size: 13, color: Colors.white70),
+                    style: AuthText.of(
+                      context,
+                    ).urbanist(size: 13, color: Colors.white70),
                   ),
                 ),
               if (_error != null)
@@ -547,10 +564,9 @@ class _DocumentAddScreenState extends State<DocumentAddScreen> {
                   child: Text(
                     _error!,
                     textAlign: TextAlign.center,
-                    style: AuthText.urbanist(
-                      size: 13,
-                      color: const Color(0xFFFF8A80),
-                    ),
+                    style: AuthText.of(
+                      context,
+                    ).urbanist(size: 13, color: const Color(0xFFFF8A80)),
                   ),
                 ),
               const Spacer(),
@@ -599,7 +615,7 @@ class _DocumentAddScreenState extends State<DocumentAddScreen> {
             onPressed: onTap,
             child: ButtonLabel(
               label,
-              style: AuthText.urbanist(
+              style: AuthText.of(context).urbanist(
                 size: 15,
                 weight: FontWeight.w700,
                 color: Colors.white,
@@ -609,6 +625,7 @@ class _DocumentAddScreenState extends State<DocumentAddScreen> {
         : FilledButton(
             key: ValueKey(key),
             style: FilledButton.styleFrom(
+              // The capture view is dark in both modes (G6): fixed.
               backgroundColor: Colors.white,
               foregroundColor: AccountStyle.ink,
               shape: RoundedRectangleBorder(
@@ -651,16 +668,19 @@ class _DocumentAddScreenState extends State<DocumentAddScreen> {
                 padding: const EdgeInsets.fromLTRB(19, 4, 19, 14),
                 child: Row(
                   children: [
-                    const MoveraPageIcon(
+                    MoveraPageIcon(
                       MoveraIcon.checkCircle,
                       size: 19,
-                      color: MoveraPageColors.green,
+                      color: MoveraTokens.of(context).success,
                     ),
                     const SizedBox(width: 8),
                     Flexible(
                       child: KeepWordsText(
                         st('bothSharp'),
-                        style: MoveraPageText.style(15),
+                        style: MoveraPageText.style(
+                          15,
+                          color: MoveraTokens.of(context).text,
+                        ),
                       ),
                     ),
                   ],
@@ -681,7 +701,10 @@ class _DocumentAddScreenState extends State<DocumentAddScreen> {
             child: Text(
               _error!,
               key: const ValueKey('doc-error'),
-              style: MoveraPageText.style(13.7, color: MoveraPageColors.red),
+              style: MoveraPageText.style(
+                13.7,
+                color: MoveraTokens.of(context).danger,
+              ),
             ),
           ),
         MoveraButtons([

@@ -15,6 +15,8 @@ import '../core/navigation/map_pole_limit.dart';
 import '../core/navigation/map_zoom_limit.dart';
 import '../styles/movera_map_palette.dart';
 import '../styles/movera_map_style.dart';
+import '../styles/movera_night_map.dart';
+import 'movera_page_style.dart';
 import 'movera_vehicle_marker.dart';
 import 'web_map_legal.dart';
 import 'driver_map_web_bridge_stub.dart'
@@ -35,6 +37,14 @@ class CustomGoogleMap extends StatefulWidget {
   /// Web: Maps JavaScript is installed. Tests replace it.
   @visibleForTesting
   static bool Function() mapsReadyProbe = () => web.ready;
+
+  /// Web: the page's cloud Map ID, or null. Tests replace it.
+  @visibleForTesting
+  static String? Function() webMapIdProbe = () => web.cloudMapId;
+
+  /// Tests only: a Map ID for every map, as a build with one would have.
+  @visibleForTesting
+  static String? debugMapId;
 
   /// Web: asks the page to load Maps JavaScript (owner 2026-11-03, LT-4:
   /// it is no longer loaded with the page). Tests replace it.
@@ -77,6 +87,12 @@ class CustomGoogleMap extends StatefulWidget {
   final bool tiltGesturesEnabled;
   final MapType mapType;
   final void Function(GoogleMapController)? onMapCreated;
+
+  /// TestFlight 123: the map is about to be taken down and built again (a
+  /// light / dark change with a Map ID: by day the cloud map, by night the
+  /// app's own night style). Whoever kept the controller from
+  /// [onMapCreated] drops it here; [onMapCreated] then gives the new one.
+  final VoidCallback? onMapGone;
   final void Function(LatLng)? onTap;
   final void Function(LatLng)? onLongPress;
   final void Function(CameraPosition)? onCameraMove;
@@ -133,6 +149,7 @@ class CustomGoogleMap extends StatefulWidget {
     this.tiltGesturesEnabled = false,
     this.mapType = MapType.normal,
     this.onMapCreated,
+    this.onMapGone,
     this.onTap,
     this.onLongPress,
     this.onCameraMove,
@@ -179,10 +196,39 @@ class _CustomGoogleMapState extends State<CustomGoogleMap> {
 
   GoogleMapController? _mapController;
 
-  /// The Cloud Map ID for a native map, or null (web, or none configured).
-  String? get _nativeMapId {
-    final id = widget.cloudMapId.trim();
+  /// The Cloud Map ID configured for a native map, or null (web, or none).
+  String? get _configuredMapId {
+    final id = (CustomGoogleMap.debugMapId ?? widget.cloudMapId).trim();
     return kIsWeb || id.isEmpty ? null : id;
+  }
+
+  /// TestFlight 123 (owner, 18:50 UTC): the Map ID this map uses now. By
+  /// day the configured one (the usual cloud map); by night none (the app's
+  /// own night style, exactly as build 123). Web: as before (the page's Map
+  /// ID cannot change; with one, the web map stays as by day).
+  String? _nativeMapIdFor(bool dark) => dark ? null : _configuredMapId;
+
+  /// Dark mode G3: a cloud Map ID draws this map with its own (day) style,
+  /// natively or on the web page. Then nothing is drawn for a night map.
+  bool _cloudStyleFor(String? nativeMapId) =>
+      nativeMapId != null ||
+      (kIsWeb && CustomGoogleMap.webMapIdProbe() != null);
+
+  /// The Map ID the map on screen was built with ([_builtFor] false: none
+  /// built yet). A change builds a new map, once.
+  String? _builtMapId;
+  bool _builtFor = false;
+
+  /// A new Map ID for this build: the old map goes, its controller with it
+  /// (here and at whoever kept it), before anything can reach it.
+  void _noteMapId(String? mapId) {
+    if (_builtFor && mapId != _builtMapId) {
+      _mapController = null;
+      _poleStopSent = null;
+      widget.onMapGone?.call();
+    }
+    _builtFor = true;
+    _builtMapId = mapId;
   }
 
   /// Far / near map style band (parks change green at zoom 12.5). Changes
@@ -573,6 +619,12 @@ class _CustomGoogleMapState extends State<CustomGoogleMap> {
 
   @override
   Widget build(BuildContext context) {
+    // Dark mode G3: the night map follows the app's mode (Auto too), only
+    // where the app's own style draws the map (no cloud Map ID).
+    final appDark = Theme.of(context).brightness == Brightness.dark;
+    final nativeMapId = _nativeMapIdFor(appDark);
+    _noteMapId(nativeMapId);
+    final night = appDark && !_cloudStyleFor(nativeMapId);
     return Listener(
       // Platform map views may expose no Flutter hit-test child (notably
       // headless tests and some web platform-view frames). Still observe
@@ -644,7 +696,7 @@ class _CustomGoogleMapState extends State<CustomGoogleMap> {
         children: [
           if (!_mapsReady)
             ColoredBox(
-              color: MoveraMapPalette.land,
+              color: night ? MoveraMapPalette.nightLand : MoveraMapPalette.land,
               child: !_mapsUnavailable
                   ? null
                   : Center(
@@ -654,8 +706,11 @@ class _CustomGoogleMapState extends State<CustomGoogleMap> {
                           tr.mapUnavailable,
                           key: const ValueKey<String>('map-unavailable'),
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: Color(0xFF3F4A52),
+                          // G7: readable on the night ground too.
+                          style: TextStyle(
+                            color: night
+                                ? MoveraTokens.dark.mapWords
+                                : MoveraTokens.light.mapWords,
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
                           ),
@@ -665,9 +720,17 @@ class _CustomGoogleMapState extends State<CustomGoogleMap> {
             )
           else
             GoogleMap(
-              initialCameraPosition: widget.initialPosition ?? _defaultPosition,
+              // TestFlight 123: a new Map ID (day <-> night with one) is a
+              // new map; nothing else (zoom, rebuilds) changes this key.
+              key: ValueKey<String>('movera-map-${nativeMapId ?? 'own'}'),
+              // A map built again opens where the last one was.
+              initialCameraPosition:
+                  _lastCamera ?? widget.initialPosition ?? _defaultPosition,
               markers: _mapMarkersSent,
-              polylines: widget.polylines ?? {},
+              // Dark mode G3: by night the route's dark end turns light.
+              polylines: night
+                  ? MoveraNightMap.lines(widget.polylines ?? const {})
+                  : widget.polylines ?? {},
               circles: widget.circles ?? {},
               polygons: widget.polygons ?? {},
               myLocationEnabled: widget.myLocationEnabled,
@@ -696,8 +759,13 @@ class _CustomGoogleMapState extends State<CustomGoogleMap> {
               },
               webGestureHandling: WebGestureHandling.greedy,
               webCameraControlEnabled: widget.webCameraControlEnabled,
-              cloudMapId: _nativeMapId,
-              style: _nativeMapId == null ? _styleBand.style : null,
+              cloudMapId: nativeMapId,
+              // Dark mode G3: the same map, only its style changes (no
+              // reload, markers and lines stay). A Map ID's cloud style is
+              // not switched here (night is false with a Map ID).
+              style: nativeMapId == null
+                  ? _styleBand.styleFor(night: night)
+                  : null,
               onMapCreated: (GoogleMapController controller) {
                 _mapController = controller;
                 if (mounted) {

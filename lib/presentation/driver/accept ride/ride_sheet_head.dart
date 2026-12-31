@@ -1,6 +1,7 @@
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/constants/appassets.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
@@ -49,24 +50,24 @@ class RideSheetHead extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onSearch, onMenu, onSettings;
 
-  static const _time = TextStyle(
-    color: RideSheet.ink,
+  static TextStyle _time(BuildContext context) => TextStyle(
+    color: MoveraTokens.of(context).rideInk,
     fontSize: 29,
     fontWeight: FontWeight.w700,
     height: 36 / 29,
     letterSpacing: -.3,
     fontFeatures: [FontFeature.tabularFigures()],
   );
-  static const _way = TextStyle(
-    color: RideSheet.ink,
+  static TextStyle _way(BuildContext context) => TextStyle(
+    color: MoveraTokens.of(context).rideInk,
     fontSize: 18,
     fontWeight: FontWeight.w500,
     height: 25 / 18,
     letterSpacing: 0,
     fontFeatures: [FontFeature.tabularFigures()],
   );
-  static const _name = TextStyle(
-    color: RideSheet.ink,
+  static TextStyle _name(BuildContext context) => TextStyle(
+    color: MoveraTokens.of(context).rideInk,
     fontSize: 18,
     fontWeight: FontWeight.w700,
     height: 24 / 18,
@@ -107,7 +108,7 @@ class RideSheetHead extends StatelessWidget {
                   width: 56,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF82878E),
+                    color: MoveraTokens.of(context).rideGrip,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -120,14 +121,14 @@ class RideSheetHead extends StatelessWidget {
                 child: Text(
                   line.time,
                   key: const ValueKey<String>('ride-sheet-time'),
-                  style: _time,
+                  style: _time(context),
                 ),
               ),
             ),
             row(
               lerpDouble(20 + 34 * k, 27 + 37 * k, open)!,
               25 * k,
-              ExcludeSemantics(child: _wayRow()),
+              ExcludeSemantics(child: _wayRow(context)),
             ),
             if (nameShown > 0)
               row(
@@ -143,7 +144,7 @@ class RideSheetHead extends StatelessWidget {
                         key: const ValueKey<String>('ride-sheet-name'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: _name,
+                        style: _name(context),
                       ),
                     ),
                   ),
@@ -185,7 +186,9 @@ class RideSheetHead extends StatelessWidget {
                       key: const ValueKey<String>('ride-sheet-menu'),
                       tooltip: tr.menu,
                       onTap: onMenu,
-                      child: const RideMenuLines(color: Color(0xFF3C4046)),
+                      child: RideMenuLines(
+                        color: MoveraTokens.of(context).rideIcon,
+                      ),
                     ),
             ),
             PositionedDirectional(
@@ -199,8 +202,8 @@ class RideSheetHead extends StatelessWidget {
                   AppAssets.navMenuBranch,
                   width: 22,
                   height: 22,
-                  colorFilter: const ColorFilter.mode(
-                    Color(0xFF3C4046),
+                  colorFilter: ColorFilter.mode(
+                    MoveraTokens.of(context).rideIcon,
                     BlendMode.srcIn,
                   ),
                 ),
@@ -212,12 +215,12 @@ class RideSheetHead extends StatelessWidget {
     );
   }
 
-  Widget _wayRow() => Row(
+  Widget _wayRow(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
       for (final (i, part) in line.way.indexed) ...[
         if (i > 0) const _Dot(),
-        Text(part, style: _way),
+        Text(part, style: _way(context)),
       ],
       const _Dot(),
       SizedBox(
@@ -247,11 +250,14 @@ class RideHeadEdge extends StatelessWidget {
         final under = scroll.hasClients ? scroll.offset : 0.0;
         return Opacity(opacity: (under / 6).clamp(0.0, 1.0), child: edge);
       },
-      child: const Column(
+      child: Column(
         key: ValueKey<String>('ride-sheet-head-edge'),
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(height: 1, child: ColoredBox(color: Color(0xFFD3D6DC))),
+          SizedBox(
+            height: 1,
+            child: ColoredBox(color: MoveraTokens.of(context).rideEdge),
+          ),
           SizedBox(
             height: 12,
             child: DecoratedBox(
@@ -284,8 +290,8 @@ class _Dot extends StatelessWidget {
     width: 5,
     height: 5,
     margin: const EdgeInsets.symmetric(horizontal: 11),
-    decoration: const BoxDecoration(
-      color: Color(0xFFB9BEC4),
+    decoration: BoxDecoration(
+      color: MoveraTokens.of(context).rideDot,
       shape: BoxShape.circle,
     ),
   );
@@ -300,14 +306,16 @@ class RideRoundButton extends StatelessWidget {
     required this.onTap,
     required this.child,
     this.size = 48,
-    this.color = RideSheet.grey,
+    this.color,
   });
 
   final String tooltip;
   final VoidCallback onTap;
   final Widget child;
   final double size;
-  final Color color;
+
+  /// Null: the mode's MoveraTokens.greyButton.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => Tooltip(
@@ -315,7 +323,7 @@ class RideRoundButton extends StatelessWidget {
     child: Semantics(
       button: true,
       child: Material(
-        color: color,
+        color: color ?? MoveraTokens.of(context).greyButton,
         shape: const CircleBorder(),
         clipBehavior: Clip.antiAlias,
         child: InkWell(

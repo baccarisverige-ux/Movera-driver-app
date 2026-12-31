@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:movera/core/geo/geo_point.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/location/driver_location_repository.dart';
+import 'package:movera/core/navigation/navigation_voice.dart';
 import 'package:movera/core/navigation/route_progress.dart';
 import 'package:movera/core/ride/active_ride_repository.dart';
 import 'package:movera/core/routing/route_instruction.dart';
@@ -706,18 +707,28 @@ class NavigationController extends ChangeNotifier {
       if (_status == NavigationRouteStatus.recalculating) _status = null;
     }
 
+    final banner = _bannerFor(progress);
     _snapshot = NavigationSnapshot(
       vehicle: _snapshot.vehicle,
       headingDegrees: _snapshot.headingDegrees,
       followCamera: !_userPausedFollow,
       waitingAtPickup: false,
       route: route,
-      banner: _bannerFor(progress),
+      banner: banner,
       status: _displayStatus,
       offRoute: progress?.offRoute ?? false,
     );
+    // SOUND-VOICE 5.5: each new turn said once; 1 minute left; arrived.
+    _voice.update(
+      stage: _stage,
+      progress: progress,
+      banner: banner,
+      route: route,
+    );
     notifyListeners();
   }
+
+  final NavigationVoice _voice = NavigationVoice();
 
   NavigationBanner _bannerFor(RouteProgress? progress) {
     final arrivingToPickup = _stage == ActiveRideStage.headingToPickup;

@@ -3,10 +3,11 @@ import 'package:geolocator/geolocator.dart';
 import 'package:movera/core/account/driver_account_session.dart';
 import 'package:movera/core/auth/otp_challenge.dart';
 import 'package:movera/core/destination/destination_search.dart';
-import 'package:movera/presentation/driver/account/account_style.dart';
 import 'package:movera/presentation/driver/signup/signup_checklist_screen.dart';
 import 'package:movera/presentation/driver/signup/signup_common.dart';
 import 'package:movera/presentation/driver/signup/signup_info_screen.dart';
+import 'package:movera/widgets/movera_auth_colours.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 
 /// Contract v0.18.166 (`signupV2`): where a driver who has not sent his
 /// registration lands after the SMS code (and on every opening until the
@@ -62,9 +63,11 @@ class _SignupEntryState extends State<SignupEntry> {
   @override
   Widget build(BuildContext context) {
     return switch (_checklist) {
-      null => const Scaffold(
-        backgroundColor: Colors.white,
-        body: Center(child: CircularProgressIndicator(color: AccountStyle.ink)),
+      null => Scaffold(
+        backgroundColor: MoveraTokens.of(context).surfaceRaised,
+        body: Center(
+          child: CircularProgressIndicator(color: AuthPalette.of(context).ink),
+        ),
       ),
       true => SignupChecklistScreen(flow: _flow),
       false => SignupInfoScreen(flow: _flow),

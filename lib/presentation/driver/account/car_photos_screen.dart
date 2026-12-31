@@ -88,7 +88,7 @@ class _CarPhotosScreenState extends State<CarPhotosScreen> {
   Widget _photoRow(String type) {
     final status = _status[type] ?? 'needed';
     final word = MoveraStatusText(
-      DocumentRow.chipOf(status).$1,
+      DocumentRow.chipOf(context, status).$1,
       switch (status) {
         'approved' => MoveraStatus.good,
         'in_review' ||

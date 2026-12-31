@@ -1,8 +1,8 @@
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/constants/appassets.dart';
-import 'package:movera/constants/appcolors.dart';
 import 'package:movera/constants/appfontweight.dart';
 import 'package:movera/core/contracts/category_catalog.dart';
 import 'package:movera/widgets/custom_btn.dart';
@@ -46,7 +46,7 @@ class MyQueuePosition extends StatelessWidget {
       top: false,
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: MoveraTokens.of(context).surfaceRaised,
           borderRadius: BorderRadius.only(
             topLeft: Radius.circular(8),
             topRight: Radius.circular(8),
@@ -73,14 +73,14 @@ class MyQueuePosition extends StatelessWidget {
                         icon: Icon(
                           Icons.keyboard_arrow_down_rounded,
                           size: ResSize.h * 24,
-                          color: AppColor.title,
+                          color: MoveraTokens.of(context).legacyTitle,
                         ),
                       ),
                       Expanded(
                         child: TextWidget(
                           text: tr.queueMyPosition,
                           textAlign: TextAlign.center,
-                          color: AppColor.title,
+                          color: MoveraTokens.of(context).legacyTitle,
                           fontSize: 16,
                           fontWeight: fwSemiBold,
                         ),
@@ -97,7 +97,7 @@ class MyQueuePosition extends StatelessWidget {
                       Container(
                         decoration: BoxDecoration(
                           border: Border.all(
-                            color: AppColor.border,
+                            color: MoveraTokens.of(context).legacySubtitle,
                             width: 0.5,
                           ),
                           borderRadius: BorderRadius.circular(8),
@@ -124,14 +124,18 @@ class MyQueuePosition extends StatelessWidget {
                                       children: [
                                         TextWidget(
                                           text: tr.queueMediumWait,
-                                          color: AppColor.black,
+                                          color: MoveraTokens.of(
+                                            context,
+                                          ).textBlack,
                                           fontSize: 16,
                                           fontWeight: fwSemiBold,
                                         ),
                                         2.height,
                                         TextWidget(
                                           text: tr.queueEstimatedWait,
-                                          color: AppColor.subtitle,
+                                          color: MoveraTokens.of(
+                                            context,
+                                          ).legacySubtitle,
                                           fontSize: 14,
                                           fontWeight: fwNormal,
                                         ),
@@ -163,11 +167,15 @@ class MyQueuePosition extends StatelessWidget {
                                       Icon(
                                         Icons.star_outline_rounded,
                                         size: ResSize.h * 28,
-                                        color: AppColor.title,
+                                        color: MoveraTokens.of(
+                                          context,
+                                        ).legacyTitle,
                                       ),
                                       TextWidget(
                                         text: tr.queueSampleRank,
-                                        color: AppColor.title,
+                                        color: MoveraTokens.of(
+                                          context,
+                                        ).legacyTitle,
                                         fontSize: 14,
                                         fontWeight: fwMedium,
                                       ),
@@ -182,11 +190,15 @@ class MyQueuePosition extends StatelessWidget {
                                       Image.asset(
                                         AppAssets.taxiAhead,
                                         height: ResSize.h * 20,
-                                        color: AppColor.title,
+                                        color: MoveraTokens.of(
+                                          context,
+                                        ).legacyTitle,
                                       ),
                                       TextWidget(
                                         text: tr.queueDriversAhead,
-                                        color: AppColor.title,
+                                        color: MoveraTokens.of(
+                                          context,
+                                        ).legacyTitle,
                                         fontSize: 14,
                                         fontWeight: fwMedium,
                                       ),
@@ -207,7 +219,9 @@ class MyQueuePosition extends StatelessWidget {
                                       ),
                                       TextWidget(
                                         text: '${_sampleAhead + 1}',
-                                        color: AppColor.title,
+                                        color: MoveraTokens.of(
+                                          context,
+                                        ).legacyTitle,
                                         fontSize: 20,
                                         fontWeight: fwSemiBold,
                                       ),
@@ -219,7 +233,9 @@ class MyQueuePosition extends StatelessWidget {
                                       20.width,
                                       TextWidget(
                                         text: '$_sampleAhead',
-                                        color: AppColor.title,
+                                        color: MoveraTokens.of(
+                                          context,
+                                        ).legacyTitle,
                                         fontSize: 20,
                                         fontWeight: fwSemiBold,
                                       ),
@@ -247,7 +263,9 @@ class MyQueuePosition extends StatelessWidget {
                                 Center(
                                   child: TextWidget(
                                     text: tr.queueRanks,
-                                    color: AppColor.subtitle,
+                                    color: MoveraTokens.of(
+                                      context,
+                                    ).legacySubtitle,
                                     fontSize: 16,
                                     fontWeight: fwMedium,
                                   ),
@@ -262,7 +280,9 @@ class MyQueuePosition extends StatelessWidget {
                                     child: index > 2
                                         ? TextWidget(
                                             text: "#${index + 1}",
-                                            color: AppColor.title,
+                                            color: MoveraTokens.of(
+                                              context,
+                                            ).legacyTitle,
                                             fontSize: 16,
                                             fontWeight: fwMedium,
                                           )
@@ -285,7 +305,9 @@ class MyQueuePosition extends StatelessWidget {
                                 children: [
                                   TextWidget(
                                     text: tr.category,
-                                    color: AppColor.subtitle,
+                                    color: MoveraTokens.of(
+                                      context,
+                                    ).legacySubtitle,
                                     fontSize: 16,
                                     fontWeight: fwMedium,
                                   ),
@@ -298,7 +320,9 @@ class MyQueuePosition extends StatelessWidget {
                                       ),
                                       child: TextWidget(
                                         text: categories[index],
-                                        color: AppColor.title,
+                                        color: MoveraTokens.of(
+                                          context,
+                                        ).legacyTitle,
                                         fontSize: 16,
                                         fontWeight: fwMedium,
                                       ),

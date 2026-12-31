@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/core/app_update/min_app_version.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -48,7 +49,7 @@ class _MinVersionScreenState extends State<MinVersionScreen> {
     return Positioned.fill(
       child: Material(
         key: const ValueKey<String>('min-version-required'),
-        color: const Color(0xFFF9FBFA),
+        color: MoveraTokens.of(context).contentGround,
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
@@ -56,17 +57,17 @@ class _MinVersionScreenState extends State<MinVersionScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const Spacer(),
-                const Icon(
+                Icon(
                   Icons.system_update_rounded,
                   size: 56,
-                  color: Color(0xFF111614),
+                  color: MoveraTokens.of(context).contentInk,
                 ),
                 const SizedBox(height: 18),
                 Text(
                   tr.minVersionTitle,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Color(0xFF111614),
+                  style: TextStyle(
+                    color: MoveraTokens.of(context).contentInk,
                     fontSize: 24,
                     fontWeight: FontWeight.w800,
                   ),
@@ -75,8 +76,8 @@ class _MinVersionScreenState extends State<MinVersionScreen> {
                 Text(
                   tr.minVersionBody,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Color(0xFF5D6A70),
+                  style: TextStyle(
+                    color: MoveraTokens.of(context).contentMuted,
                     fontSize: 15,
                     height: 1.45,
                   ),
@@ -89,14 +90,17 @@ class _MinVersionScreenState extends State<MinVersionScreen> {
                       tr.contentUpdateStoreFailed,
                       key: const ValueKey<String>('min-version-store-failed'),
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: Color(0xFFCB424B)),
+                      style: TextStyle(
+                        color: MoveraTokens.of(context).contentRed,
+                      ),
                     ),
                   ),
                 FilledButton(
                   key: const ValueKey<String>('min-version-update'),
                   onPressed: _open,
                   style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF111614),
+                    backgroundColor: MoveraTokens.of(context).contentInk,
+                    foregroundColor: MoveraTokens.of(context).contentOnInk,
                     minimumSize: const Size.fromHeight(52),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
@@ -115,9 +119,10 @@ class _MinVersionScreenState extends State<MinVersionScreen> {
                   key: const ValueKey<String>('min-version-sos'),
                   onPressed: widget.onSos,
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFFCB424B),
+                    // SOS red: fixed, the same in both modes.
+                    foregroundColor: MoveraSafetyColors.sos,
                     minimumSize: const Size.fromHeight(50),
-                    side: const BorderSide(color: Color(0xFFCB424B)),
+                    side: BorderSide(color: MoveraSafetyColors.sos),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),

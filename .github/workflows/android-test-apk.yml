@@ -189,7 +189,8 @@ jobs:
             # The Account screen's "Version x (build)" line reads MOVERA_APP_VERSION: give it the APK's real build number
             # (owner 2026-11-11: know which APK is installed).
             app_version="$(sed -n 's/^version: *//p' pubspec.yaml)"; app_version="${app_version%%+*}+${GITHUB_RUN_NUMBER}"
-            # Same entry file and dart-defines as the live web deploy (deploy-pages.yml).
+            # Same entry file and dart-defines as the live web deploy (deploy-pages.yml), plus dark mode:
+            # on in every iOS and Android driver build, the web stays light (owner 2026-12-31 "iOS and android").
             bash "$RUNNER_TEMP/download_retry.sh" flutter build apk --release \
               -t lib/main.dart \
               --build-number="$number" \
@@ -203,7 +204,8 @@ jobs:
               --dart-define=GOOGLE_SERVER_CLIENT_ID="${GOOGLE_SERVER_CLIENT_ID:-}" \
               --dart-define=APPLE_SERVICE_ID="${APPLE_SERVICE_ID:-}" \
               --dart-define=APPLE_REDIRECT_URI="${APPLE_REDIRECT_URI:-}" \
-              --dart-define=MOVERA_GOOGLE_MAP_ID="${DRIVER_MAP_ID:-}"
+              --dart-define=MOVERA_GOOGLE_MAP_ID="${DRIVER_MAP_ID:-}" \
+              --dart-define=MOVERA_DARK_MODE=true
             cp build/app/outputs/flutter-apk/app-release.apk "out/$name"
           }
           if [ "$OLD_REF" = "$NEW_REF" ]; then
@@ -237,7 +239,8 @@ jobs:
             --dart-define=GOOGLE_SERVER_CLIENT_ID="${GOOGLE_SERVER_CLIENT_ID:-}" \
             --dart-define=APPLE_SERVICE_ID="${APPLE_SERVICE_ID:-}" \
             --dart-define=APPLE_REDIRECT_URI="${APPLE_REDIRECT_URI:-}" \
-            --dart-define=MOVERA_GOOGLE_MAP_ID="${DRIVER_MAP_ID:-}"
+            --dart-define=MOVERA_GOOGLE_MAP_ID="${DRIVER_MAP_ID:-}" \
+            --dart-define=MOVERA_DARK_MODE=true
           aab=build/app/outputs/bundle/release/app-release.aab
           test -f "$aab"
           jarsigner -verify -certs "$aab" > "$RUNNER_TEMP/aab-verify.txt" || { echo '::error::App Bundle signature check failed'; exit 1; }
@@ -511,6 +514,8 @@ jobs:
           app_version="$(sed -n 's/^version: *//p' pubspec.yaml)"; app_version="${app_version%%+*}+${GITHUB_RUN_NUMBER}"
           # Debug: Flutter's JUnit runner tests the debug variant. Same live
           # dart-defines as the test APK above; no test number in them.
+          # Dark mode on, as in the APK people install (owner 2026-12-31): the
+          # device checks test the app that ships.
           case "$TL_BUILD" in debug|profile) ;; *) echo "::error::testlab_build must be debug or profile"; exit 1 ;; esac
           if [ "$TL_BUILD" = debug ]; then
             bash tool/download_retry.sh flutter build apk --debug \
@@ -524,7 +529,8 @@ jobs:
               --dart-define=GOOGLE_SERVER_CLIENT_ID="${GOOGLE_SERVER_CLIENT_ID:-}" \
               --dart-define=APPLE_SERVICE_ID="${APPLE_SERVICE_ID:-}" \
               --dart-define=APPLE_REDIRECT_URI="${APPLE_REDIRECT_URI:-}" \
-              --dart-define=MOVERA_GOOGLE_MAP_ID="${DRIVER_MAP_ID:-}"
+              --dart-define=MOVERA_GOOGLE_MAP_ID="${DRIVER_MAP_ID:-}" \
+              --dart-define=MOVERA_DARK_MODE=true
             mkdir -p out
             cp build/app/outputs/flutter-apk/app-debug.apk out/app-debug.apk
             (cd android && bash ../tool/download_retry.sh ./gradlew app:assembleAndroidTest --no-daemon -q)
@@ -547,7 +553,8 @@ jobs:
               --dart-define=GOOGLE_SERVER_CLIENT_ID="${GOOGLE_SERVER_CLIENT_ID:-}" \
               --dart-define=APPLE_SERVICE_ID="${APPLE_SERVICE_ID:-}" \
               --dart-define=APPLE_REDIRECT_URI="${APPLE_REDIRECT_URI:-}" \
-              --dart-define=MOVERA_GOOGLE_MAP_ID="${DRIVER_MAP_ID:-}"
+              --dart-define=MOVERA_GOOGLE_MAP_ID="${DRIVER_MAP_ID:-}" \
+              --dart-define=MOVERA_DARK_MODE=true
             mkdir -p out
             cp build/app/outputs/flutter-apk/app-profile.apk out/app-profile.apk
             (cd android && bash ../tool/download_retry.sh ./gradlew app:assembleAndroidTest -PmoveraTestBuildType=profile --no-daemon -q)

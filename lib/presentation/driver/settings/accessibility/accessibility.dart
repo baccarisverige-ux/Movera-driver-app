@@ -4,6 +4,7 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/core/settings/settings_repository.dart';
 import 'package:movera/core/sound/offer_alert.dart';
+import 'package:movera/core/sound/sound_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/core/settings/not_built_options.dart';
@@ -17,12 +18,15 @@ class Accessibility extends StatefulWidget {
 }
 
 class _AccessibilityState extends State<Accessibility> {
-  static const Color _ink = Color(0xFF252E3A);
-
-  bool _flash = false;
+  // SOUND-VOICE: the start values come from the config (driverSound.flash,
+  // off; driverSound.vibrate, on); the driver's own choice wins.
+  bool _flash = SoundSettings.flash.value;
   // Owner 2026-10-31 (G4): vibration for offers starts on for every
   // driver; he can turn it off.
-  bool _vibration = true;
+  bool _vibration = OfferAlertSettings.vibrate.value;
+
+  /// The section as saved (the driver's own list, SoundSettings).
+  Map<String, Object?> _saved = const {};
 
   late final _settings = widget.repository ?? SettingsRepository();
   bool _loading = true;
@@ -48,15 +52,13 @@ class _AccessibilityState extends State<Accessibility> {
       if (!mounted) {
         return;
       }
+      _saved = Map<String, Object?>.of(data);
+      // The flash and the vibration play by what this page shows.
+      SoundSettings.takeSaved('accessibility', _saved);
       setState(() {
         _loading = false;
-        if (data['flash'] is bool) {
-          _flash = data['flash'] as bool;
-        }
-        if (data['vibration'] is bool) {
-          _vibration = data['vibration'] as bool;
-        }
-        OfferAlertSettings.vibrate.value = _vibration;
+        _flash = SoundSettings.flash.value;
+        _vibration = OfferAlertSettings.vibrate.value;
       });
     } catch (_) {
       if (mounted) {
@@ -74,14 +76,18 @@ class _AccessibilityState extends State<Accessibility> {
     if (!_canEdit) return false;
     final revision = ++_saveRevision;
     var saved = false;
+    // The switch the driver changed becomes his own choice; in use at once.
+    // G4-E6: offers (and the web push) vibrate only while this is on.
+    final shown = SoundSettings.shown('accessibility');
+    if (shown['flash'] != _flash) {
+      _saved = SoundSettings.choose('accessibility', 'flash', _flash);
+    }
+    if (shown['vibration'] != _vibration) {
+      _saved = SoundSettings.choose('accessibility', 'vibration', _vibration);
+    }
     try {
-      await _settings.save('accessibility', {
-        'flash': _flash,
-        'vibration': _vibration,
-      });
+      await _settings.save('accessibility', Map<String, dynamic>.of(_saved));
       saved = true;
-      // G4-E6: offers (and the web push) vibrate only while this is on.
-      OfferAlertSettings.vibrate.value = _vibration;
     } catch (_) {
       saved = false;
     }
@@ -114,7 +120,7 @@ class _AccessibilityState extends State<Accessibility> {
       builder: (dialogContext) {
         return MoveraDialogTheme(
           child: AlertDialog(
-            backgroundColor: Colors.white,
+            backgroundColor: MoveraTokens.of(context).dialogBox,
             title: WholeWordsText(tr.hearing),
             content: Text(
               driverDemoFeatures
@@ -128,7 +134,10 @@ class _AccessibilityState extends State<Accessibility> {
               ),
               FilledButton(
                 onPressed: () => popOwned(dialogContext),
-                style: FilledButton.styleFrom(backgroundColor: _ink),
+                style: FilledButton.styleFrom(
+                  backgroundColor: MoveraTokens.of(context).slateInk,
+                  foregroundColor: MoveraTokens.of(context).contentOnInk,
+                ),
                 child: Text(driverDemoFeatures ? tr.closePreview : tr.close),
               ),
             ],
@@ -190,7 +199,7 @@ class _AccessibilityState extends State<Accessibility> {
             MoveraSwitchRow(
               icon: MoveraIcon.bolt,
               title: tr.flashForRequests,
-              subtitle: tr.screenFlashesWhenRequestArrives,
+              subtitle: tr.soundFlashSubtitle,
               value: _flash,
               onChanged: _change((v) => _flash = v),
             ),

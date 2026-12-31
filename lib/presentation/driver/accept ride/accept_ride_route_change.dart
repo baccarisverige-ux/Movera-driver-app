@@ -73,6 +73,8 @@ extension _AcceptRideRouteChange on _AcceptRideState {
     final line = routeChangeIslandLine(change);
     if (line == null || initial) return;
     if (!mounted) return;
+    // SOUND-VOICE 5.6: "The rider changed the route."
+    if (change.accepted) TripAnnouncer.event(TripEvent.routeChanged);
     _rebuild(() {
       _islandNotice = line;
       _islandNoticeNews = routeChangeNews(change);

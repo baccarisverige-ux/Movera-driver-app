@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_support_colours.dart';
 import 'package:movera/presentation/driver/support/support_chat_parts.dart';
-import 'package:movera/presentation/driver/support/support_look.dart';
 
 /// How a conversation with support begins (owner 2026-12-25, the approved
 /// film driver-support-3.mp4; the rider app has the same). Its times are the
@@ -193,7 +193,7 @@ class SupportDots extends StatelessWidget {
             height: 36,
             padding: const EdgeInsets.symmetric(horizontal: 15.3),
             decoration: BoxDecoration(
-              color: SupportLook.grey,
+              color: SupportColours.of(context).bubble,
               borderRadius: SupportBubble.corners(mine: false),
             ),
             child: Row(
@@ -201,7 +201,7 @@ class SupportDots extends StatelessWidget {
               children: [
                 for (var i = 0; i < 3; i++) ...[
                   if (i > 0) const SizedBox(width: 5.3),
-                  _dot(still ? 0 : math.max(0, _wave(i))),
+                  _dot(context, still ? 0 : math.max(0, _wave(i))),
                 ],
               ],
             ),
@@ -213,16 +213,16 @@ class SupportDots extends StatelessWidget {
 
   double _wave(int i) => math.sin(clock.value * 7 - i * .8);
 
-  Widget _dot(double up) => Transform.translate(
+  Widget _dot(BuildContext context, double up) => Transform.translate(
     offset: Offset(0, -3 * up),
     child: Opacity(
       opacity: .5 + .5 * up,
-      child: const DecoratedBox(
+      child: DecoratedBox(
         decoration: BoxDecoration(
-          color: Color(0xFF8FA0B5),
+          color: SupportColours.of(context).typingDot,
           shape: BoxShape.circle,
         ),
-        child: SizedBox.square(dimension: 7.3),
+        child: const SizedBox.square(dimension: 7.3),
       ),
     ),
   );

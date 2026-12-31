@@ -5,6 +5,7 @@ import 'package:movera/presentation/driver/auth/widgets/auth_scene.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
 import 'package:movera/presentation/driver/auth/widgets/movera_wordmark.dart';
 import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/movera_auth_colours.dart';
 
 /// Shared layout of both sign-in steps: progress, wordmark, a headline whose
 /// last word is green, the illustration, and a white card holding the form.
@@ -61,7 +62,7 @@ class AuthScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
-      backgroundColor: AuthColors.ground,
+      backgroundColor: AuthPalette.of(context).ground,
       body: SafeArea(
         bottom: false,
         child: CustomScrollView(
@@ -154,9 +155,9 @@ class AuthScaffold extends StatelessWidget {
             cardSidePadding,
             18 + bottomInset,
           ),
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            boxShadow: [
+          decoration: BoxDecoration(
+            color: AuthPalette.of(context).card,
+            boxShadow: const [
               BoxShadow(
                 color: Color(0x26000000),
                 blurRadius: 36,
@@ -210,12 +211,12 @@ class AuthStepHeader extends StatelessWidget {
                 Text(
                   tr.authDriverWord.toUpperCase(),
                   key: const ValueKey('auth-driver-word-head'),
-                  style: AuthText.urbanist(
+                  style: AuthText.of(context).urbanist(
                     size: 10,
                     height: 1.2,
                     weight: FontWeight.w600,
                     letterSpacing: 1.8,
-                    color: AuthColors.muted,
+                    color: AuthPalette.of(context).muted,
                   ),
                 ),
               ],
@@ -232,18 +233,21 @@ class AuthStepHeader extends StatelessWidget {
                 children: [
                   TextSpan(
                     text: headlineAccent,
-                    style: const TextStyle(color: AuthColors.green),
+                    style: TextStyle(color: AuthPalette.of(context).green),
                   ),
                 ],
               ),
-              style: AuthText.headline(headlineSize),
+              style: AuthText.of(context).headline(headlineSize),
             ),
           ),
         ),
         if (lede != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 8, 40, 0),
-            child: DefaultTextStyle(style: AuthText.lede(), child: lede!),
+            child: DefaultTextStyle(
+              style: AuthText.of(context).lede(),
+              child: lede!,
+            ),
           ),
       ],
     );
@@ -280,7 +284,7 @@ class AuthTopBar extends StatelessWidget {
             child: onBack == null
                 ? null
                 : Material(
-                    color: Colors.white,
+                    color: AuthPalette.of(context).card,
                     shape: const CircleBorder(),
                     elevation: 0,
                     shadowColor: Colors.transparent,
@@ -288,9 +292,9 @@ class AuthTopBar extends StatelessWidget {
                       key: const ValueKey('auth-back'),
                       tooltip: tr.back,
                       padding: EdgeInsets.zero,
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.chevron_left_rounded,
-                        color: AuthColors.ink,
+                        color: AuthPalette.of(context).ink,
                         size: 26,
                       ),
                       onPressed: onBack,
@@ -316,10 +320,10 @@ class AuthTopBar extends StatelessWidget {
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(4),
                           color: i == step
-                              ? AuthColors.ink
+                              ? AuthPalette.of(context).ink
                               : i < step
-                              ? AuthColors.stepDone
-                              : AuthColors.stepIdle,
+                              ? AuthPalette.of(context).stepDone
+                              : AuthPalette.of(context).stepIdle,
                         ),
                       ),
                     ],
@@ -338,9 +342,9 @@ class AuthTopBar extends StatelessWidget {
                   child: Text(
                     '$step / $totalSteps',
                     textAlign: TextAlign.right,
-                    style: AuthText.urbanist(
+                    style: AuthText.of(context).urbanist(
                       size: 13,
-                      color: const Color(0xFF647069),
+                      color: AuthPalette.of(context).stepText,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),

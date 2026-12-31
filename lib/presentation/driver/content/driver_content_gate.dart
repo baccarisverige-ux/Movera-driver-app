@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/core/app_update/min_app_version.dart';
 import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/content/driver_content.dart';
@@ -354,7 +355,7 @@ class _UpdateRequiredScreenState extends State<UpdateRequiredScreen> {
       body: Text(
         tr.contentUpdateBody,
         textAlign: TextAlign.center,
-        style: _bodyStyle,
+        style: _bodyStyle(context),
       ),
       actions: [
         if (_failed)
@@ -363,13 +364,13 @@ class _UpdateRequiredScreenState extends State<UpdateRequiredScreen> {
             child: Text(
               tr.contentUpdateStoreFailed,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Color(0xFFCB424B)),
+              style: TextStyle(color: MoveraTokens.of(context).contentRed),
             ),
           ),
         FilledButton(
           key: const ValueKey<String>('content-update-store'),
           onPressed: _open,
-          style: _primary,
+          style: _primary(context),
           child: Text(tr.contentUpdateStore, style: _label),
         ),
         const SizedBox(height: 10),
@@ -377,9 +378,10 @@ class _UpdateRequiredScreenState extends State<UpdateRequiredScreen> {
           key: const ValueKey<String>('content-update-sos'),
           onPressed: widget.onSos,
           style: OutlinedButton.styleFrom(
-            foregroundColor: const Color(0xFFCB424B),
+            // SOS red: fixed, the same in both modes.
+            foregroundColor: MoveraSafetyColors.sos,
             minimumSize: const Size.fromHeight(50),
-            side: const BorderSide(color: Color(0xFFCB424B)),
+            side: BorderSide(color: MoveraSafetyColors.sos),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(14),
             ),
@@ -434,7 +436,10 @@ class _TermsAcceptScreenState extends State<TermsAcceptScreen> {
       key: const ValueKey<String>('content-terms'),
       title: item.title.isEmpty ? tr.contentTermsTitle : item.title,
       text: [
-        Text(item.textIn(DriverAppTexts.language), style: NewTermsPage.body),
+        Text(
+          item.textIn(DriverAppTexts.language),
+          style: NewTermsPage.body(context),
+        ),
       ],
       acceptKey: const ValueKey<String>('content-terms-accept'),
       failed: _failed,
@@ -490,14 +495,14 @@ class _LegalAcceptScreenState extends State<LegalAcceptScreen> {
             header: true,
             child: KeepWordsText(
               doc.titleIn(language),
-              style: NewTermsPage.part,
+              style: NewTermsPage.part(context),
             ),
           ),
           const SizedBox(height: 4.4),
           for (final (k, paragraph) in doc.paragraphsIn(language).indexed)
             Padding(
               padding: EdgeInsets.only(top: k == 0 ? 0 : 10),
-              child: Text(paragraph, style: NewTermsPage.body),
+              child: Text(paragraph, style: NewTermsPage.body(context)),
             ),
         ],
       ],
@@ -510,14 +515,15 @@ class _LegalAcceptScreenState extends State<LegalAcceptScreen> {
 
 const _label = TextStyle(fontSize: 16, fontWeight: FontWeight.w700);
 
-const _bodyStyle = TextStyle(
-  color: Color(0xFF5D6A70),
+TextStyle _bodyStyle(BuildContext context) => TextStyle(
+  color: MoveraTokens.of(context).contentMuted,
   fontSize: 15,
   height: 1.45,
 );
 
-final _primary = FilledButton.styleFrom(
-  backgroundColor: const Color(0xFF111614),
+ButtonStyle _primary(BuildContext context) => FilledButton.styleFrom(
+  backgroundColor: MoveraTokens.of(context).contentInk,
+  foregroundColor: MoveraTokens.of(context).contentOnInk,
   minimumSize: const Size.fromHeight(52),
   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
 );
@@ -540,7 +546,7 @@ class _FullScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Positioned.fill(
       child: Material(
-        color: const Color(0xFFF9FBFA),
+        color: MoveraTokens.of(context).contentGround,
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
@@ -548,13 +554,17 @@ class _FullScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const Spacer(),
-                Icon(icon, size: 56, color: const Color(0xFF111614)),
+                Icon(
+                  icon,
+                  size: 56,
+                  color: MoveraTokens.of(context).contentInk,
+                ),
                 const SizedBox(height: 18),
                 Text(
                   title,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Color(0xFF111614),
+                  style: TextStyle(
+                    color: MoveraTokens.of(context).contentInk,
                     fontSize: 24,
                     fontWeight: FontWeight.w800,
                   ),

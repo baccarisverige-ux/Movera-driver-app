@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_money_colours.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/payout/payout_account.dart';
@@ -62,13 +63,13 @@ class _PayoutPauseBox extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF4E5),
+        color: MoneyColours.of(context).pauseGround,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
         text,
-        style: const TextStyle(
-          color: Color(0xFF8A4B00),
+        style: TextStyle(
+          color: MoneyColours.of(context).pauseText,
           fontWeight: FontWeight.w700,
           height: 1.4,
         ),
@@ -144,8 +145,8 @@ class _LivePayoutBankHoldState extends State<LivePayoutBankHold> {
                 child: Text(
                   fleet,
                   key: const ValueKey<String>('payout-to-fleet'),
-                  style: const TextStyle(
-                    color: Color(0xFF252E3A),
+                  style: TextStyle(
+                    color: MoneyColours.of(context).fleetText,
                     fontWeight: FontWeight.w700,
                     height: 1.4,
                   ),

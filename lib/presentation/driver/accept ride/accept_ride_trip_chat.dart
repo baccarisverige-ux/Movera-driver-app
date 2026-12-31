@@ -105,6 +105,8 @@ extension _AcceptRideTripChat on _AcceptRideState {
       return;
     }
     _rebuild(() => _riderOnTheWay = true);
+    // SOUND-VOICE 5.6: "The rider is on the way."
+    TripAnnouncer.event(TripEvent.riderOnTheWay, once: widget.tripId);
     // v0.18.56 §78 (G9-2.14): live, the server writes the rider's "I'm on
     // my way" into the chat (`Message.auto = on_my_way`), shown as the
     // sheet's message card; the short notice stays for the demo only.

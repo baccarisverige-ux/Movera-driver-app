@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:movera/core/dispatch/dispatch_repository.dart';
+import 'package:movera/core/sound/trip_announcer.dart';
 
 /// D4 (fix plan 2026-11-13, owner 12:22 UTC "Show \"No connection\""):
 /// whether Home's island says "No connection" because the offer feed has
@@ -71,6 +72,8 @@ class OfferFeedDownWatch extends ChangeNotifier {
         _timer = null;
         if (!_online || _live || _down) return;
         _down = true;
+        // SOUND-VOICE 5.6: "No internet connection".
+        TripAnnouncer.device(DeviceIssue.noInternet);
         notifyListeners();
       });
     }

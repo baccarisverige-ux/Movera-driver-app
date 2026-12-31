@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_money_colours.dart';
 import 'package:flutter/services.dart';
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/api/api_error.dart';
@@ -158,6 +159,7 @@ class _BankDetailsFormState extends State<BankDetailsForm> {
     List<TextInputFormatter>? formatters,
     int? lines = 1,
   }) {
+    final c = MoveraTokens.of(context);
     UnderlineInputBorder line(Color color, [double width = 1]) =>
         UnderlineInputBorder(
           borderSide: BorderSide(color: color, width: width),
@@ -178,8 +180,8 @@ class _BankDetailsFormState extends State<BankDetailsForm> {
       enableSuggestions: false,
       smartDashesType: SmartDashesType.disabled,
       smartQuotesType: SmartQuotesType.disabled,
-      cursorColor: MoveraPageColors.blue,
-      style: MoveraPageText.style(18.3, line: 28),
+      cursorColor: c.brand,
+      style: MoveraPageText.style(18.3, line: 28, color: c.text),
       decoration: InputDecoration(
         labelText: label,
         floatingLabelBehavior: FloatingLabelBehavior.always,
@@ -187,19 +189,19 @@ class _BankDetailsFormState extends State<BankDetailsForm> {
         floatingLabelStyle: MoveraPageText.style(
           13.7 / .75,
           line: 18 / .75,
-          color: BankDetailsPage.grey,
+          color: MoneyColours.of(context).bankGreyText,
         ),
         errorText: _tried ? problem : null,
         errorMaxLines: 4,
-        errorStyle: MoveraPageText.style(13, color: MoveraPageColors.red),
+        errorStyle: MoveraPageText.style(13, color: c.danger),
         contentPadding: const EdgeInsets.only(top: 15, bottom: 13),
         filled: false,
-        border: line(MoveraPageColors.thinLine),
-        enabledBorder: line(MoveraPageColors.thinLine),
-        disabledBorder: line(MoveraPageColors.thinLine),
-        focusedBorder: line(MoveraPageColors.blue, 1.5),
-        errorBorder: line(MoveraPageColors.red),
-        focusedErrorBorder: line(MoveraPageColors.red, 1.5),
+        border: line(c.thinLine),
+        enabledBorder: line(c.thinLine),
+        disabledBorder: line(c.thinLine),
+        focusedBorder: line(c.brand, 1.5),
+        errorBorder: line(c.danger),
+        focusedErrorBorder: line(c.danger, 1.5),
       ),
     );
   }

@@ -1,3 +1,4 @@
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:flutter/material.dart';
 
@@ -9,13 +10,16 @@ class DemoModeBanner extends StatelessWidget {
     child: Semantics(
       label: tr.demoModeNoAccount,
       child: ColoredBox(
-        color: Color(0xFFF4F6F7),
+        color: MoveraTokens.of(context).rideCanvas,
         child: Padding(
           padding: EdgeInsets.all(4),
           child: Center(
             child: Text(
               tr.demoModeNoAccount,
-              style: TextStyle(fontSize: 12, color: Color(0xFF252E3A)),
+              style: TextStyle(
+                fontSize: 12,
+                color: MoveraTokens.of(context).slateInk,
+              ),
             ),
           ),
         ),

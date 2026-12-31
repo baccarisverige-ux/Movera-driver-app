@@ -625,6 +625,15 @@ class AppLocalizationsSv extends AppLocalizations {
   String get minVersionUpdate => 'Uppdatera';
 
   @override
+  String get appearanceAuto => 'Auto';
+
+  @override
+  String get appearanceLight => 'Ljust';
+
+  @override
+  String get appearanceDark => 'Mörkt';
+
+  @override
   String get phoneVibratesWhenRequestArrives =>
       'Telefonen vibrerar när en förfrågan kommer.';
 
@@ -6509,6 +6518,118 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get sellerVatRegisteredFrom => 'Momsregistrerad från';
+
+  @override
+  String get soundRecommended => 'Rekommenderas';
+
+  @override
+  String get soundAlwaysPlaySubtitle =>
+      'Spelas även när telefonen är på ljudlös, när appen är öppen.';
+
+  @override
+  String get soundVoiceRowTitle => 'Röst för resor';
+
+  @override
+  String get soundNavigationLower => 'Navigering 30 % lägre';
+
+  @override
+  String get soundNavigationLowerSubtitle =>
+      'Rösten för svängar är lite tystare.';
+
+  @override
+  String get soundTripEvents => 'Läs upp händelser i resan';
+
+  @override
+  String get soundTripEventsSubtitle =>
+      'Ny förfrågan, avbokning, start, framme och mer.';
+
+  @override
+  String get soundDeviceIssues => 'Läs upp problem med telefonen';
+
+  @override
+  String get soundDeviceIssuesSubtitle =>
+      'Inget internet, ingen GPS, ljud av, låg batterinivå.';
+
+  @override
+  String get soundFlashSubtitle =>
+      'Skärmen blinkar vitt och telefonens lampa blinkar vid en förfrågan.';
+
+  @override
+  String soundBatteryBanner(int percent) {
+    return 'Batteri $percent %, ladda telefonen';
+  }
+
+  @override
+  String get soundSaySample => 'Hej, det här är din Movera-röst för resor.';
+
+  @override
+  String get soundSayNewRequest => 'Ny resförfrågan.';
+
+  @override
+  String get soundSayRiderCancelled => 'Resenären avbokade resan.';
+
+  @override
+  String get soundSayRiderOnTheWay => 'Resenären är på väg.';
+
+  @override
+  String get soundSayWaitingStarted => 'Väntetiden har börjat.';
+
+  @override
+  String get soundSayTripStarted => 'Resan har börjat.';
+
+  @override
+  String get soundSayOneMinute => 'En minut kvar till målet.';
+
+  @override
+  String get soundSayArrived => 'Du är framme.';
+
+  @override
+  String get soundSayRouteChanged => 'Resenären ändrade rutten.';
+
+  @override
+  String get soundSayNoInternet => 'Ingen internetanslutning.';
+
+  @override
+  String get soundSayGpsLost => 'GPS-signalen är borta.';
+
+  @override
+  String get soundSaySoundOff =>
+      'Telefonens ljud är av eller mycket lågt. Du kan missa förfrågningar.';
+
+  @override
+  String soundSayBattery(int percent) {
+    return 'Batteri $percent procent. Ladda telefonen.';
+  }
+
+  @override
+  String get soundNoManVoiceHint =>
+      'Telefonen har ingen mansröst för det här språket. Lägg till en: Inställningar › Hjälpmedel › Uppläst innehåll › Röster (iPhone), eller Inställningar › Text till tal (Android).';
+
+  @override
+  String soundSayMeters(String meters) {
+    return '$meters meter';
+  }
+
+  @override
+  String soundSayKilometers(String km) {
+    return '$km kilometer';
+  }
+
+  @override
+  String get soundSayMessageIntro => 'Meddelande från resenären:';
+
+  @override
+  String soundSayRoundaboutExit(String exit) {
+    return 'Ta avfart $exit i rondellen';
+  }
+
+  @override
+  String get soundOfferSound => 'Ljud för erbjudanden';
+
+  @override
+  String soundPlayOfferSound(String name) {
+    return 'Spela $name';
+  }
 
   @override
   String get staleFixBanner => 'Din position är gammal — öppna Movera';

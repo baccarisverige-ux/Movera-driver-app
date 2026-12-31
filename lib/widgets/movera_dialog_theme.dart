@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:movera/widgets/whole_words_text.dart';
 
@@ -38,23 +39,29 @@ class MoveraDialogTheme extends StatelessWidget {
 
 /// [base] with Movera's dialog look: white box, black title, black main
 /// button, green text buttons and switches.
+///
+/// Dark mode G7: a dark [base] gets the dark dialog tokens (PROPOSAL); a
+/// light one today's colours exactly.
 ThemeData moveraDialogThemeData(ThemeData base) {
-  const ink = MoveraDialogTheme.ink;
-  const green = MoveraDialogTheme.green;
+  final k = base.brightness == Brightness.dark
+      ? MoveraTokens.dark
+      : MoveraTokens.light;
+  final ink = k.dialogInk;
+  final green = k.dialogGreen;
   final buttonShape = RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(14),
   );
   return base.copyWith(
     colorScheme: base.colorScheme.copyWith(
       primary: ink,
-      onPrimary: Colors.white,
+      onPrimary: k.dialogOnInk,
       secondary: green,
-      onSecondary: Colors.white,
-      surface: Colors.white,
+      onSecondary: k.dialogOnInk,
+      surface: k.dialogBox,
       surfaceTint: Colors.transparent,
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: Colors.white,
+      backgroundColor: k.dialogBox,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
       // From the app's text theme, so the app's font stays.
@@ -67,7 +74,7 @@ ThemeData moveraDialogThemeData(ThemeData base) {
           ),
       contentTextStyle: (base.textTheme.bodyMedium ?? const TextStyle())
           .copyWith(
-            color: MoveraDialogTheme.muted,
+            color: k.dialogMuted,
             fontSize: 15,
             fontWeight: FontWeight.w500,
             height: 1.4,
@@ -76,7 +83,7 @@ ThemeData moveraDialogThemeData(ThemeData base) {
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: ink,
-        foregroundColor: Colors.white,
+        foregroundColor: k.dialogOnInk,
         shape: buttonShape,
         textStyle: (base.textTheme.labelLarge ?? const TextStyle()).copyWith(
           fontWeight: FontWeight.w700,
@@ -86,7 +93,7 @@ ThemeData moveraDialogThemeData(ThemeData base) {
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
         backgroundColor: ink,
-        foregroundColor: Colors.white,
+        foregroundColor: k.dialogOnInk,
         shape: buttonShape,
       ),
     ),
@@ -101,7 +108,8 @@ ThemeData moveraDialogThemeData(ThemeData base) {
     ),
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected) ? Colors.white : null,
+        (states) =>
+            states.contains(WidgetState.selected) ? k.dialogOnInk : null,
       ),
       trackColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.selected) ? green : null,

@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:movera/core/sound/sound_settings.dart';
 import 'package:movera/core/live/live_driver_services.dart';
 import 'package:movera/core/live/hidden_stream_rule.dart';
 import 'package:movera/core/logging/crash_catcher.dart';
@@ -404,6 +405,10 @@ class LiveDriverConfig extends ChangeNotifier {
     EmergencyNumbers.accept(document['emergencyNumbers']);
     // v0.18.101 §92 (BQ-V34): whether SOS texts the emergency contacts.
     SosContactsSmsConfig.accept(document['sosContactsSms']);
+    // v0.18.346 (contract.json#driverSound): the country's start values of
+    // Sound & voice and Accessibility; missing (an older server) = the
+    // standard ones. The driver's own choices still win.
+    SoundSettings.acceptConfig(document['driverSound']);
     // v0.18.122 L20 stream (contract.json#driverOneStream): the zone's
     // realtime.oneStream; missing (an older server) = off.
     final realtime = document['realtime'];

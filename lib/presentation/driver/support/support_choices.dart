@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_support_colours.dart';
 import 'package:flutter/rendering.dart' show BoxParentData, RenderShiftedBox;
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/support/support_trip.dart';
@@ -300,9 +301,17 @@ class _Face extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      color: Color.lerp(Colors.white, SupportLook.mine, his),
+      color: Color.lerp(
+        SupportColours.of(context).panel,
+        SupportColours.of(context).mine,
+        his,
+      ),
       border: Border.all(
-        color: Color.lerp(SupportLook.choiceLine, SupportLook.mine, his)!,
+        color: Color.lerp(
+          SupportColours.of(context).choiceLine,
+          SupportColours.of(context).mine,
+          his,
+        )!,
       ),
       borderRadius: BorderRadius.lerp(
         BorderRadius.circular(18.7),
@@ -321,8 +330,13 @@ class _Face extends StatelessWidget {
             label,
             textAlign: his < 1 ? TextAlign.center : TextAlign.start,
             style: TextStyle.lerp(
-              SupportLook.text(14.7, weight: FontWeight.w500, spacing: -.2),
-              SupportBubble.words,
+              SupportLook.text(
+                14.7,
+                weight: FontWeight.w500,
+                spacing: -.2,
+                color: SupportColours.of(context).ink,
+              ),
+              SupportBubble.words(context),
               his,
             ),
           ),

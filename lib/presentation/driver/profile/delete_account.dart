@@ -85,13 +85,18 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    KeepWordsText(ptr.acctDeleteBody, style: bandSentence),
+                    KeepWordsText(
+                      ptr.acctDeleteBody,
+                      style: bandSentenceOf(
+                        context,
+                      ).copyWith(color: MoveraTokens.of(context).textSoft),
+                    ),
                     const SizedBox(height: 10.8),
                     KeepWordsText(
                       ptr.acctDeleteKept,
-                      style: bandSentence.copyWith(
-                        color: MoveraPageColors.label,
-                      ),
+                      style: bandSentenceOf(
+                        context,
+                      ).copyWith(color: MoveraTokens.of(context).label),
                     ),
                   ],
                 ),

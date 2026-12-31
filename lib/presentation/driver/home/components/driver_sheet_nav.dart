@@ -8,6 +8,7 @@ import 'package:movera/presentation/driver/home/components/radar_edge_dash.dart'
 import 'package:movera/presentation/driver/deferred_screens.dart';
 import 'package:movera/presentation/driver/preferences/preferences.dart';
 import 'package:movera/widgets/movera_radar_orb.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 
 /// Collapsed / expanded bottom-sheet navigation chrome for driver home.
 class DriverSheetNav {
@@ -49,7 +50,7 @@ class DriverSheetNav {
       children: [
         ColoredBox(
           key: const ValueKey<String>('home-flat-bar'),
-          color: Colors.white,
+          color: MoveraTokens.of(context).surfaceRaised,
           child: Stack(
             children: [
               _barAction(
@@ -145,7 +146,7 @@ class DriverSheetNav {
         18,
         MediaQuery.paddingOf(context).bottom + 5,
       ),
-      decoration: const BoxDecoration(color: Colors.white),
+      decoration: BoxDecoration(color: MoveraTokens.of(context).surfaceRaised),
       child: Row(
         children: [
           _sheetQuickAction(
@@ -239,64 +240,66 @@ class DriverSheetNav {
     final alertStrength = hasAlert
         ? (animateAlertIndicator ? (0.55 + (pulse * 0.45)) : 1.0)
         : 0.0;
-    final iconColor = hasAlert
-        ? const Color(0xFF16895B)
-        : const Color(0xFF354047);
-
     return Expanded(
-      child: Tooltip(
-        message: tooltip,
-        child: Center(
-          child: Material(
-            color: customIcon != null
-                ? Colors.transparent
-                : hasAlert
-                ? const Color(0xFFE9F7F1)
-                : const Color(0xFFF1F3F4),
-            shape: const CircleBorder(),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: onTap,
-              customBorder: const CircleBorder(),
-              splashColor: const Color(0xFF2FBE7B).withValues(alpha: 0.12),
-              child: SizedBox(
-                height: 43,
-                width: 43,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    customIcon ??
-                        SvgPicture.asset(
-                          asset!,
-                          width: 22,
-                          height: 22,
-                          colorFilter: ColorFilter.mode(
-                            iconColor,
-                            BlendMode.srcIn,
-                          ),
-                        ),
-                    if (hasAlert)
-                      Positioned(
-                        top: 5,
-                        right: 5,
-                        child: Opacity(
-                          opacity: alertStrength,
-                          child: Container(
-                            height: 7,
-                            width: 7,
-                            decoration: const BoxDecoration(
-                              color: Color(0xFF2FBE7B),
-                              shape: BoxShape.circle,
+      child: Builder(
+        builder: (context) {
+          final k = MoveraTokens.of(context);
+          final iconColor = hasAlert ? k.alertIcon : k.iconStrong;
+          return Tooltip(
+            message: tooltip,
+            child: Center(
+              child: Material(
+                color: customIcon != null
+                    ? Colors.transparent
+                    : hasAlert
+                    ? k.alertPill
+                    : k.pill,
+                shape: const CircleBorder(),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: onTap,
+                  customBorder: const CircleBorder(),
+                  splashColor: const Color(0xFF2FBE7B).withValues(alpha: 0.12),
+                  child: SizedBox(
+                    height: 43,
+                    width: 43,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        customIcon ??
+                            SvgPicture.asset(
+                              asset!,
+                              width: 22,
+                              height: 22,
+                              colorFilter: ColorFilter.mode(
+                                iconColor,
+                                BlendMode.srcIn,
+                              ),
+                            ),
+                        if (hasAlert)
+                          Positioned(
+                            top: 5,
+                            right: 5,
+                            child: Opacity(
+                              opacity: alertStrength,
+                              child: Container(
+                                height: 7,
+                                width: 7,
+                                decoration: const BoxDecoration(
+                                  color: Color(0xFF2FBE7B),
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                      ),
-                  ],
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }
@@ -341,7 +344,10 @@ class _ScheduledRideIcon extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: const Color(0xFF04D361),
                     shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 1.5),
+                    border: Border.all(
+                      color: MoveraTokens.of(context).surfaceRaised,
+                      width: 1.5,
+                    ),
                   ),
                 ),
               ),

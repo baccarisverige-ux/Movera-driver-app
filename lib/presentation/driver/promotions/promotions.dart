@@ -92,7 +92,8 @@ class _PromotionsState extends State<Promotions> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: MoveraPageColors.ink,
+        backgroundColor:
+            MoveraPageColors.ink, // snack bars: as today in both modes
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -146,16 +147,22 @@ class _PromotionsState extends State<Promotions> {
         },
         style: FilledButton.styleFrom(
           backgroundColor: selected
-              ? MoveraPageColors.blue
-              : MoveraPageColors.body,
-          foregroundColor: selected ? Colors.white : MoveraPageColors.ink,
+              ? MoveraTokens.of(context).brand
+              : MoveraTokens.of(context).surface,
+          foregroundColor: selected
+              ? Colors.white
+              : MoveraTokens.of(context).text,
           elevation: 0,
           minimumSize: const Size(44, 32.6),
           padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 4),
           tapTargetSize: MaterialTapTargetSize.padded,
           visualDensity: VisualDensity.standard,
           shape: const StadiumBorder(),
-          textStyle: MoveraPageText.style(14, weight: FontWeight.w500),
+          textStyle: MoveraPageText.style(
+            14,
+            color: MoveraTokens.of(context).text,
+            weight: FontWeight.w500,
+          ),
         ),
         child: KeepWordsText(label),
       ),
@@ -176,7 +183,7 @@ class _PromotionsState extends State<Promotions> {
                 style: MoveraPageText.style(
                   13.7,
                   line: 18.9,
-                  color: const Color(0xFF7A8090),
+                  color: MoveraTokens.of(context).promoGrey,
                 ),
               ),
               const SizedBox(height: 5.2),
@@ -185,6 +192,7 @@ class _PromotionsState extends State<Promotions> {
                   promo.title,
                   style: MoveraPageText.style(
                     17.3,
+                    color: MoveraTokens.of(context).text,
                     weight: FontWeight.w600,
                     line: 21.5,
                     spacing: -.42,
@@ -193,7 +201,11 @@ class _PromotionsState extends State<Promotions> {
                 value: [
                   Text(
                     promo.reward,
-                    style: MoveraPageText.style(17.3, weight: FontWeight.w600),
+                    style: MoveraPageText.style(
+                      17.3,
+                      color: MoveraTokens.of(context).text,
+                      weight: FontWeight.w600,
+                    ),
                   ),
                 ],
               ),
@@ -203,7 +215,7 @@ class _PromotionsState extends State<Promotions> {
                 style: MoveraPageText.style(
                   13.4,
                   line: 17.6,
-                  color: const Color(0xFF7A8090),
+                  color: MoveraTokens.of(context).promoGrey,
                 ),
               ),
               Wrap(

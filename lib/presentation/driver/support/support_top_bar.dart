@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_support_colours.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/presentation/driver/support/support_ai.dart';
 import 'package:movera/presentation/driver/support/support_look.dart';
@@ -83,8 +84,8 @@ class _SupportTopBarState extends State<SupportTopBar> {
     };
     final title = widget.title;
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: SupportColours.of(context).panel,
         boxShadow: SupportLook.barShadow,
       ),
       child: Material(
@@ -102,7 +103,7 @@ class _SupportTopBarState extends State<SupportTopBar> {
               children: [
                 _button(
                   name: tr.back,
-                  sign: const _Arrow(),
+                  sign: _Arrow(MoveraTokens.of(context).text),
                   onTap: () => maybePopOwned(context),
                 ),
                 const SizedBox(width: 4),
@@ -130,6 +131,7 @@ class _SupportTopBarState extends State<SupportTopBar> {
                               weight: FontWeight.w700,
                               line: 20.7,
                               spacing: -.27,
+                              color: SupportColours.of(context).ink,
                             ),
                           ),
                           if (under != null)
@@ -140,8 +142,8 @@ class _SupportTopBarState extends State<SupportTopBar> {
                                 12.7,
                                 line: 15.3,
                                 color: widget.aiWrites && ai != null
-                                    ? SupportLook.dot
-                                    : const Color(0xFF737984),
+                                    ? SupportColours.of(context).dot
+                                    : SupportColours.of(context).away,
                               ),
                             ),
                         ],
@@ -152,7 +154,7 @@ class _SupportTopBarState extends State<SupportTopBar> {
                 _button(
                   key: const ValueKey('movera-page-close'),
                   name: tr.close,
-                  sign: const _Cross(),
+                  sign: _Cross(MoveraTokens.of(context).text),
                   onTap: () => closeSupport(context),
                 ),
               ],
@@ -164,15 +166,17 @@ class _SupportTopBarState extends State<SupportTopBar> {
   }
 }
 
-Paint get _line => Paint()
-  ..color = MoveraPageColors.ink
+Paint _line(Color colour) => Paint()
+  ..color = colour
   ..style = PaintingStyle.stroke
   ..strokeWidth = 1.7
   ..strokeCap = StrokeCap.round
   ..strokeJoin = StrokeJoin.round;
 
 class _Arrow extends CustomPainter {
-  const _Arrow();
+  const _Arrow(this.colour);
+
+  final Color colour;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -184,25 +188,35 @@ class _Arrow extends CustomPainter {
         ..moveTo(10.5, 5.5)
         ..lineTo(4, 12)
         ..lineTo(10.5, 18.5),
-      _line,
+      _line(colour),
     );
   }
 
   @override
-  bool shouldRepaint(_Arrow old) => false;
+  bool shouldRepaint(_Arrow old) => old.colour != colour;
 }
 
 class _Cross extends CustomPainter {
-  const _Cross();
+  const _Cross(this.colour);
+
+  final Color colour;
 
   @override
   void paint(Canvas canvas, Size size) {
     canvas.scale(size.width / 24);
     canvas
-      ..drawLine(const Offset(5.5, 5.5), const Offset(18.5, 18.5), _line)
-      ..drawLine(const Offset(18.5, 5.5), const Offset(5.5, 18.5), _line);
+      ..drawLine(
+        const Offset(5.5, 5.5),
+        const Offset(18.5, 18.5),
+        _line(colour),
+      )
+      ..drawLine(
+        const Offset(18.5, 5.5),
+        const Offset(5.5, 18.5),
+        _line(colour),
+      );
   }
 
   @override
-  bool shouldRepaint(_Cross old) => false;
+  bool shouldRepaint(_Cross old) => old.colour != colour;
 }

@@ -171,6 +171,7 @@ class _PreferencesState extends State<Preferences> {
             color: Colors.white,
           ),
         ),
+        // Snack bars: as today in both modes.
         backgroundColor: MoveraPageColors.ink,
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 3),
@@ -238,6 +239,7 @@ class _PreferencesState extends State<Preferences> {
                 textAlign: TextAlign.center,
                 style: MoveraPageText.style(
                   13.7,
+                  color: MoveraTokens.of(context).text,
                   weight: FontWeight.w600,
                   line: 18.2,
                   spacing: -.26,
@@ -250,7 +252,7 @@ class _PreferencesState extends State<Preferences> {
                 textAlign: TextAlign.center,
                 style: MoveraPageText.style(
                   12.05,
-                  color: MoveraPageColors.label,
+                  color: MoveraTokens.of(context).label,
                   line: 16.3,
                   spacing: -.1,
                 ),
@@ -269,12 +271,16 @@ class _PreferencesState extends State<Preferences> {
                 header: true,
                 child: KeepWordsText(
                   tr.prefRideTypes,
-                  style: MoveraPageText.section,
+                  style: MoveraPageText.section.copyWith(
+                    color: MoveraTokens.of(context).label,
+                  ),
                 ),
               ),
               KeepWordsText(
                 tr.prefActiveOfTotal(_selectedCount, _visible.length),
-                style: MoveraPageText.section,
+                style: MoveraPageText.section.copyWith(
+                  color: MoveraTokens.of(context).label,
+                ),
               ),
             ],
           ),
@@ -307,7 +313,12 @@ class _PreferencesState extends State<Preferences> {
             const MoveraPageIcon(MoveraIcon.banknote),
             const SizedBox(width: 11.1),
             Expanded(
-              child: KeepWordsText(tr.cashRides, style: MoveraPageText.row),
+              child: KeepWordsText(
+                tr.cashRides,
+                style: MoveraPageText.row.copyWith(
+                  color: MoveraTokens.of(context).text,
+                ),
+              ),
             ),
             const SizedBox(width: 8),
             const MoveraPageIcon(MoveraIcon.lockKeyhole, size: 18.2),
@@ -343,13 +354,15 @@ class _PreferencesState extends State<Preferences> {
                     children: [
                       KeepWordsText(
                         categoryNameText(category.title),
-                        style: MoveraPageText.row,
+                        style: MoveraPageText.row.copyWith(
+                          color: MoveraTokens.of(context).text,
+                        ),
                       ),
                       KeepWordsText(
                         category.subtitle,
                         style: MoveraPageText.style(
                           13.36,
-                          color: MoveraPageColors.second,
+                          color: MoveraTokens.of(context).textSecond,
                           line: 17.6,
                         ),
                       ),

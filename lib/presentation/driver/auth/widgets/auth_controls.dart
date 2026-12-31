@@ -10,6 +10,7 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_scaffold.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
 import 'package:movera/presentation/driver/auth/widgets/phone_country_picker.dart';
+import 'package:movera/widgets/movera_auth_colours.dart';
 
 /// Black call to action. [onPressed] null shows the disabled state: the same
 /// black, very light.
@@ -46,13 +47,16 @@ class AuthPrimaryButton extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             gradient: active
-                ? const LinearGradient(
+                ? LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Color(0xFF1C1C1E), Color(0xFF050506)],
+                    colors: [
+                      AuthPalette.of(context).buttonTop,
+                      AuthPalette.of(context).buttonBottom,
+                    ],
                   )
                 : null,
-            color: active ? null : AuthColors.disabled,
+            color: active ? null : AuthPalette.of(context).disabled,
             boxShadow: active
                 ? const [
                     BoxShadow(
@@ -70,12 +74,12 @@ class AuthPrimaryButton extends StatelessWidget {
               onTap: enabled ? onPressed : null,
               child: Center(
                 child: busy
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 22,
                         height: 22,
                         child: CircularProgressIndicator(
                           strokeWidth: 2.4,
-                          color: Colors.white,
+                          color: AuthPalette.of(context).onButton,
                         ),
                       )
                     : Row(
@@ -85,20 +89,20 @@ class AuthPrimaryButton extends StatelessWidget {
                             child: KeepWordsText(
                               label,
                               textAlign: TextAlign.center,
-                              style: AuthText.urbanist(
+                              style: AuthText.of(context).urbanist(
                                 size: 16,
                                 weight: FontWeight.w600,
                                 color: active
-                                    ? Colors.white
-                                    : AuthColors.disabledText,
+                                    ? AuthPalette.of(context).onButton
+                                    : AuthPalette.of(context).disabledText,
                               ),
                             ),
                           ),
                           if (showArrow && active) ...[
                             const SizedBox(width: 10),
-                            const Icon(
+                            Icon(
                               Icons.arrow_forward_rounded,
-                              color: Colors.white,
+                              color: AuthPalette.of(context).onButton,
                               size: 20,
                             ),
                           ],
@@ -148,11 +152,15 @@ class AuthProviderButton extends StatelessWidget {
       child: HeightOrMore(
         height: 52,
         child: Material(
-          color: comingSoon ? AuthColors.noteGround : Colors.white,
+          color: comingSoon
+              ? AuthPalette.of(context).noteGround
+              : AuthPalette.of(context).card,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
             side: BorderSide(
-              color: comingSoon ? const Color(0xFFEDEFEA) : AuthColors.line,
+              color: comingSoon
+                  ? AuthPalette.of(context).soonLine
+                  : AuthPalette.of(context).line,
             ),
           ),
           child: InkWell(
@@ -160,12 +168,12 @@ class AuthProviderButton extends StatelessWidget {
             onTap: enabled ? onPressed : null,
             child: Center(
               child: busy
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 20,
                       height: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2.2,
-                        color: AuthColors.ink,
+                        color: AuthPalette.of(context).ink,
                       ),
                     )
                   : Padding(
@@ -191,12 +199,12 @@ class AuthProviderButton extends StatelessWidget {
                                   label,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: AuthText.urbanist(
+                                  style: AuthText.of(context).urbanist(
                                     size: 15,
                                     weight: FontWeight.w600,
                                     color: comingSoon
-                                        ? AuthColors.disabledText
-                                        : AuthColors.ink,
+                                        ? AuthPalette.of(context).disabledText
+                                        : AuthPalette.of(context).ink,
                                   ),
                                 ),
                               ),
@@ -207,11 +215,11 @@ class AuthProviderButton extends StatelessWidget {
                               tr.acctComingSoon.toUpperCase(),
                               textKey: ValueKey('auth-provider-soon-$label'),
                               textAlign: TextAlign.center,
-                              style: AuthText.urbanist(
+                              style: AuthText.of(context).urbanist(
                                 size: 9.5,
                                 weight: FontWeight.w800,
                                 letterSpacing: 0.8,
-                                color: const Color(0xFFB07A1A),
+                                color: AuthPalette.of(context).soon,
                               ),
                             ),
                         ],
@@ -233,12 +241,16 @@ class AuthOrDivider extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const Expanded(child: Divider(color: Color(0xFFE4EAE5), height: 1)),
+        Expanded(
+          child: Divider(color: AuthPalette.of(context).divider, height: 1),
+        ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Text(tr.authOr, style: AuthText.small()),
+          child: Text(tr.authOr, style: AuthText.of(context).small()),
         ),
-        const Expanded(child: Divider(color: Color(0xFFE4EAE5), height: 1)),
+        Expanded(
+          child: Divider(color: AuthPalette.of(context).divider, height: 1),
+        ),
       ],
     );
   }
@@ -315,6 +327,7 @@ class _AuthInputShellState extends State<AuthInputShell> {
           border: Border(
             bottom: BorderSide(
               color: authUnderlineColor(
+                context,
                 focused: focused,
                 error: widget.hasError,
               ),
@@ -334,11 +347,15 @@ class _AuthInputShellState extends State<AuthInputShell> {
 }
 
 /// The underline of an input: ink while focused, red on error, grey at rest.
-Color authUnderlineColor({required bool focused, required bool error}) => error
-    ? AuthColors.error
+Color authUnderlineColor(
+  BuildContext context, {
+  required bool focused,
+  required bool error,
+}) => error
+    ? AuthPalette.of(context).error
     : focused
-    ? AuthColors.ink
-    : AuthColors.underline;
+    ? AuthPalette.of(context).ink
+    : AuthPalette.of(context).underline;
 
 /// Keeps only the national part of a number pasted in international form.
 ///
@@ -464,7 +481,7 @@ class AuthPhoneField extends StatelessWidget {
           child: Text(
             current.dialLabel,
             key: const ValueKey('auth-phone-dial'),
-            style: AuthText.input(),
+            style: AuthText.of(context).input(),
           ),
         ),
       ),
@@ -491,16 +508,16 @@ class AuthPhoneField extends StatelessWidget {
             LengthLimitingTextInputFormatter(18),
           ],
           onSubmitted: onSubmitted,
-          style: AuthText.input().copyWith(
+          style: AuthText.of(context).input().copyWith(
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
-          cursorColor: AuthColors.ink,
+          cursorColor: AuthPalette.of(context).ink,
           decoration: InputDecoration(
             isCollapsed: true,
             border: InputBorder.none,
             hintText: phoneHintOf(current),
-            hintStyle: AuthText.input().copyWith(
-              color: const Color(0xFF9AA79F),
+            hintStyle: AuthText.of(context).input().copyWith(
+              color: AuthPalette.of(context).hint,
               fontWeight: FontWeight.w400,
             ),
             semanticCounterText: '',
@@ -552,7 +569,7 @@ class AuthPhoneField extends StatelessWidget {
     final phone = MediaQuery.textScalerOf(context);
     double widthOf(String text) {
       final painter = TextPainter(
-        text: TextSpan(text: text, style: AuthText.input()),
+        text: TextSpan(text: text, style: AuthText.of(context).input()),
         textDirection: TextDirection.ltr,
         textScaler: phone,
         maxLines: 1,
@@ -592,9 +609,12 @@ class _Underlined extends StatelessWidget {
       height: large ? null : 52,
       constraints: large ? const BoxConstraints(minHeight: 52) : null,
       alignment: Alignment.centerLeft,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(
-          bottom: BorderSide(color: AuthColors.underline, width: 1.2),
+          bottom: BorderSide(
+            color: AuthPalette.of(context).underline,
+            width: 1.2,
+          ),
         ),
       ),
       child: child,
@@ -635,10 +655,10 @@ class _CountryButton extends StatelessWidget {
                   CountryFlag(country.iso),
                   if (onTap != null) ...[
                     const SizedBox(width: 6),
-                    const Icon(
+                    Icon(
                       Icons.expand_more_rounded,
                       size: 20,
-                      color: AuthColors.muted,
+                      color: AuthPalette.of(context).muted,
                     ),
                   ],
                 ],
@@ -663,20 +683,20 @@ class AuthNote extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: AuthColors.noteGround,
+        color: AuthPalette.of(context).noteGround,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
         children: [
-          Icon(icon, size: 18, color: AuthColors.ink),
+          Icon(icon, size: 18, color: AuthPalette.of(context).ink),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               text,
-              style: AuthText.urbanist(
+              style: AuthText.of(context).urbanist(
                 size: 12.5,
                 height: 1.4,
-                color: AuthColors.noteText,
+                color: AuthPalette.of(context).noteText,
               ),
             ),
           ),
@@ -701,12 +721,12 @@ class AuthErrorText extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 1),
               child: Icon(
                 Icons.error_outline_rounded,
                 size: 16,
-                color: AuthColors.error,
+                color: AuthPalette.of(context).error,
               ),
             ),
             const SizedBox(width: 6),
@@ -714,10 +734,10 @@ class AuthErrorText extends StatelessWidget {
               child: Text(
                 message,
                 key: const ValueKey('auth-error'),
-                style: AuthText.urbanist(
+                style: AuthText.of(context).urbanist(
                   size: 12.5,
                   height: 1.4,
-                  color: AuthColors.error,
+                  color: AuthPalette.of(context).error,
                 ),
               ),
             ),

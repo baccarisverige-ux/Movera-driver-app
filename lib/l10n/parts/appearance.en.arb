@@ -1,0 +1,14 @@
+{
+  "appearanceAuto": "Auto",
+  "@appearanceAuto": {
+    "description": "Dark mode S1 (owner 2026-12-30): the picker choice for light by day and dark from sunset to sunrise; also the Dark mode row's value. English words are the owner's; fr and sv are a PROPOSAL (Fable 2026-12-30) for the owner."
+  },
+  "appearanceLight": "Light",
+  "@appearanceLight": {
+    "description": "Dark mode S1: the picker choice for always light; also the row's value. fr/sv: PROPOSAL."
+  },
+  "appearanceDark": "Dark",
+  "@appearanceDark": {
+    "description": "Dark mode S1: the picker choice for always dark; also the row's value. fr/sv: PROPOSAL."
+  }
+}

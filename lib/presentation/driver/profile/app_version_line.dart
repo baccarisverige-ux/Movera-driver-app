@@ -29,7 +29,7 @@ class AppVersionLine extends StatelessWidget {
     textAlign: TextAlign.center,
     style: MoveraPageText.style(
       9,
-      color: const Color(0xFFA9AEB8),
+      color: MoveraTokens.of(context).versionLine,
     ).copyWith(height: 1.2),
   );
 }

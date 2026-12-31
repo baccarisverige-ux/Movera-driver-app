@@ -68,10 +68,21 @@ void main() {
   test('General volume at 0 in Sound & voice: no sound', () async {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'movera_driver_settings_section_sound':
-          '{"schemaVersion":1,"values":{"generalVolume":0.0}}',
+          '{"schemaVersion":1,"values":{"generalVolume":0.0,'
+          '"own":["generalVolume"]}}',
     });
     await OnlineSwitchSound.wentOnline();
     expect(alerts, <String>['haptic']);
+  });
+
+  test('CRITICAL C: an old saved 0 (before this version) is not his '
+      'choice: the sound plays', () async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'movera_driver_settings_section_sound':
+          '{"schemaVersion":1,"values":{"generalVolume":0.0}}',
+    });
+    await OnlineSwitchSound.wentOnline();
+    expect(alerts, <String>['haptic', 'sound:${OnlineSwitchSound.online}']);
   });
 
   test('Vibration off: no haptic, sound still plays', () async {

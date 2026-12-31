@@ -21,13 +21,14 @@ class _ScheduledRideCard extends StatelessWidget {
     final row = ScheduledRideStore.serverRow(ride.id);
     final head = MoveraPageText.style(
       18.25,
+      color: MoveraTokens.of(context).text,
       weight: FontWeight.w700,
       line: 22.2,
       spacing: -.42,
     );
     final grey = MoveraPageText.style(
       13.7,
-      color: MoveraPageColors.second,
+      color: MoveraTokens.of(context).textSecond,
       line: 18.9,
     );
     return DecoratedBox(
@@ -42,7 +43,7 @@ class _ScheduledRideCard extends StatelessWidget {
         ],
       ),
       child: Material(
-        color: Colors.white,
+        color: MoveraTokens.of(context).surfaceRaised,
         borderRadius: BorderRadius.circular(12.4),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -101,16 +102,20 @@ class _ScheduledRideCard extends StatelessWidget {
                           for (final address in [ride.pickup, ride.destination])
                             KeepWordsText(
                               address,
-                              style: MoveraPageText.style(14.7, line: 18.9),
+                              style: MoveraPageText.style(
+                                14.7,
+                                color: MoveraTokens.of(context).text,
+                                line: 18.9,
+                              ),
                             ),
                         ],
                       ),
                     ),
                     const SizedBox(height: 4.6),
-                    const Divider(
+                    Divider(
                       height: .98,
                       thickness: .98,
-                      color: Color(0xFFE9EBEF),
+                      color: MoveraTokens.of(context).cancelLine,
                     ),
                     const SizedBox(height: 5.2),
                     Row(
@@ -122,17 +127,17 @@ class _ScheduledRideCard extends StatelessWidget {
                             ride.facts,
                             style: MoveraPageText.style(
                               13.7,
-                              color: MoveraPageColors.notice,
+                              color: MoveraTokens.of(context).notice,
                               line: 18.9,
                             ),
                           ),
                         ),
                         const SizedBox(width: 7.2),
                         if (claiming)
-                          Flexible(flex: 0, child: _matching())
+                          Flexible(flex: 0, child: _matching(context))
                         else
-                          const MoveraStrokeIcon.chevron(
-                            color: MoveraPageColors.ink,
+                          MoveraStrokeIcon.chevron(
+                            color: MoveraTokens.of(context).text,
                           ),
                       ],
                     ),
@@ -146,15 +151,15 @@ class _ScheduledRideCard extends StatelessWidget {
     );
   }
 
-  Widget _matching() => Row(
+  Widget _matching(BuildContext context) => Row(
     key: const ValueKey<String>('scheduled-ride-matching'),
     mainAxisSize: MainAxisSize.min,
     children: [
-      const SizedBox.square(
+      SizedBox.square(
         dimension: 14,
         child: CircularProgressIndicator(
           strokeWidth: 1.8,
-          color: MoveraPageColors.blue,
+          color: MoveraTokens.of(context).brand,
         ),
       ),
       const SizedBox(width: 6),
@@ -163,7 +168,7 @@ class _ScheduledRideCard extends StatelessWidget {
         style: MoveraPageText.style(
           13,
           weight: FontWeight.w600,
-          color: MoveraPageColors.notice,
+          color: MoveraTokens.of(context).notice,
         ),
       ),
     ],
@@ -183,10 +188,10 @@ class _PayInCarLine extends StatelessWidget {
     padding: const EdgeInsets.only(top: 3),
     child: Row(
       children: [
-        const MoveraPageIcon(
+        MoveraPageIcon(
           MoveraIcon.banknote,
           size: 18,
-          color: MoveraPageColors.green,
+          color: MoveraTokens.of(context).success,
         ),
         const SizedBox(width: 6),
         Expanded(
@@ -194,6 +199,7 @@ class _PayInCarLine extends StatelessWidget {
             [tr.bookedPayInCar, ?row.payInCarAmount?.formatted].join(' · '),
             style: MoveraPageText.style(
               13.7,
+              color: MoveraTokens.of(context).text,
               weight: FontWeight.w600,
               line: 18.9,
             ),
@@ -214,7 +220,10 @@ class _RoutePreview extends StatelessWidget {
     key: const ValueKey<String>('scheduled-card-route'),
     height: 94.5,
     child: CustomPaint(
-      painter: _BookedRoutePreviewPainter.of(ride.route),
+      painter: _BookedRoutePreviewPainter.of(
+        ride.route,
+        night: Theme.of(context).brightness == Brightness.dark,
+      ),
       child: airportWayOf(ride.route) == null
           ? null
           : Align(
@@ -239,14 +248,21 @@ class _BookedRoutePreviewPainter extends CustomPainter {
     required this.points,
     required this.pickup,
     required this.dropoff,
+    this.night = false,
   });
 
-  factory _BookedRoutePreviewPainter.of(ReservationRequestPreview? route) =>
-      _BookedRoutePreviewPainter(
-        points: route == null ? const <GeoPoint>[] : bookedRoutePoints(route),
-        pickup: route?.pickup,
-        dropoff: route?.dropoff,
-      );
+  factory _BookedRoutePreviewPainter.of(
+    ReservationRequestPreview? route, {
+    bool night = false,
+  }) => _BookedRoutePreviewPainter(
+    points: route == null ? const <GeoPoint>[] : bookedRoutePoints(route),
+    pickup: route?.pickup,
+    dropoff: route?.dropoff,
+    night: night,
+  );
+
+  /// Dark mode G7: the night map's land, like the real map (G3).
+  final bool night;
 
   /// The stored road line; empty = no line.
   final List<GeoPoint> points;
@@ -255,7 +271,11 @@ class _BookedRoutePreviewPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = MoveraMapPalette.land);
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()
+        ..color = night ? MoveraMapPalette.nightLand : MoveraMapPalette.land,
+    );
     final pickup = this.pickup;
     final dropoff = this.dropoff;
     if (pickup == null || dropoff == null) return;
@@ -312,7 +332,8 @@ class _BookedRoutePreviewPainter extends CustomPainter {
   bool shouldRepaint(covariant _BookedRoutePreviewPainter old) =>
       !listEquals(old.points, points) ||
       old.pickup != pickup ||
-      old.dropoff != dropoff;
+      old.dropoff != dropoff ||
+      old.night != night;
 }
 
 class _ScheduledRide {

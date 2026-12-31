@@ -18,6 +18,7 @@ import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
+import 'package:movera/widgets/movera_auth_colours.dart';
 
 /// Owner decisions of 2026-10-29, driver group 2 items 4, 5 and 6: the
 /// upload guide of one document in the driver's country, from the
@@ -226,7 +227,7 @@ class _UploadGuideScreenState extends State<UploadGuideScreen> {
                     style: MoveraPageText.style(
                       13.4,
                       line: 17.6,
-                      color: MoveraPageColors.second,
+                      color: MoveraTokens.of(context).textSecond,
                     ),
                   ),
                 ),
@@ -245,7 +246,7 @@ class _UploadGuideScreenState extends State<UploadGuideScreen> {
                         ),
                     ].join(' · '),
                     textKey: const ValueKey('guide-status'),
-                    style: _Panel.heading,
+                    style: _Panel.heading(context),
                   ),
                 ],
               ),
@@ -255,7 +256,7 @@ class _UploadGuideScreenState extends State<UploadGuideScreen> {
                   header: true,
                   child: KeepWordsText(
                     tr.guideMustBeVisible,
-                    style: _Panel.heading,
+                    style: _Panel.heading(context),
                   ),
                 ),
                 for (final (i, line) in guide.checklist.indexed)
@@ -271,8 +272,8 @@ class _UploadGuideScreenState extends State<UploadGuideScreen> {
                             'assets/icons/solar/bold/check-circle.svg',
                             width: 19.5,
                             height: 19.5,
-                            colorFilter: const ColorFilter.mode(
-                              MoveraPageColors.green,
+                            colorFilter: ColorFilter.mode(
+                              MoveraTokens.of(context).success,
                               BlendMode.srcIn,
                             ),
                             excludeFromSemantics: true,
@@ -282,7 +283,11 @@ class _UploadGuideScreenState extends State<UploadGuideScreen> {
                         Expanded(
                           child: KeepWordsText(
                             line,
-                            style: MoveraPageText.style(14.7, line: 19.5),
+                            style: MoveraPageText.style(
+                              14.7,
+                              line: 19.5,
+                              color: MoveraTokens.of(context).text,
+                            ),
                           ),
                         ),
                       ],
@@ -296,16 +301,18 @@ class _UploadGuideScreenState extends State<UploadGuideScreen> {
                       style: MoveraPageText.style(
                         13.4,
                         line: 17.6,
-                        color: MoveraPageColors.second,
+                        color: MoveraTokens.of(context).textSecond,
                       ),
                     ),
                   ),
               ],
             ),
             Material(
-              color: Colors.white,
-              shape: const Border.symmetric(
-                horizontal: BorderSide(color: MoveraPageColors.bandLine),
+              color: MoveraTokens.of(context).surfaceRaised,
+              shape: Border.symmetric(
+                horizontal: BorderSide(
+                  color: MoveraTokens.of(context).bandLine,
+                ),
               ),
               child: Theme(
                 data: Theme.of(
@@ -321,11 +328,13 @@ class _UploadGuideScreenState extends State<UploadGuideScreen> {
                     12,
                   ),
                   minTileHeight: 58.65,
-                  iconColor: MoveraPageColors.chevron,
-                  collapsedIconColor: MoveraPageColors.chevron,
+                  iconColor: MoveraTokens.of(context).chevron,
+                  collapsedIconColor: MoveraTokens.of(context).chevron,
                   title: KeepWordsText(
                     tr.guideTipsTitle,
-                    style: MoveraPageText.row,
+                    style: MoveraPageText.row.copyWith(
+                      color: MoveraTokens.of(context).text,
+                    ),
                   ),
                   children: [
                     for (final tip in guide.tips)
@@ -334,19 +343,23 @@ class _UploadGuideScreenState extends State<UploadGuideScreen> {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Padding(
+                            Padding(
                               padding: EdgeInsets.only(top: 7),
                               child: Icon(
                                 Icons.circle,
                                 size: 6,
-                                color: MoveraPageColors.second,
+                                color: MoveraTokens.of(context).textSecond,
                               ),
                             ),
                             const SizedBox(width: 10),
                             Expanded(
                               child: KeepWordsText(
                                 tip,
-                                style: MoveraPageText.style(14.7, line: 19.5),
+                                style: MoveraPageText.style(
+                                  14.7,
+                                  line: 19.5,
+                                  color: MoveraTokens.of(context).text,
+                                ),
                               ),
                             ),
                           ],
@@ -371,11 +384,11 @@ class _UploadGuideScreenState extends State<UploadGuideScreen> {
             ],
             if (_uploading) ...[
               const SizedBox(height: 12),
-              const MoveraInset(
+              MoveraInset(
                 child: LinearProgressIndicator(
                   key: ValueKey('doc-progress'),
-                  color: MoveraPageColors.blue,
-                  backgroundColor: MoveraPageColors.track,
+                  color: MoveraTokens.of(context).brand,
+                  backgroundColor: MoveraTokens.of(context).track,
                   minHeight: 3,
                 ),
               ),
@@ -389,7 +402,9 @@ class _UploadGuideScreenState extends State<UploadGuideScreen> {
                   child: KeepWordsText(
                     tr.guideKeptPhoto,
                     textKey: const ValueKey('guide-kept'),
-                    style: MoveraPageText.notice,
+                    style: MoveraPageText.notice.copyWith(
+                      color: MoveraTokens.of(context).notice,
+                    ),
                   ),
                 ),
               ),
@@ -400,7 +415,7 @@ class _UploadGuideScreenState extends State<UploadGuideScreen> {
                   child: KeepWordsText(
                     _error!,
                     style: MoveraPageText.notice.copyWith(
-                      color: MoveraPageColors.red,
+                      color: MoveraTokens.of(context).danger,
                     ),
                   ),
                 ),
@@ -444,21 +459,22 @@ class _Panel extends StatelessWidget {
   final List<Widget> children;
   final double top;
 
-  static final heading = MoveraPageText.style(
+  static TextStyle heading(BuildContext context) => MoveraPageText.style(
     16,
     weight: FontWeight.w600,
     line: 20.9,
     spacing: -.16,
+    color: MoveraTokens.of(context).text,
   );
 
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 14.3),
     child: DecoratedBox(
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: MoveraTokens.of(context).surfaceRaised,
         border: Border.symmetric(
-          horizontal: BorderSide(color: MoveraPageColors.bandLine),
+          horizontal: BorderSide(color: MoveraTokens.of(context).bandLine),
         ),
       ),
       child: Padding(
@@ -486,16 +502,19 @@ class _CameraBlockedCard extends StatelessWidget {
     key: const ValueKey('guide-camera-blocked'),
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
-      color: const Color(0xFFFFF4E5),
+      color: AuthPalette.of(context).amberGround,
       borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: const Color(0xFFF0D2A6)),
+      border: Border.all(color: AuthPalette.of(context).amberLine),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(tr.guideCameraBlockedTitle, style: AccountStyle.rowTitle()),
+        Text(
+          tr.guideCameraBlockedTitle,
+          style: AccountStyle.of(context).rowTitle(),
+        ),
         const SizedBox(height: 4),
-        Text(tr.guideCameraBlockedBody, style: AccountStyle.body()),
+        Text(tr.guideCameraBlockedBody, style: AccountStyle.of(context).body()),
         const SizedBox(height: 12),
         Row(
           children: [
@@ -537,9 +556,9 @@ class _PickedPreview extends StatelessWidget {
       key: const ValueKey('guide-picked'),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: AccountStyle.field,
+        color: AccountStyle.of(context).field,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AccountStyle.line),
+        border: Border.all(color: AccountStyle.of(context).line),
       ),
       child: Row(
         children: [
@@ -552,14 +571,14 @@ class _PickedPreview extends StatelessWidget {
                   ? Image.memory(
                       file.bytes,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => const Icon(
+                      errorBuilder: (_, _, _) => Icon(
                         Icons.image_outlined,
-                        color: AccountStyle.muted,
+                        color: AccountStyle.of(context).muted,
                       ),
                     )
-                  : const Icon(
+                  : Icon(
                       Icons.insert_drive_file_outlined,
-                      color: AccountStyle.muted,
+                      color: AccountStyle.of(context).muted,
                     ),
             ),
           ),
@@ -567,7 +586,9 @@ class _PickedPreview extends StatelessWidget {
           Expanded(
             child: Text(
               tr.guideSelectedFile(file.fileName),
-              style: AuthText.urbanist(size: 14, weight: FontWeight.w600),
+              style: AuthText.of(
+                context,
+              ).urbanist(size: 14, weight: FontWeight.w600),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),

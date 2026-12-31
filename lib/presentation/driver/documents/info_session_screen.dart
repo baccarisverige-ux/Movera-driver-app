@@ -8,6 +8,7 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/presentation/driver/account/account_style.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:movera/widgets/movera_auth_colours.dart';
 
 /// Owner decisions of 2026-10-29, driver group 2 items 8 and 13 (Sweden
 /// and France): "How to book your info session", the admin's Content
@@ -71,8 +72,8 @@ class _InfoSessionScreenState extends State<InfoSessionScreen> {
             statusWord(tr, 'documentStatus', status) ??
             tr.swDocumentStatusWaitingForMovera;
         return Scaffold(
-          backgroundColor: Colors.white,
-          appBar: AccountStyle.appBar(
+          backgroundColor: AuthPalette.of(context).page,
+          appBar: AccountStyle.of(context).appBar(
             context,
             tr.infoHowToBook,
             onBack: () => maybePopOwned(context),
@@ -88,28 +89,28 @@ class _InfoSessionScreenState extends State<InfoSessionScreen> {
                     statusLabel,
                     key: const ValueKey('info-session-status'),
                     color: status == 'approved'
-                        ? AccountStyle.green
+                        ? AccountStyle.of(context).green
                         : status == 'rejected'
-                        ? AccountStyle.error
-                        : AccountStyle.amber,
+                        ? AccountStyle.of(context).error
+                        : AccountStyle.of(context).amber,
                   ),
                 ),
                 const SizedBox(height: 16),
                 if (status == 'approved')
-                  Text(tr.infoHeld, style: AccountStyle.body())
+                  Text(tr.infoHeld, style: AccountStyle.of(context).body())
                 else ...[
                   if (item != null) ...[
                     Text(
                       item.title,
                       key: const ValueKey('info-session-title'),
-                      style: AccountStyle.title(),
+                      style: AccountStyle.of(context).title(),
                     ),
                     const SizedBox(height: 10),
                   ],
                   Text(
                     text ?? tr.infoNoContent,
                     key: const ValueKey('info-session-text'),
-                    style: AccountStyle.body(),
+                    style: AccountStyle.of(context).body(),
                   ),
                   if (link != null) ...[
                     const SizedBox(height: 18),
@@ -123,7 +124,10 @@ class _InfoSessionScreenState extends State<InfoSessionScreen> {
                     ),
                   ],
                   const SizedBox(height: 18),
-                  Text(tr.infoRequiredBeforeOnline, style: AccountStyle.hint()),
+                  Text(
+                    tr.infoRequiredBeforeOnline,
+                    style: AccountStyle.of(context).hint(),
+                  ),
                 ],
               ],
             ),

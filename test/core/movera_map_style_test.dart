@@ -139,6 +139,10 @@ void main() {
       moveraMapStyleFar,
       moveraMapStyleNear,
       moveraMapStyleClose,
+      // Dark mode G3: the night styles, same budget.
+      moveraNightStyleFar,
+      moveraNightStyleNear,
+      moveraNightStyleClose,
     ]) {
       final serialised = _webStyleString(_rules(style));
       expect(serialised.length, lessThanOrEqualTo(950), reason: serialised);
@@ -348,5 +352,20 @@ void main() {
     const f = MoveraMapStyleBand.far, n = MoveraMapStyleBand.near;
     const c = MoveraMapStyleBand.close;
     expect(seen, [n, n, n, n, c, c, c, n, n, c, f]);
+  });
+
+  test('G3: the night styles hide and show the same classes as by day', () {
+    String shape(String style) => [
+      for (final r in _rules(style))
+        '${r['featureType']}/${r['elementType']}/'
+            '${[for (final s in r['stylers'] as List) (s as Map).keys.join()].join()}',
+    ].join(',');
+    expect(shape(moveraNightStyleFar), shape(moveraMapStyleFar));
+    expect(shape(moveraNightStyleNear), shape(moveraMapStyleNear));
+    expect(shape(moveraNightStyleClose), shape(moveraMapStyleClose));
+    for (final b in MoveraMapStyleBand.values) {
+      expect(b.styleFor(night: false), b.style);
+      expect(b.styleFor(night: true), isNot(b.style));
+    }
   });
 }

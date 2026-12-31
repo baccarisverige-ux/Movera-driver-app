@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/constants/appassets.dart';
-import 'package:movera/constants/appcolors.dart';
 import 'package:movera/constants/appfontweight.dart';
 import 'package:movera/core/admin/trip_rules_admin_config.dart';
 import 'package:movera/core/airport/airport_queue.dart';
@@ -79,7 +79,7 @@ class _AirportQueueCardState extends State<AirportQueueCard> {
       ),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(8),
-        color: AppColor.white,
+        color: MoveraTokens.of(context).surfaceRaised,
         boxShadow: [
           BoxShadow(
             color: const Color(0xff262626).withValues(alpha: 0.12),
@@ -102,14 +102,14 @@ class _AirportQueueCardState extends State<AirportQueueCard> {
                   text: tr.airportQueueTitle,
                   fontSize: 16,
                   fontWeight: fwSemiBold,
-                  color: AppColor.title,
+                  color: MoveraTokens.of(context).legacyTitle,
                 ),
                 4.height,
                 TextWidget(
                   text: tr.airportQueuePlace('${status.position}'),
                   fontSize: 14,
                   fontWeight: fwSemiBold,
-                  color: AppColor.title,
+                  color: MoveraTokens.of(context).legacyTitle,
                 ),
                 4.height,
                 TextWidget(
@@ -119,14 +119,14 @@ class _AirportQueueCardState extends State<AirportQueueCard> {
                   ),
                   fontSize: 12,
                   fontWeight: fwMedium,
-                  color: AppColor.subtitle,
+                  color: MoveraTokens.of(context).legacySubtitle,
                 ),
                 4.height,
                 TextWidget(
                   text: tr.airportQueueHow,
                   fontSize: 12,
                   fontWeight: fwMedium,
-                  color: AppColor.subtitle,
+                  color: MoveraTokens.of(context).legacySubtitle,
                 ),
               ],
             ),

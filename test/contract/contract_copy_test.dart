@@ -65,10 +65,14 @@ void main() {
   // claude/orbit-repair-2026-12-29) = contracts main 0.18.343 (1e90e4f5) +
   // the Support page (0.18.344) + the AI that answers first, called Orbit
   // (0.18.345).
-  test('the copy is contract v0.18.345', () {
+  // SOUND-VOICE (the Fable's order ~20:30 UTC 30 Dec): the copy is the
+  // draft v0.18.346 (movera-contracts #301, c8f6931e final: F1 and the
+  // driverChoiceWins text, contract.json sha256 f7ee819b…): driverSound,
+  // offerSoundStart, DriverPreferences.offerSoundId.
+  test('the copy is contract v0.18.346', () {
     expect(
       File('contracts/contract.json').readAsStringSync(),
-      contains('"version": "0.18.345"'),
+      contains('"version": "0.18.346"'),
     );
   });
 

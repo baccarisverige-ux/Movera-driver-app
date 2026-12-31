@@ -19,7 +19,9 @@ Widget scheduledListTitle(
       : allToday
       ? tr.schedAvailableToday
       : tr.schedAvailable;
-  final style = MoveraPageText.section;
+  final style = MoveraPageText.section.copyWith(
+    color: MoveraTokens.of(context).label,
+  );
   final badge = requests == null ? null : _NewPill(count: requests);
   if (!isLargeText(context)) {
     return Padding(
@@ -77,7 +79,7 @@ class _NewPill extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 7.8),
       decoration: BoxDecoration(
-        color: MoveraPageColors.blue,
+        color: MoveraTokens.of(context).brand,
         borderRadius: BorderRadius.circular(9.1),
       ),
       child: Text(tr.orbNew, style: style),

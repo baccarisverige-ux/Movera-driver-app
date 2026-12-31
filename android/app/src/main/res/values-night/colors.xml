@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark mode (owner 30 Dec): the start screen follows the phone's own
+         dark setting with the app's dark ground 111518. -->
+    <color name="movera_launch_ground">#FF111518</color>
+</resources>

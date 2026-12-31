@@ -127,7 +127,12 @@ class _LegalDocumentScreenState extends State<LegalDocumentScreen> {
           for (final (i, paragraph) in paragraphs.indexed)
             Padding(
               padding: EdgeInsets.only(top: i == 0 ? 0 : 10.8),
-              child: Text(paragraph, style: bandSentence),
+              child: Text(
+                paragraph,
+                style: bandSentenceOf(
+                  context,
+                ).copyWith(color: MoveraTokens.of(context).textSoft),
+              ),
             ),
         ]),
         if (widget.kind == LegalKind.terms) ...[
@@ -139,13 +144,19 @@ class _LegalDocumentScreenState extends State<LegalDocumentScreen> {
                 tr.legalMapDataSources,
                 key: const ValueKey('legal-map-data-sources'),
                 style: MoveraPageText.heading.copyWith(
+                  color: MoveraTokens.of(context).text,
                   fontSize: 16,
                   height: 22 / 16,
                 ),
               ),
             ),
             const SizedBox(height: 4),
-            Text(tr.legalMapDataSourcesBody, style: bandSentence),
+            Text(
+              tr.legalMapDataSourcesBody,
+              style: bandSentenceOf(
+                context,
+              ).copyWith(color: MoveraTokens.of(context).textSoft),
+            ),
           ]),
         ],
       ],

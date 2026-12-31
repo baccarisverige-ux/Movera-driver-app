@@ -17,30 +17,25 @@ import 'package:movera/core/money/money.dart';
 import 'package:movera/core/onboarding/document_upload.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
 import 'package:movera/presentation/driver/documents/document_file_picker.dart';
+import 'package:movera/widgets/movera_auth_colours.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 
-/// The picture's colours.
-abstract final class _C {
-  static const ink = Color(0xFF0B0B0C);
-  static const muted = Color(0xFF6B6B70);
-  static const faint = Color(0xFF8A8A90);
-  static const scale = Color(0xFF9A9AA0);
-  static const tile = Color(0xFFF4F4F6);
-  static const track = Color(0xFFECECEF);
-  static const stepLine = Color(0xFFDADADF);
-  static const done = Color(0xFF1E8E5A);
-  static const error = AuthColors.error;
-}
+/// The picture's colours are the tokens fee* (dark mode G7; light = the
+/// picture). Dark mode S9: the error red reads the auth palette of the
+/// mode (light B3261E as before, dark DC665D), not the static AuthColors.
+Color _errorRed(BuildContext context) => AuthPalette.of(context).error;
 
 TextStyle _t(
+  BuildContext context,
   double size, {
   FontWeight weight = FontWeight.w400,
-  Color color = _C.ink,
+  Color? color,
   double? height,
   double? spacing,
-}) => AuthText.urbanist(
+}) => AuthText.of(context).urbanist(
   size: size,
   weight: weight,
-  color: color,
+  color: color ?? MoveraTokens.of(context).feeInk,
   height: height,
   letterSpacing: spacing,
 );
@@ -161,7 +156,7 @@ class _CleaningFeePageState extends State<CleaningFeePage> {
   Future<void> _addPhoto() async {
     final how = await showModalBottomSheet<String>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: MoveraTokens.of(context).feePage,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
@@ -179,8 +174,11 @@ class _CleaningFeePageState extends State<CleaningFeePage> {
               ])
                 ListTile(
                   key: ValueKey('cleaning-pick-$id'),
-                  leading: Icon(icon, color: _C.ink),
-                  title: Text(label, style: _t(16, weight: FontWeight.w500)),
+                  leading: Icon(icon, color: MoveraTokens.of(context).feeInk),
+                  title: Text(
+                    label,
+                    style: _t(context, 16, weight: FontWeight.w500),
+                  ),
                   onTap: () => Navigator.of(sheet).pop(id),
                 ),
             ],
@@ -297,7 +295,7 @@ class _CleaningFeePageState extends State<CleaningFeePage> {
       body = _form(start);
     }
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: MoveraTokens.of(context).feePage,
       body: SafeArea(child: body),
     );
   }
@@ -305,7 +303,12 @@ class _CleaningFeePageState extends State<CleaningFeePage> {
   Widget _form(CleaningClaimStart start) {
     final late = _tooLate;
     final currency = start.maxAmount.currency;
-    final scale = _t(13, weight: FontWeight.w500, color: _C.scale);
+    final scale = _t(
+      context,
+      13,
+      weight: FontWeight.w500,
+      color: MoveraTokens.of(context).feeScale,
+    );
     // Send sits at the foot of a tall screen, as in the picture; on a small
     // screen or with large text the whole page scrolls. No intrinsic sizes
     // (the photo grid measures its width).
@@ -327,12 +330,22 @@ class _CleaningFeePageState extends State<CleaningFeePage> {
                     const SizedBox(height: 22),
                     Text(
                       tr.cleaningFeeTitle,
-                      style: _t(30, weight: FontWeight.w700, spacing: -0.8),
+                      style: _t(
+                        context,
+                        30,
+                        weight: FontWeight.w700,
+                        spacing: -0.8,
+                      ),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       tr.cleaningFeeIntro,
-                      style: _t(16, color: _C.muted, height: 23 / 16),
+                      style: _t(
+                        context,
+                        16,
+                        color: MoveraTokens.of(context).feeMuted,
+                        height: 23 / 16,
+                      ),
                     ),
                     const SizedBox(height: 26),
                     if (late)
@@ -344,7 +357,7 @@ class _CleaningFeePageState extends State<CleaningFeePage> {
                           null => tr.cleaningFeeLoadFailed,
                         },
                         key: const ValueKey('cleaning-too-late'),
-                        style: _t(16, weight: FontWeight.w500),
+                        style: _t(context, 16, weight: FontWeight.w500),
                       )
                     else ...[
                       _PhotoGrid(
@@ -358,9 +371,10 @@ class _CleaningFeePageState extends State<CleaningFeePage> {
                         Text(
                           tr.guideCameraBlockedTitle,
                           style: _t(
+                            context,
                             14,
                             weight: FontWeight.w500,
-                            color: _C.error,
+                            color: _errorRed(context),
                           ),
                         ),
                       ],
@@ -374,13 +388,17 @@ class _CleaningFeePageState extends State<CleaningFeePage> {
                         maxLines: 4,
                         maxLength: cleaningFeeMaxWords,
                         textCapitalization: TextCapitalization.sentences,
-                        style: _t(16),
+                        style: _t(context, 16),
                         decoration: InputDecoration(
                           labelText: tr.cleaningFeeWordsLabel,
-                          labelStyle: _t(15, color: _C.muted),
+                          labelStyle: _t(
+                            context,
+                            15,
+                            color: MoveraTokens.of(context).feeMuted,
+                          ),
                           counterText: '',
                           filled: true,
-                          fillColor: _C.tile,
+                          fillColor: MoveraTokens.of(context).feeTile,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(16),
                             borderSide: BorderSide.none,
@@ -390,7 +408,12 @@ class _CleaningFeePageState extends State<CleaningFeePage> {
                       const SizedBox(height: 32),
                       Text(
                         tr.cleaningFeeCost,
-                        style: _t(15, weight: FontWeight.w500, color: _C.muted),
+                        style: _t(
+                          context,
+                          15,
+                          weight: FontWeight.w500,
+                          color: MoveraTokens.of(context).feeMuted,
+                        ),
                       ),
                       const SizedBox(height: 4),
                       _Amount(
@@ -428,7 +451,12 @@ class _CleaningFeePageState extends State<CleaningFeePage> {
                     Text(
                       _rideLine,
                       textAlign: TextAlign.center,
-                      style: _t(14, weight: FontWeight.w500, color: _C.faint),
+                      style: _t(
+                        context,
+                        14,
+                        weight: FontWeight.w500,
+                        color: MoveraTokens.of(context).feeFaint,
+                      ),
                     ),
                     if (_error case final error?) ...[
                       const SizedBox(height: 10),
@@ -436,7 +464,12 @@ class _CleaningFeePageState extends State<CleaningFeePage> {
                         error,
                         key: const ValueKey('cleaning-error'),
                         textAlign: TextAlign.center,
-                        style: _t(14, weight: FontWeight.w600, color: _C.error),
+                        style: _t(
+                          context,
+                          14,
+                          weight: FontWeight.w600,
+                          color: _errorRed(context),
+                        ),
                       ),
                     ],
                     if (!late) ...[
@@ -466,7 +499,7 @@ class _Back extends StatelessWidget {
     child: Padding(
       padding: const EdgeInsets.only(top: 10),
       child: Material(
-        color: _C.tile,
+        color: MoveraTokens.of(context).feeTile,
         shape: const CircleBorder(),
         child: InkWell(
           key: const ValueKey('cleaning-back'),
@@ -475,10 +508,14 @@ class _Back extends StatelessWidget {
           child: Semantics(
             button: true,
             label: MaterialLocalizations.of(context).backButtonTooltip,
-            child: const SizedBox(
+            child: SizedBox(
               width: 44,
               height: 44,
-              child: Icon(Icons.arrow_back, size: 22, color: _C.ink),
+              child: Icon(
+                Icons.arrow_back,
+                size: 22,
+                color: MoveraTokens.of(context).feeInk,
+              ),
             ),
           ),
         ),
@@ -511,6 +548,7 @@ class _Amount extends StatelessWidget {
               TextSpan(
                 text: number,
                 style: _t(
+                  context,
                   52,
                   weight: FontWeight.w700,
                   height: 60 / 52,
@@ -519,7 +557,12 @@ class _Amount extends StatelessWidget {
               ),
               TextSpan(
                 text: unit,
-                style: _t(24, weight: FontWeight.w600, color: _C.muted),
+                style: _t(
+                  context,
+                  24,
+                  weight: FontWeight.w600,
+                  color: MoveraTokens.of(context).feeMuted,
+                ),
               ),
             ],
           ),
@@ -551,13 +594,13 @@ class _AmountSlider extends StatelessWidget {
     return SliderTheme(
       data: SliderTheme.of(context).copyWith(
         trackHeight: 6,
-        activeTrackColor: _C.ink,
-        inactiveTrackColor: _C.track,
-        disabledActiveTrackColor: _C.ink,
-        disabledInactiveTrackColor: _C.track,
+        activeTrackColor: MoveraTokens.of(context).feeInk,
+        inactiveTrackColor: MoveraTokens.of(context).feeTrack,
+        disabledActiveTrackColor: MoveraTokens.of(context).feeInk,
+        disabledInactiveTrackColor: MoveraTokens.of(context).feeTrack,
         thumbColor: Colors.white,
         disabledThumbColor: Colors.white,
-        overlayColor: _C.ink.withValues(alpha: 0.06),
+        overlayColor: MoveraTokens.of(context).feeInk.withValues(alpha: 0.06),
         thumbShape: const _Thumb(),
         trackShape: const RoundedRectSliderTrackShape(),
         tickMarkShape: SliderTickMarkShape.noTickMark,
@@ -710,7 +753,7 @@ class _AddTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: _C.tile,
+    color: MoveraTokens.of(context).feeTile,
     borderRadius: BorderRadius.circular(22),
     clipBehavior: Clip.antiAlias,
     child: InkWell(
@@ -724,14 +767,19 @@ class _AddTile extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.add, size: 26, color: _C.ink),
+                Icon(
+                  Icons.add,
+                  size: 26,
+                  color: MoveraTokens.of(context).feeInk,
+                ),
                 const SizedBox(height: 5),
                 Text(
                   tr.cleaningFeeAddPhoto,
                   style: _t(
+                    context,
                     13,
                     weight: FontWeight.w500,
-                    color: const Color(0xFF3A3A3D),
+                    color: MoveraTokens.of(context).feeAddPhoto,
                   ),
                 ),
               ],
@@ -759,7 +807,8 @@ class _PhotoTile extends StatelessWidget {
           photo.picked.bytes,
           fit: BoxFit.cover,
           gaplessPlayback: true,
-          errorBuilder: (_, _, _) => const ColoredBox(color: _C.tile),
+          errorBuilder: (_, _, _) =>
+              ColoredBox(color: MoveraTokens.of(context).feeTile),
         ),
         if (onRemove != null)
           Positioned(
@@ -794,21 +843,21 @@ class _SendButton extends StatelessWidget {
     key: const ValueKey('cleaning-send'),
     onPressed: onPressed,
     style: FilledButton.styleFrom(
-      backgroundColor: _C.ink,
-      foregroundColor: Colors.white,
-      disabledBackgroundColor: const Color(0xFFD9D9DE),
-      disabledForegroundColor: Colors.white,
+      backgroundColor: MoveraTokens.of(context).feeInk,
+      foregroundColor: MoveraTokens.of(context).feeOnInk,
+      disabledBackgroundColor: MoveraTokens.of(context).feeOff,
+      disabledForegroundColor: MoveraTokens.of(context).feeOffText,
       minimumSize: const Size.fromHeight(58),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-      textStyle: _t(17.5, weight: FontWeight.w600),
+      textStyle: _t(context, 17.5, weight: FontWeight.w600),
     ),
     child: sending
-        ? const SizedBox(
+        ? SizedBox(
             width: 22,
             height: 22,
             child: CircularProgressIndicator(
               strokeWidth: 2.5,
-              color: Colors.white,
+              color: MoveraTokens.of(context).feeOnInk,
             ),
           )
         : Text(tr.cleaningFeeSend, textAlign: TextAlign.center),
@@ -845,14 +894,24 @@ class _SentView extends StatelessWidget {
           const SizedBox(height: 22),
           Text(
             tr.cleaningFeeSentTitle,
-            style: _t(15, weight: FontWeight.w500, color: _C.muted),
+            style: _t(
+              context,
+              15,
+              weight: FontWeight.w500,
+              color: MoveraTokens.of(context).feeMuted,
+            ),
           ),
           const SizedBox(height: 8),
           _Amount(claim.amount),
           const SizedBox(height: 8),
           Text(
             rideLine,
-            style: _t(16, color: _C.muted, height: 23 / 16),
+            style: _t(
+              context,
+              16,
+              color: MoveraTokens.of(context).feeMuted,
+              height: 23 / 16,
+            ),
           ),
           const SizedBox(height: 20),
           for (final (i, step) in steps.indexed)
@@ -884,24 +943,27 @@ class _StepRow extends StatelessWidget {
   final _Step step;
   final bool last;
 
-  Widget _mark() {
+  Widget _mark(BuildContext context) {
     final String kind;
     final BoxDecoration look;
     Widget? icon;
     if (step.done) {
       kind = 'done';
-      look = const BoxDecoration(color: _C.done, shape: BoxShape.circle);
+      look = BoxDecoration(
+        color: MoveraTokens.of(context).feeDone,
+        shape: BoxShape.circle,
+      );
       icon = const Icon(Icons.check, size: 14, color: Colors.white);
     } else if (step.refused) {
       kind = 'refused';
-      look = const BoxDecoration(color: _C.error, shape: BoxShape.circle);
+      look = BoxDecoration(color: _errorRed(context), shape: BoxShape.circle);
       icon = const Icon(Icons.close, size: 14, color: Colors.white);
     } else {
       kind = 'open';
       look = BoxDecoration(
-        color: Colors.white,
+        color: MoveraTokens.of(context).feePage,
         shape: BoxShape.circle,
-        border: Border.all(color: _C.ink, width: 2),
+        border: Border.all(color: MoveraTokens.of(context).feeInk, width: 2),
       );
     }
     return Container(
@@ -923,13 +985,15 @@ class _StepRow extends StatelessWidget {
           child: Column(
             children: [
               const SizedBox(height: 8),
-              _mark(),
+              _mark(context),
               if (!last)
-                const Expanded(
+                Expanded(
                   child: Center(
                     child: SizedBox(
                       width: 2,
-                      child: ColoredBox(color: _C.stepLine),
+                      child: ColoredBox(
+                        color: MoveraTokens.of(context).feeStepLine,
+                      ),
                     ),
                   ),
                 ),
@@ -940,7 +1004,10 @@ class _StepRow extends StatelessWidget {
         Expanded(
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Text(step.label, style: _t(15.5, weight: FontWeight.w500)),
+            child: Text(
+              step.label,
+              style: _t(context, 15.5, weight: FontWeight.w500),
+            ),
           ),
         ),
       ],
@@ -952,12 +1019,16 @@ class _Loading extends StatelessWidget {
   const _Loading();
 
   @override
-  Widget build(BuildContext context) => const Column(
+  Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Padding(padding: EdgeInsets.symmetric(horizontal: 20), child: _Back()),
       Expanded(
-        child: Center(child: CircularProgressIndicator(color: _C.ink)),
+        child: Center(
+          child: CircularProgressIndicator(
+            color: MoveraTokens.of(context).feeInk,
+          ),
+        ),
       ),
     ],
   );
@@ -977,7 +1048,7 @@ class _LoadFailed extends StatelessWidget {
       Text(
         tr.cleaningFeeLoadFailed,
         textAlign: TextAlign.center,
-        style: _t(16, weight: FontWeight.w500),
+        style: _t(context, 16, weight: FontWeight.w500),
       ),
       const SizedBox(height: 16),
       Center(

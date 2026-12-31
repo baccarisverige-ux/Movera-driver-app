@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 
 /// Full-width, SafeArea-aware top status/navigation chrome.
 class TripStatusBanner extends StatelessWidget {
@@ -21,12 +22,13 @@ class TripStatusBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const ink = Color(0xFF252E3A);
-    const muted = Color(0xFF7D898F);
+    final k = MoveraTokens.of(context);
+    final ink = k.slateInk;
+    final muted = k.slateMuted;
     final pad = MediaQuery.paddingOf(context);
 
     return Material(
-      color: const Color(0xFFFCFDFC),
+      color: k.bannerGround,
       elevation: 10,
       shadowColor: const Color(0x33172027),
       borderRadius: const BorderRadius.vertical(bottom: Radius.circular(18)),
@@ -70,7 +72,7 @@ class TripStatusBanner extends StatelessWidget {
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: ink,
                       fontSize: 16,
                       fontWeight: FontWeight.w900,
@@ -82,7 +84,7 @@ class TripStatusBanner extends StatelessWidget {
                     subtitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: muted,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,

@@ -343,13 +343,17 @@ class _PreferredAreasScreenState extends State<PreferredAreasScreen> {
           KeepWordsText(
             tr.schedPreferredAreasEmptyTitle,
             textAlign: TextAlign.center,
-            style: MoveraPageText.heading,
+            style: MoveraPageText.heading.copyWith(
+              color: MoveraTokens.of(context).text,
+            ),
           ),
           const SizedBox(height: 6),
           KeepWordsText(
             tr.schedPreferredAreasEmptyBody,
             textAlign: TextAlign.center,
-            style: MoveraPageText.notice,
+            style: MoveraPageText.notice.copyWith(
+              color: MoveraTokens.of(context).notice,
+            ),
           ),
           const SizedBox(height: 20),
           MoveraButton(
@@ -418,31 +422,34 @@ class _PreferredAreasScreenState extends State<PreferredAreasScreen> {
       controller: _query,
       focusNode: _focus,
       onChanged: _onQuery,
-      cursorColor: MoveraPageColors.blue,
-      style: MoveraPageText.style(15),
+      cursorColor: MoveraTokens.of(context).brand,
+      style: MoveraPageText.style(15, color: MoveraTokens.of(context).text),
       textInputAction: TextInputAction.search,
       decoration: InputDecoration(
         isDense: true,
         filled: true,
-        fillColor: Colors.white,
+        fillColor: MoveraTokens.of(context).surfaceRaised,
         contentPadding: const EdgeInsets.symmetric(vertical: 10),
         hintText: tr.schedPreferredAreasSearchHint,
-        hintStyle: MoveraPageText.style(15, color: MoveraPageColors.second),
+        hintStyle: MoveraPageText.style(
+          15,
+          color: MoveraTokens.of(context).textSecond,
+        ),
         prefixIcon: Padding(
           padding: const EdgeInsets.only(left: 15.3, right: 9.5),
           child: SvgPicture.asset(
             'assets/icons/search_thin.svg',
             width: 18,
             height: 18,
-            colorFilter: const ColorFilter.mode(
-              MoveraPageColors.second,
+            colorFilter: ColorFilter.mode(
+              MoveraTokens.of(context).textSecond,
               BlendMode.srcIn,
             ),
           ),
         ),
         prefixIconConstraints: const BoxConstraints(minHeight: 44),
-        enabledBorder: line(MoveraPageColors.whiteButtonLine),
-        focusedBorder: line(MoveraPageColors.blue),
+        enabledBorder: line(MoveraTokens.of(context).whiteButtonLine),
+        focusedBorder: line(MoveraTokens.of(context).brand),
       ),
     );
   }
@@ -472,10 +479,10 @@ class _PreferredAreasScreenState extends State<PreferredAreasScreen> {
     subtitle: place.address.isNotEmpty && place.address != place.name
         ? place.address
         : null,
-    trailing: const MoveraPageIcon(
+    trailing: MoveraPageIcon(
       MoveraIcon.addCircle,
       size: 22,
-      color: MoveraPageColors.blue,
+      color: MoveraTokens.of(context).brand,
     ),
     onTap: () => _pickAddress(place),
   );
@@ -508,8 +515,8 @@ class PreferredAreasButton extends StatelessWidget {
                     width: 39.1,
                     height: 39.1,
                     alignment: Alignment.center,
-                    decoration: const BoxDecoration(
-                      color: MoveraPageColors.body,
+                    decoration: BoxDecoration(
+                      color: MoveraTokens.of(context).surface,
                       shape: BoxShape.circle,
                     ),
                     child: const HouseIcon(size: 22.2),
@@ -527,7 +534,7 @@ class PreferredAreasButton extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 4),
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: MoveraPageColors.ink,
+                          color: MoveraTokens.of(context).text,
                           borderRadius: BorderRadius.circular(9),
                         ),
                         child: Text(

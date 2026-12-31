@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/core/session/driver_session_controller.dart';
 import 'package:movera/l10n/app_localizations.dart';
 
@@ -50,7 +51,6 @@ class DriverOnlineStrip extends StatelessWidget {
   }
 
   static const double onlineExtra = 18;
-  static const Color _dot = Color(0xFF2FBF5B);
 
   /// About where the iOS clock starts on a notched iPhone.
   static const double _clockInset = 24;
@@ -105,7 +105,8 @@ class DriverOnlineStrip extends StatelessWidget {
         builder: (context, _) {
           final online = session.isOnline;
           final strip = ColoredBox(
-            color: Colors.black,
+            // Black in both modes (owner 2026-11-27).
+            color: MoveraTokens.of(context).strip,
             child: SafeArea(
               bottom: false,
               child: online
@@ -145,8 +146,8 @@ class DriverOnlineStrip extends StatelessWidget {
               Container(
                 width: 6,
                 height: 6,
-                decoration: const BoxDecoration(
-                  color: _dot,
+                decoration: BoxDecoration(
+                  color: MoveraTokens.of(context).onlineDot,
                   shape: BoxShape.circle,
                 ),
               ),
@@ -154,8 +155,8 @@ class DriverOnlineStrip extends StatelessWidget {
               Flexible(
                 child: Text(
                   AppLocalizations.of(context).statusStripOnline,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: MoveraTokens.of(context).onStrip,
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                     letterSpacing: 12 * 0.02,

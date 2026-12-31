@@ -1,3 +1,4 @@
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'dart:math' as math;
 
@@ -93,13 +94,15 @@ class MoveraModalSheet extends StatelessWidget {
     super.key,
     required this.child,
     this.heightFactor = 0.78,
-    this.color = const Color(0xFFF7F9F9),
+    this.color,
     this.radius = 26,
   });
 
   final Widget child;
   final double heightFactor;
-  final Color color;
+
+  /// Null: the mode's sheet ground (light F7F9F9, as before).
+  final Color? color;
   final double radius;
 
   @override
@@ -116,7 +119,7 @@ class MoveraModalSheet extends StatelessWidget {
             : surface.height * heightFactor;
 
         return Material(
-          color: color,
+          color: color ?? MoveraTokens.of(context).sheetGround,
           elevation: 0,
           clipBehavior: Clip.antiAlias,
           shape: RoundedRectangleBorder(

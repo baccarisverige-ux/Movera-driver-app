@@ -354,12 +354,12 @@ extension _AcceptRideStateGetters on _AcceptRideState {
   /// the no-show point); null at a stop, where waiting is paid throughout.
   Color get _waitBarColor {
     if (_inIncludedWait) {
-      return _AcceptRideState._ink;
+      return MoveraTokens.of(context).rideSlate;
     }
     if (!_paidStopWait && _waitSeconds >= _noShowWaitSeconds) {
-      return const Color(0xFF9E2B33);
+      return MoveraTokens.of(context).waitRed;
     }
-    return const Color(0xFF146B45);
+    return MoveraTokens.of(context).waitGreen;
   }
 
   String get _slideLabel {

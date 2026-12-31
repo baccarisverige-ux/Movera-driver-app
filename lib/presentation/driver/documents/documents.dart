@@ -11,16 +11,12 @@ import 'package:movera/presentation/driver/documents/virtual_session_sheet.dart'
 import 'package:movera/presentation/driver/documents/upload_guide_screen.dart';
 import 'package:movera/widgets/navigation_transition.dart';
 import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/movera_auth_colours.dart';
 
 enum DocStatus { approved, inReview, needed }
 
 class DriverDocuments extends StatelessWidget {
   const DriverDocuments({super.key});
-
-  static const Color _ink = Color(0xFF111614);
-  static const Color _muted = Color(0xFF7D898F);
-  static const Color _line = Color(0xFFECEEEF);
-  static const Color _green = Color(0xFF1FA463);
 
   // Nothing is uploaded or checked yet, so every document is still needed.
   static List<_Doc> get _driver => [
@@ -59,22 +55,25 @@ class DriverDocuments extends StatelessWidget {
     final approved = all.where((d) => d.status == DocStatus.approved).length;
     final left = all.length - approved;
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AuthPalette.of(context).page,
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        backgroundColor: Colors.white,
+        backgroundColor: AuthPalette.of(context).page,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
           tooltip: tr.back,
           onPressed: () => maybePopOwned(context),
-          icon: const Icon(Icons.arrow_back_rounded, color: _ink),
+          icon: Icon(
+            Icons.arrow_back_rounded,
+            color: AuthPalette.of(context).docsInk,
+          ),
         ),
         centerTitle: true,
         title: Text(
           tr.documents,
           style: TextStyle(
-            color: _ink,
+            color: AuthPalette.of(context).docsInk,
             fontSize: 18,
             fontWeight: FontWeight.w600,
           ),
@@ -91,7 +90,7 @@ class DriverDocuments extends StatelessWidget {
                 Text(
                   tr.drivingInHeader,
                   style: TextStyle(
-                    color: _muted,
+                    color: AuthPalette.of(context).docsMuted,
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.4,
@@ -101,7 +100,7 @@ class DriverDocuments extends StatelessWidget {
                 KeepWordsText(
                   tr.docStockholmTrips,
                   style: TextStyle(
-                    color: _ink,
+                    color: AuthPalette.of(context).docsInk,
                     fontSize: 22,
                     fontWeight: FontWeight.w700,
                     letterSpacing: -0.4,
@@ -110,7 +109,10 @@ class DriverDocuments extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   tr.docEarnAnywhereSweden,
-                  style: TextStyle(color: _muted, fontSize: 14),
+                  style: TextStyle(
+                    color: AuthPalette.of(context).docsMuted,
+                    fontSize: 14,
+                  ),
                 ),
                 const SizedBox(height: 14),
                 // No upload or review service yet: say so instead of
@@ -123,12 +125,16 @@ class DriverDocuments extends StatelessWidget {
                     vertical: 10,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF4F6F6),
+                    color: AuthPalette.of(context).docsTile,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
                     tr.docSampleListNotice,
-                    style: TextStyle(color: _muted, fontSize: 13, height: 1.35),
+                    style: TextStyle(
+                      color: AuthPalette.of(context).docsMuted,
+                      fontSize: 13,
+                      height: 1.35,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -138,8 +144,8 @@ class DriverDocuments extends StatelessWidget {
                       child: KeepWordsText(
                         tr.docApprovedOfTotal(approved, all.length),
                         textKey: const ValueKey<String>('documents-progress'),
-                        style: const TextStyle(
-                          color: _ink,
+                        style: TextStyle(
+                          color: AuthPalette.of(context).docsInk,
                           fontSize: 14.5,
                           fontWeight: FontWeight.w600,
                         ),
@@ -152,8 +158,8 @@ class DriverDocuments extends StatelessWidget {
                       child: KeepWordsText(
                         tr.docLeftCount(left),
                         textAlign: TextAlign.end,
-                        style: const TextStyle(
-                          color: _muted,
+                        style: TextStyle(
+                          color: AuthPalette.of(context).docsMuted,
                           fontSize: 13.5,
                           fontWeight: FontWeight.w500,
                         ),
@@ -167,28 +173,28 @@ class DriverDocuments extends StatelessWidget {
                   child: LinearProgressIndicator(
                     value: approved / all.length,
                     minHeight: 5,
-                    color: _green,
-                    backgroundColor: const Color(0xFFEDEFF0),
+                    color: AuthPalette.of(context).docsGreen,
+                    backgroundColor: AuthPalette.of(context).docsTrack,
                   ),
                 ),
               ],
             ),
           ),
-          _section(tr.driver),
+          _section(context, tr.driver),
           _group(context, _driver),
-          _section(tr.vehicle),
+          _section(context, tr.vehicle),
           _group(context, _vehicle),
         ],
       ),
     );
   }
 
-  Widget _section(String title) => Padding(
+  Widget _section(BuildContext context, String title) => Padding(
     padding: const EdgeInsets.fromLTRB(22, 26, 22, 4),
     child: Text(
       title,
-      style: const TextStyle(
-        color: _ink,
+      style: TextStyle(
+        color: AuthPalette.of(context).docsInk,
         fontSize: 19,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.3,
@@ -196,14 +202,20 @@ class DriverDocuments extends StatelessWidget {
     ),
   );
 
-  Widget _status(DocStatus status) {
+  Widget _status(BuildContext context, DocStatus status) {
     final (color, label) = switch (status) {
-      DocStatus.approved => (_green, tr.swDocumentStatusApproved),
+      DocStatus.approved => (
+        AuthPalette.of(context).docsGreen,
+        tr.swDocumentStatusApproved,
+      ),
       DocStatus.inReview => (
-        const Color(0xFFD08A1E),
+        AuthPalette.of(context).docsAmber,
         tr.swDocumentStatusInReview,
       ),
-      DocStatus.needed => (const Color(0xFFC2453A), tr.swDocumentStatusNeeded),
+      DocStatus.needed => (
+        AuthPalette.of(context).docsRed,
+        tr.swDocumentStatusNeeded,
+      ),
     };
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -260,8 +272,8 @@ class DriverDocuments extends StatelessWidget {
                       children: [
                         KeepWordsText(
                           items[i].title,
-                          style: const TextStyle(
-                            color: _ink,
+                          style: TextStyle(
+                            color: AuthPalette.of(context).docsInk,
                             fontSize: 16,
                             fontWeight: FontWeight.w500,
                           ),
@@ -271,21 +283,21 @@ class DriverDocuments extends StatelessWidget {
                             padding: const EdgeInsets.only(top: 2),
                             child: Text(
                               items[i].note!,
-                              style: const TextStyle(
-                                color: _muted,
+                              style: TextStyle(
+                                color: AuthPalette.of(context).docsMuted,
                                 fontSize: 13,
                                 height: 1.3,
                               ),
                             ),
                           ),
                         const SizedBox(height: 6),
-                        _status(items[i].status),
+                        _status(context, items[i].status),
                       ],
                     ),
                   ),
-                  const Icon(
+                  Icon(
                     Icons.chevron_right_rounded,
-                    color: Color(0xFFB4BBB8),
+                    color: AuthPalette.of(context).docsChevron,
                     size: 22,
                   ),
                 ],
@@ -295,7 +307,10 @@ class DriverDocuments extends StatelessWidget {
           if (i < items.length - 1)
             Padding(
               padding: const EdgeInsets.only(left: 22),
-              child: Container(height: 1, color: _line),
+              child: Container(
+                height: 1,
+                color: AuthPalette.of(context).docsLine,
+              ),
             ),
         ],
       ],

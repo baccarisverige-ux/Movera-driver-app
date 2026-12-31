@@ -7,6 +7,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/widgets/movera_app_theme.dart';
+
+import 'design_pages_harness.dart' show designShotCheck, designThemeMode;
 
 /// The new design's page tests (SPEC-BUILD.md rule 6): a page in 393 x 852
 /// (the approved pictures' size), English, with the app's Inter and the
@@ -48,6 +51,11 @@ Future<GlobalKey> pumpDesignPage(WidgetTester t, Widget page) async {
       key: key,
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
+        // Dark mode G7: off (null) except when test/dark_mode runs these
+        // page tests again (design_pages_harness.dart).
+        theme: designThemeMode == null ? null : moveraLightTheme(),
+        darkTheme: designThemeMode == null ? null : moveraDarkTheme(),
+        themeMode: designThemeMode ?? ThemeMode.system,
         home: Builder(
           builder: (context) => MediaQuery(
             data: MediaQuery.of(context).copyWith(
@@ -67,6 +75,7 @@ Future<GlobalKey> pumpDesignPage(WidgetTester t, Widget page) async {
 
 /// Writes the picture of what [key] shows, at the approved pictures' 1206 px.
 Future<void> designShot(WidgetTester t, GlobalKey key, String name) async {
+  await designShotCheck?.call(t, key, name);
   final dir = designShots;
   if (dir == null) return;
   final render =

@@ -29,6 +29,7 @@ import 'package:movera/presentation/driver/documents/document_line.dart';
 import 'package:movera/widgets/movera_page.dart';
 import 'package:movera/presentation/driver/signup/signup_texts.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
+import 'package:movera/widgets/movera_auth_colours.dart';
 
 /// Documents, live (contract v0.5.3 §14): the person's required documents
 /// ("You"), the company's for a fleet account ("Company") and each car's
@@ -243,7 +244,7 @@ class _LiveDocumentsScreenState extends State<LiveDocumentsScreen>
       body: Stack(
         children: [
           RefreshIndicator(
-            color: MoveraPageColors.blue,
+            color: MoveraTokens.of(context).brand,
             onRefresh: _load,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
@@ -256,7 +257,7 @@ class _LiveDocumentsScreenState extends State<LiveDocumentsScreen>
                     child: KeepWordsText(
                       _error!,
                       style: MoveraPageText.notice.copyWith(
-                        color: MoveraPageColors.red,
+                        color: MoveraTokens.of(context).danger,
                       ),
                     ),
                   ),
@@ -445,15 +446,15 @@ class DocumentCard extends StatelessWidget {
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AuthPalette.of(context).card,
         borderRadius: BorderRadius.circular(16),
       ),
       foregroundDecoration: BoxDecoration(
-        border: Border.all(color: border),
+        border: Border.all(color: AuthPalette.of(context).docCardLine),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Material(
-        color: Colors.white,
+        color: AuthPalette.of(context).card,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -501,55 +502,64 @@ class DocumentRow extends StatelessWidget {
   static const red = Color(0xFFC8372D);
   static const chevron = Color(0xFFB0B0B0);
 
-  static (String, Color) chipOf(String status) => switch (status) {
+  static (String, Color) chipOf(
+    BuildContext context,
+    String status,
+  ) => switch (status) {
     // v0.10.4: contract words (statusWords documentStatus).
-    'approved' => (tr.swDocumentStatusApproved, AccountStyle.green),
-    'in_review' => (tr.swDocumentStatusInReview, AccountStyle.amber),
-    'rejected' => (tr.swDocumentStatusRejected, AccountStyle.error),
-    'expired' => (tr.swDocumentStatusExpired, AccountStyle.error),
-    'expiring' => (tr.swDocumentStatusExpiring, AccountStyle.amber),
+    'approved' => (tr.swDocumentStatusApproved, AccountStyle.of(context).green),
+    'in_review' => (
+      tr.swDocumentStatusInReview,
+      AccountStyle.of(context).amber,
+    ),
+    'rejected' => (tr.swDocumentStatusRejected, AccountStyle.of(context).error),
+    'expired' => (tr.swDocumentStatusExpired, AccountStyle.of(context).error),
+    'expiring' => (tr.swDocumentStatusExpiring, AccountStyle.of(context).amber),
     // v0.17.0 (owner item 8): the info session until Movera marks it.
     'waiting_for_movera' => (
       tr.swDocumentStatusWaitingForMovera,
-      AccountStyle.amber,
+      AccountStyle.of(context).amber,
     ),
     // missing (stored) and needed (required, not uploaded) show "needed".
-    _ => (tr.swDocumentStatusNeeded, AccountStyle.error),
+    _ => (tr.swDocumentStatusNeeded, AccountStyle.of(context).error),
   };
 
   /// The small label's text and dot colours: approved green; in review
   /// and waiting grey; expiring and needed black; rejected and expired red.
-  static (Color, Color) labelColorsOf(String status) => switch (status) {
-    'approved' => (green, green),
-    'in_review' || 'waiting_for_movera' => (grey, greyDot),
-    'rejected' || 'expired' => (red, red),
-    _ => (black, black),
-  };
+  static (Color, Color) labelColorsOf(BuildContext context, String status) {
+    final p = AuthPalette.of(context);
+    return switch (status) {
+      'approved' => (p.docGreen, p.docGreen),
+      'in_review' || 'waiting_for_movera' => (p.docGrey, p.docGreyDot),
+      'rejected' || 'expired' => (p.docRed, p.docRed),
+      _ => (p.docBlack, p.docBlack),
+    };
+  }
 
   @override
   Widget build(BuildContext context) =>
       inCard ? _carded(context) : _plain(context);
 
-  Widget _progress() => Padding(
+  Widget _progress(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: 8),
     child: Row(
       children: [
-        const Expanded(
+        Expanded(
           child: LinearProgressIndicator(
             key: ValueKey('doc-progress'),
-            color: AccountStyle.ink,
+            color: AccountStyle.of(context).ink,
             minHeight: 3,
           ),
         ),
         const SizedBox(width: 10),
-        Text(tr.docUploading, style: AccountStyle.hint()),
+        Text(tr.docUploading, style: AccountStyle.of(context).hint()),
       ],
     ),
   );
 
   Widget _carded(BuildContext context) {
-    final (label, _) = chipOf(status);
-    final (text, dot) = labelColorsOf(status);
+    final (label, _) = chipOf(context, status);
+    final (text, dot) = labelColorsOf(context, status);
     final shown = status == 'missing' ? 'needed' : status;
     final red = status == 'rejected';
     return InkWell(
@@ -566,12 +576,12 @@ class DocumentRow extends StatelessWidget {
                 keepWordsScale(
                       context,
                       title,
-                      _titleStyle,
+                      _titleStyle(context),
                       constraints.maxWidth -
                           (34 + 12 + 6 + 6 + 6 + 12 + 16) -
                           math.min(
                             128,
-                            textWidth(context, label, _statusStyle),
+                            textWidth(context, label, _statusStyle(context)),
                           ),
                     ) !=
                     null;
@@ -593,7 +603,7 @@ class DocumentRow extends StatelessWidget {
                   label,
                   textKey: ValueKey('doc-status-$shown'),
                   textAlign: under ? TextAlign.start : TextAlign.end,
-                  style: _statusStyle.copyWith(color: text),
+                  style: _statusStyle(context).copyWith(color: text),
                 ),
               ),
             ];
@@ -614,8 +624,8 @@ class DocumentRow extends StatelessWidget {
                         icon ?? AppAssets.solarDocumentText,
                         width: 20,
                         height: 20,
-                        colorFilter: const ColorFilter.mode(
-                          black,
+                        colorFilter: ColorFilter.mode(
+                          AuthPalette.of(context).docBlack,
                           BlendMode.srcIn,
                         ),
                       ),
@@ -625,17 +635,19 @@ class DocumentRow extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          KeepWordsText(title, style: _titleStyle),
+                          KeepWordsText(title, style: _titleStyle(context)),
                           if (note != null && note!.isNotEmpty)
                             Padding(
                               padding: const EdgeInsets.only(top: 2),
                               child: KeepWordsText(
                                 note!,
-                                style: AuthText.urbanist(
+                                style: AuthText.of(context).urbanist(
                                   size: 12.5,
                                   height: 1.35,
                                   weight: FontWeight.w400,
-                                  color: red ? DocumentRow.red : grey,
+                                  color: red
+                                      ? AuthPalette.of(context).docRed
+                                      : AuthPalette.of(context).docGrey,
                                 ),
                               ),
                             ),
@@ -659,8 +671,8 @@ class DocumentRow extends StatelessWidget {
                         AppAssets.solarAltArrowRight,
                         width: 16,
                         height: 16,
-                        colorFilter: const ColorFilter.mode(
-                          chevron,
+                        colorFilter: ColorFilter.mode(
+                          AuthPalette.of(context).docChevron,
                           BlendMode.srcIn,
                         ),
                       )
@@ -668,7 +680,7 @@ class DocumentRow extends StatelessWidget {
                       const SizedBox(width: 16),
                   ],
                 ),
-                if (uploading) _progress(),
+                if (uploading) _progress(context),
               ],
             );
           },
@@ -677,25 +689,25 @@ class DocumentRow extends StatelessWidget {
     );
   }
 
-  static final _titleStyle = AuthText.urbanist(
+  static TextStyle _titleStyle(BuildContext context) => AuthText.urbanist(
     size: 15,
     weight: FontWeight.w500,
     height: 1.3,
-    color: black,
+    color: AuthPalette.of(context).docBlack,
   );
-  static final _statusStyle = AuthText.urbanist(
-    size: 12,
-    weight: FontWeight.w500,
-  );
+  static TextStyle _statusStyle(BuildContext context) =>
+      AuthText.of(context).urbanist(size: 12, weight: FontWeight.w500);
 
   Widget _plain(BuildContext context) {
-    final (label, color) = chipOf(status);
+    final (label, color) = chipOf(context, status);
     return InkWell(
       onTap: uploading ? null : onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: AccountStyle.line)),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(color: AccountStyle.of(context).line),
+          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -706,18 +718,18 @@ class DocumentRow extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(title, style: AccountStyle.rowTitle()),
+                      Text(title, style: AccountStyle.of(context).rowTitle()),
                       if (note != null && note!.isNotEmpty)
                         Padding(
                           padding: const EdgeInsets.only(top: 2),
                           child: Text(
                             note!,
-                            style: AuthText.urbanist(
+                            style: AuthText.of(context).urbanist(
                               size: 12.5,
                               height: 1.35,
                               color: status == 'rejected'
-                                  ? AccountStyle.error
-                                  : AccountStyle.muted,
+                                  ? AccountStyle.of(context).error
+                                  : AccountStyle.of(context).muted,
                             ),
                           ),
                         ),
@@ -728,15 +740,15 @@ class DocumentRow extends StatelessWidget {
                 StatusChip(label, color: color),
                 if (onTap != null && !uploading) ...[
                   const SizedBox(width: 4),
-                  const Icon(
+                  Icon(
                     Icons.chevron_right_rounded,
-                    color: AccountStyle.ink,
+                    color: AccountStyle.of(context).ink,
                     size: 22,
                   ),
                 ],
               ],
             ),
-            if (uploading) _progress(),
+            if (uploading) _progress(context),
           ],
         ),
       ),

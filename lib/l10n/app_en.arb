@@ -393,6 +393,18 @@
   "@minVersionUpdate": {
     "description": "v0.18.154 P16c (contract.json#appUpdate.texts.button): opens the store."
   },
+  "appearanceAuto": "Auto",
+  "@appearanceAuto": {
+    "description": "Dark mode S1 (owner 2026-12-30): the picker choice for light by day and dark from sunset to sunrise; also the Dark mode row's value. English words are the owner's; fr and sv are a PROPOSAL (Fable 2026-12-30) for the owner."
+  },
+  "appearanceLight": "Light",
+  "@appearanceLight": {
+    "description": "Dark mode S1: the picker choice for always light; also the row's value. fr/sv: PROPOSAL."
+  },
+  "appearanceDark": "Dark",
+  "@appearanceDark": {
+    "description": "Dark mode S1: the picker choice for always dark; also the row's value. fr/sv: PROPOSAL."
+  },
   "phoneVibratesWhenRequestArrives": "The phone vibrates when a request arrives.",
   "phone": "Phone",
   "phoneVerification": "Phone verification",
@@ -5820,6 +5832,160 @@
   "sellerVatRegisteredFrom": "VAT registered from",
   "@sellerVatRegisteredFrom": {
     "description": "v0.18.226 P1b (contract.json#sellerDetails.texts.vatRegisteredFrom): the fleet owner's Company details screen."
+  },
+  "soundRecommended": "Recommended",
+  "@soundRecommended": {
+    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): the small mark under the volume slider at 70%, the start value. fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundAlwaysPlaySubtitle": "Plays even when the phone is on silent, while the app is open.",
+  "@soundAlwaysPlaySubtitle": {
+    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): subtitle of Always play trip requests (owner Q6: app open). fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundVoiceRowTitle": "Trip voice",
+  "@soundVoiceRowTitle": {
+    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): the row that shows the chosen voice and opens the list of 10 voices. fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundNavigationLower": "Navigation 30% lower",
+  "@soundNavigationLower": {
+    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): switch: the turn voice plays 30% lower than the other voices. fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundNavigationLowerSubtitle": "The turn voice is a little quieter.",
+  "@soundNavigationLowerSubtitle": {
+    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): subtitle of Navigation 30% lower. fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundTripEvents": "Announce trip events",
+  "@soundTripEvents": {
+    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): switch: the voice says new request, rider cancelled, trip started and more. fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundTripEventsSubtitle": "New request, cancel, start, arrival and more.",
+  "@soundTripEventsSubtitle": {
+    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): subtitle of Announce trip events (owner Q4: the 8 events). fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundDeviceIssues": "Announce device issues",
+  "@soundDeviceIssues": {
+    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): switch: the voice says no internet, GPS lost, sound off, low battery. fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundDeviceIssuesSubtitle": "No internet, no GPS, sound off, low battery.",
+  "@soundDeviceIssuesSubtitle": {
+    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): subtitle of Announce device issues (owner Q5: the 4). fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundFlashSubtitle": "The screen blinks white and the phone light flashes when a request arrives.",
+  "@soundFlashSubtitle": {
+    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30): subtitle of Flash for requests (owner Q8 final: soft white blink + torch). fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundBatteryBanner": "Battery {percent}%, charge your phone",
+  "@soundBatteryBanner": {
+    "description": "Sound & voice job, step 0 mockup (owner 2026-12-30 ~16:05): the low battery banner at the top of Home, first at 25 %, again at 15 %. fr/sv: PROPOSAL for the owner's word check.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "soundSaySample": "Hello, this is your Movera trip voice.",
+  "@soundSaySample": {
+    "description": "Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: the sample of Test voice and of each voice's play button. fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundSayNewRequest": "New trip request.",
+  "@soundSayNewRequest": {
+    "description": "Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: trip event: a new request that rings. fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundSayRiderCancelled": "The rider cancelled the trip.",
+  "@soundSayRiderCancelled": {
+    "description": "Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: trip event: rider cancelled. fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundSayRiderOnTheWay": "The rider is on the way.",
+  "@soundSayRiderOnTheWay": {
+    "description": "Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: trip event: rider on the way. fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundSayWaitingStarted": "Waiting time has started.",
+  "@soundSayWaitingStarted": {
+    "description": "Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: trip event: waiting time started. fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundSayTripStarted": "Trip started.",
+  "@soundSayTripStarted": {
+    "description": "Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: trip event: trip started. fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundSayOneMinute": "One minute to the destination.",
+  "@soundSayOneMinute": {
+    "description": "Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: trip event: 1 minute to destination. fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundSayArrived": "You have arrived.",
+  "@soundSayArrived": {
+    "description": "Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: trip event: arrived. fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundSayRouteChanged": "The rider changed the route.",
+  "@soundSayRouteChanged": {
+    "description": "Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: trip event: route changed by the rider. fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundSayNoInternet": "No internet connection.",
+  "@soundSayNoInternet": {
+    "description": "Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: device issue: no internet. fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundSayGpsLost": "GPS signal lost.",
+  "@soundSayGpsLost": {
+    "description": "Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: device issue: GPS lost. fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundSaySoundOff": "The phone sound is off or very low. You may miss requests.",
+  "@soundSaySoundOff": {
+    "description": "Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: device issue: phone sound off or very low. fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundSayBattery": "Battery {percent} percent. Charge your phone.",
+  "@soundSayBattery": {
+    "description": "Sound & voice job, logic (plan 5.6, owner Q4/Q5 2026-12-30): what the trip voice says: device issue: low battery, at 25 % then 15 %. fr/sv: PROPOSAL for the owner's word check.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "soundNoManVoiceHint": "This phone has no man's voice for this language. To add one: Settings › Accessibility › Spoken Content › Voices (iPhone), or Settings › Text-to-speech (Android).",
+  "@soundNoManVoiceHint": {
+    "description": "Sound & voice job (owner V1 ~19:00 UTC 2026-12-30): under the Trip voice switch when the phone has no man's voice for the app language; the voice is then the phone's own, deeper. fr/sv: PROPOSAL for the owner's word check."
+  },
+  "soundSayMeters": "{meters} metres",
+  "@soundSayMeters": {
+    "description": "Sound & voice job (owner V2 a ~19:15 UTC 2026-12-30): the distance as the trip voice SAYS it, the unit in full (the screen keeps \"m\"), e.g. \"Turn right in 600 metres\". fr approved by the owner; sv PROPOSAL.",
+    "placeholders": {
+      "meters": {
+        "type": "String"
+      }
+    }
+  },
+  "soundSayKilometers": "{km} kilometres",
+  "@soundSayKilometers": {
+    "description": "Sound & voice job (owner V2 a): a distance in kilometres as the trip voice says it (the screen keeps \"km\"). fr approved pattern; sv PROPOSAL.",
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "soundSayMessageIntro": "Message from the rider:",
+  "@soundSayMessageIntro": {
+    "description": "Sound & voice job (owner V2 b ~19:15 UTC 2026-12-30): said before a rider message is read aloud, then the message. fr approved by the owner; sv PROPOSAL."
+  },
+  "soundSayRoundaboutExit": "At the roundabout, take exit {exit}",
+  "@soundSayRoundaboutExit": {
+    "description": "Sound & voice job (owner ~19:25 UTC 2026-12-30): the roundabout line as the trip voice SAYS it; en gets \"the\" (the screen banner keeps navRoundaboutTakeExit). fr and sv = the banner's words; sv approved by the owner.",
+    "placeholders": {
+      "exit": {
+        "type": "String"
+      }
+    }
+  },
+  "soundOfferSound": "Offer sound",
+  "@soundOfferSound": {
+    "description": "Sound & voice offer sound picker (owner GO ~19:30 UTC 2026-12-30, mockups 6 + 7): the row in the Volume band and the title of the list of 11 sounds. fr / sv approved by the owner."
+  },
+  "soundPlayOfferSound": "Play {name}",
+  "@soundPlayOfferSound": {
+    "description": "Owner GO ~19:30 UTC 2026-12-30: what a screen reader says for a sound's play button in the offer sound list; name = the sound (Movera, Sonar…, the same in every language).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "staleFixBanner": "Your position is old — open Movera",
   "@staleFixBanner": {

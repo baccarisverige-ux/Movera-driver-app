@@ -106,8 +106,8 @@ extension _AcceptRideNewSheet on _AcceptRideState {
             child: RideLetters(
               child: DecoratedBox(
                 key: const ValueKey<String>('active-ride-panel'),
-                decoration: const BoxDecoration(
-                  color: Colors.white,
+                decoration: BoxDecoration(
+                  color: MoveraTokens.of(context).surfaceRaised,
                   borderRadius: BorderRadius.vertical(
                     top: Radius.circular(RideSheet.corner),
                   ),
@@ -198,7 +198,7 @@ extension _AcceptRideNewSheet on _AcceptRideState {
   );
 
   Widget _sheetBody() => ColoredBox(
-    color: RideSheet.grey,
+    color: MoveraTokens.of(context).greyButton,
     child: PullUpEndGate(
       open: () => _tripMotion.atTop.value,
       covered: _sizes.foot,
@@ -282,8 +282,8 @@ extension _AcceptRideNewSheet on _AcceptRideState {
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: RideSheet.text,
+          style: TextStyle(
+            color: MoveraTokens.of(context).rideText,
             fontSize: 17.5,
             fontWeight: FontWeight.w500,
             height: 26 / 17.5,
@@ -299,7 +299,7 @@ extension _AcceptRideNewSheet on _AcceptRideState {
           textKey: const ValueKey<String>('trip-bar-instruction'),
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: RideSheet.ink,
+            color: MoveraTokens.of(context).rideInk,
             fontSize: size,
             fontWeight: FontWeight.w700,
             height: line / size,
@@ -497,7 +497,7 @@ extension _AcceptRideNewSheet on _AcceptRideState {
   /// Owner FINAL PIN UX 2026-11-29: the chip opens the same code page as
   /// Start trip.
   Widget _pinChip() => Material(
-    color: Colors.white,
+    color: MoveraTokens.of(context).surfaceRaised,
     shape: const StadiumBorder(),
     child: InkWell(
       key: const ValueKey<String>('pin-required-chip'),
@@ -508,17 +508,17 @@ extension _AcceptRideNewSheet on _AcceptRideState {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
+            Icon(
               Icons.lock_outline_rounded,
               size: 16,
-              color: RideSheet.ink,
+              color: MoveraTokens.of(context).rideInk,
             ),
             const SizedBox(width: 6),
             Flexible(
               child: Text(
                 tr.pinRequiredChip,
-                style: const TextStyle(
-                  color: RideSheet.ink,
+                style: TextStyle(
+                  color: MoveraTokens.of(context).rideInk,
                   fontSize: 12.5,
                   fontWeight: FontWeight.w700,
                 ),
@@ -546,8 +546,8 @@ extension _AcceptRideNewSheet on _AcceptRideState {
           first: RideReplies.here,
         );
 
-  static const _contactStyle = TextStyle(
-    color: RideSheet.text,
+  static TextStyle _contactStyle(BuildContext context) => TextStyle(
+    color: MoveraTokens.of(context).rideText,
     fontSize: 16,
     fontWeight: FontWeight.w500,
     height: 22 / 16,
@@ -559,7 +559,7 @@ extension _AcceptRideNewSheet on _AcceptRideState {
   Widget _contactLine() {
     final message = _messageShown;
     final rating = _riderRating;
-    Text title(String text) => Text(text, style: _contactStyle);
+    Text title(String text) => Text(text, style: _contactStyle(context));
     return Padding(
       key: const ValueKey<String>('active-ride-rider-card'),
       padding: const EdgeInsetsDirectional.only(start: 24, end: 12),
@@ -591,7 +591,7 @@ extension _AcceptRideNewSheet on _AcceptRideState {
                                 GuestNameBlock(
                                   guestName: tr.rideSheetContact(_firstName),
                                   holderName: _riderName,
-                                  nameStyle: _contactStyle,
+                                  nameStyle: _contactStyle(context),
                                 )
                               else
                                 title(tr.rideSheetContact(_firstName)),
@@ -656,7 +656,7 @@ extension _AcceptRideNewSheet on _AcceptRideState {
         key: ValueKey<String>(key),
         tooltip: tooltip,
         size: 32,
-        color: Colors.white,
+        color: MoveraTokens.of(context).surfaceRaised,
         onTap: onTap,
         child: icon,
       ),
@@ -870,7 +870,7 @@ extension _AcceptRideNewSheet on _AcceptRideState {
         child: _AcceptRidePanel(this)._mapOverlay(
           child: Container(
             key: const ValueKey<String>('ride-sheet-foot'),
-            color: Colors.white,
+            color: MoveraTokens.of(context).surfaceRaised,
             padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
             alignment: Alignment.topCenter,
             child: Row(

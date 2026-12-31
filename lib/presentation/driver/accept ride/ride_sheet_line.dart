@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/presentation/driver/accept%20ride/ride_sheet_style.dart';
 
@@ -45,8 +46,8 @@ class RideSheetLine extends StatelessWidget {
                     words,
                     key: const ValueKey<String>('ride-sheet-stops'),
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: RideSheet.text,
+                    style: TextStyle(
+                      color: MoveraTokens.of(context).rideText,
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
                       height: 18 / 13,
@@ -71,7 +72,9 @@ class RideSheetLine extends StatelessWidget {
                     ),
                     top: top + 13,
                     height: 4,
-                    child: const CustomPaint(painter: _Dots()),
+                    child: CustomPaint(
+                      painter: _Dots(MoveraTokens.of(context).rideRoute),
+                    ),
                   ),
                   PositionedDirectional(
                     start: places[i] + 2,
@@ -96,16 +99,18 @@ class RideSheetLine extends StatelessWidget {
 }
 
 class _Dots extends CustomPainter {
-  const _Dots();
+  const _Dots(this.colour);
+
+  final Color colour;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final ink = Paint()..color = const Color(0xFFC3CAD2);
+    final ink = Paint()..color = colour;
     for (var x = 2.0; x <= size.width - 2; x += 7.4) {
       canvas.drawCircle(Offset(x, size.height / 2), 1.7, ink);
     }
   }
 
   @override
-  bool shouldRepaint(_Dots old) => false;
+  bool shouldRepaint(_Dots old) => old.colour != colour;
 }

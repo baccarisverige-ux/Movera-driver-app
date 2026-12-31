@@ -35,15 +35,16 @@ class CashBalanceSheet extends StatelessWidget {
   /// Completed cash trips; others are left out.
   final List<TripHistoryRecord> trips;
 
-  static const Color _ink = Color(0xFF1F2933);
-  static const Color _owe = Color(0xFFB4232C);
-  static const Color _due = Color(0xFF1E7A46);
-
-  static Color colorFor(int minorUnits) => minorUnits < 0
-      ? _owe
-      : minorUnits > 0
-      ? _due
-      : _ink;
+  /// Owed red, due green, zero ink (MoveraTokens cashOwe / cashDue /
+  /// detailInk: the same meaning in both modes, 4.5:1 in dark).
+  static Color colorFor(BuildContext context, int minorUnits) {
+    final k = MoveraTokens.of(context);
+    return minorUnits < 0
+        ? k.cashOwe
+        : minorUnits > 0
+        ? k.cashDue
+        : k.detailInk;
+  }
 
   // The new design (wall3 14): the shared sheet, the words under the
   // title, a band of the cash trips, the total and the payout line. Same
@@ -71,7 +72,9 @@ class CashBalanceSheet extends StatelessWidget {
             MoveraInset(
               child: KeepWordsText(
                 tr.cashTripsYourFareMinusCash,
-                style: MoveraPageText.second,
+                style: MoveraPageText.second.copyWith(
+                  color: MoveraTokens.of(context).textSecond,
+                ),
               ),
             ),
             const SizedBox(height: 12),
@@ -83,7 +86,9 @@ class CashBalanceSheet extends StatelessWidget {
             else
               MoveraBand(
                 separator: MoveraSeparator.text,
-                children: [for (final row in rows) _tripRow(row.$1, row.$2)],
+                children: [
+                  for (final row in rows) _tripRow(context, row.$1, row.$2),
+                ],
               ),
             MoveraBand(
               children: [
@@ -97,7 +102,9 @@ class CashBalanceSheet extends StatelessWidget {
                       ? tr.totalMoveraOwesYou
                       : tr.totalBalance,
                   value: isLive ? '—' : CashBalance.signedAll(totals),
-                  valueColor: isLive ? _ink : colorFor(total.minorUnits),
+                  valueColor: isLive
+                      ? MoveraTokens.of(context).detailInk
+                      : colorFor(context, total.minorUnits),
                 ),
               ],
             ),
@@ -106,7 +113,9 @@ class CashBalanceSheet extends StatelessWidget {
               child: KeepWordsText(
                 tr.settledInYourNextPayout2,
                 textAlign: TextAlign.center,
-                style: MoveraPageText.second,
+                style: MoveraPageText.second.copyWith(
+                  color: MoveraTokens.of(context).textSecond,
+                ),
               ),
             ),
           ],
@@ -115,7 +124,11 @@ class CashBalanceSheet extends StatelessWidget {
     );
   }
 
-  Widget _tripRow(TripHistoryRecord trip, CashBalance balance) => MoveraRow(
+  Widget _tripRow(
+    BuildContext context,
+    TripHistoryRecord trip,
+    CashBalance balance,
+  ) => MoveraRow(
     key: ValueKey<String>('cash-balance-trip-${trip.tripId}'),
     icon: MoveraIcon.banknote,
     title: '${trip.pickup} → ${trip.dropoff}',
@@ -136,7 +149,7 @@ class CashBalanceSheet extends StatelessWidget {
       style: MoveraPageText.style(
         15.6,
         weight: FontWeight.w600,
-        color: colorFor(balance.balance.minorUnits),
+        color: colorFor(context, balance.balance.minorUnits),
       ),
     ),
     chevron: false,

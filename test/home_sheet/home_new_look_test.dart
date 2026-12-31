@@ -7,6 +7,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:movera/constants/appassets.dart';
 import 'package:movera/presentation/driver/home/components/driver_sheet_nav.dart';
@@ -311,7 +312,9 @@ void main() {
       final line = tester.widget<RadarSheetOutline>(
         find.byType(RadarSheetOutline),
       );
-      expect(line.color, const Color(0xFFC8CED7));
+      // Null: the mode's sheet edge (dark mode G1), today's in light.
+      expect(line.color, isNull);
+      expect(MoveraTokens.light.sheetEdge, const Color(0xFFC8CED7));
       expect(RadarSheetOutline.edgeLine, .8);
       await open(tester);
       for (final s in shapes()) {

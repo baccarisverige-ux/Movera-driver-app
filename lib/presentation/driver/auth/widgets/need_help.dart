@@ -5,6 +5,7 @@ import 'package:movera/core/support/support_details.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/movera_page.dart';
+import 'package:movera/widgets/movera_auth_colours.dart';
 
 /// A small "Need help?" before sign-in (owner 2026-10-29: "It's not help
 /// page !! It's only written need help ? When clic user can see info").
@@ -41,16 +42,18 @@ class NeedHelpLink extends StatelessWidget {
                 child: KeepWordsText(
                   tr.authHelpComingSoon,
                   textKey: const ValueKey('auth-need-help-soon'),
-                  style: MoveraPageText.second,
+                  style: MoveraPageText.second.copyWith(
+                    color: MoveraTokens.of(context).textSecond,
+                  ),
                 ),
               )
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Divider(
+                  Divider(
                     height: 1,
                     thickness: 1,
-                    color: MoveraPageColors.separator,
+                    color: MoveraTokens.of(context).line,
                   ),
                   MoveraBand(
                     separator: MoveraSeparator.full,
@@ -77,12 +80,18 @@ class NeedHelpLink extends StatelessWidget {
   /// One detail: its name at the left, the detail at the right (it can be
   /// selected and copied). At large text the detail goes under its name.
   static Widget _row(BuildContext context, String label, String value) {
-    final name = KeepWordsText(label, style: MoveraPageText.row);
+    final name = KeepWordsText(
+      label,
+      style: MoveraPageText.row.copyWith(color: MoveraTokens.of(context).text),
+    );
     final large = isLargeText(context);
     final detail = SelectableText(
       value,
       textAlign: large ? TextAlign.start : TextAlign.end,
-      style: MoveraPageText.style(15.64, color: MoveraPageColors.second),
+      style: MoveraPageText.style(
+        15.64,
+        color: MoveraTokens.of(context).textSecond,
+      ),
     );
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 50),
@@ -111,15 +120,15 @@ class NeedHelpLink extends StatelessWidget {
       key: const ValueKey('auth-need-help'),
       onPressed: () => _show(context),
       style: TextButton.styleFrom(
-        foregroundColor: AuthColors.muted,
+        foregroundColor: AuthPalette.of(context).muted,
         minimumSize: const Size(0, 36),
       ),
       child: Text(
         tr.authNeedHelp,
-        style: AuthText.urbanist(
+        style: AuthText.of(context).urbanist(
           size: 13,
           weight: FontWeight.w600,
-          color: AuthColors.muted,
+          color: AuthPalette.of(context).muted,
         ),
       ),
     ),

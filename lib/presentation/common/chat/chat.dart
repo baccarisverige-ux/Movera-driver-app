@@ -12,6 +12,7 @@ import 'package:movera/presentation/common/chat/trip_call.dart';
 import 'package:movera/presentation/common/chat/local_chat_messages.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/movera_page.dart';
+import 'package:movera/widgets/movera_support_colours.dart';
 import 'package:movera/widgets/owned_route_exit.dart';
 
 // Moved to its own file (LT-4) so the app can clear it at sign-out without
@@ -203,7 +204,7 @@ class _ChatState extends State<Chat> {
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(
       SnackBar(
         content: Text(outcome.message!),
-        backgroundColor: const Color(0xFF252E3A),
+        backgroundColor: SupportColours.of(context).chatToast,
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 5),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -215,16 +216,16 @@ class _ChatState extends State<Chat> {
     margin: const EdgeInsets.fromLTRB(15.6, 0, 15.6, 17),
     padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
     decoration: BoxDecoration(
-      color: MoveraPageColors.body,
+      color: SupportColours.of(context).chatTile,
       borderRadius: BorderRadius.circular(13.7),
     ),
     child: Row(
       children: [
-        const ExcludeSemantics(
+        ExcludeSemantics(
           child: Icon(
             Icons.info_outline_rounded,
             size: 18,
-            color: MoveraPageColors.icon,
+            color: MoveraTokens.of(context).icon,
           ),
         ),
         const SizedBox(width: 8),
@@ -233,7 +234,7 @@ class _ChatState extends State<Chat> {
             text,
             style: MoveraPageText.style(
               13,
-              color: MoveraPageColors.notice,
+              color: MoveraTokens.of(context).notice,
               line: 17.6,
             ),
           ),
@@ -360,12 +361,15 @@ class _ChatState extends State<Chat> {
                     vertical: 10,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF252E3A),
+                    color: SupportColours.of(context).chatToast,
                     borderRadius: BorderRadius.circular(13.7),
                   ),
                   child: KeepWordsText(
                     notice,
-                    style: MoveraPageText.style(13, color: Colors.white),
+                    style: MoveraPageText.style(
+                      13,
+                      color: SupportColours.of(context).onChatToast,
+                    ),
                   ),
                 ),
               if (chips)
@@ -380,7 +384,7 @@ class _ChatState extends State<Chat> {
                     style: MoveraPageText.style(
                       13,
                       weight: FontWeight.w500,
-                      color: MoveraPageColors.label,
+                      color: MoveraTokens.of(context).label,
                     ),
                   ),
                 ),

@@ -69,7 +69,9 @@ Widget walletBankRow(String? state) => Builder(
         : KeepWordsText(
             state,
             textKey: const ValueKey<String>('wallet-bank-state'),
-            style: MoveraPageText.second,
+            style: MoveraPageText.second.copyWith(
+              color: MoveraTokens.of(context).textSecond,
+            ),
           ),
     onTap: () => pushSingle(
       context,
@@ -81,12 +83,12 @@ Widget walletBankRow(String? state) => Builder(
 /// "Next payout: Mon 28 Dec 08:00" under the car (job A5, contract v0.18.94
 /// `nextPayoutLocal`, the payout zone's wall clock); null: "No automatic
 /// payout" and why.
-Widget walletNextLine(DateTime? next) {
-  final style = MoveraPageText.style(
-    15,
-    color: MoveraPageColors.notice,
-    line: 20.2,
-  );
+Widget walletNextLine(DateTime? next) =>
+    Builder(builder: (context) => _walletNextLine(context, next));
+
+Widget _walletNextLine(BuildContext context, DateTime? next) {
+  final c = MoveraTokens.of(context);
+  final style = MoveraPageText.style(15, color: c.notice, line: 20.2);
   if (next == null) {
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -99,7 +101,7 @@ Widget walletNextLine(DateTime? next) {
         KeepWordsText(
           tr.payoutDateIsNotAvailable,
           textAlign: TextAlign.center,
-          style: MoveraPageText.second,
+          style: MoveraPageText.second.copyWith(color: c.textSecond),
         ),
       ],
     );
@@ -125,22 +127,31 @@ class WalletHero extends StatelessWidget {
   /// T17: card to the next payout line (APPROVED-driver-wallet-no-car).
   static const double gapUnderCard = 13;
 
-  static Widget amount(String text, {Key? key}) => Text(
-    text,
-    key: key,
-    textAlign: TextAlign.center,
-    style: MoveraPageText.style(
-      19.55,
-      weight: FontWeight.w700,
-      line: 24.1,
-      spacing: -.46,
+  static Widget amount(String text, {Key? key}) => Builder(
+    builder: (context) => Text(
+      text,
+      key: key,
+      textAlign: TextAlign.center,
+      style: MoveraPageText.style(
+        19.55,
+        weight: FontWeight.w700,
+        line: 24.1,
+        spacing: -.46,
+        color: MoveraTokens.of(context).text,
+      ),
     ),
   );
 
-  static Widget note(String text) => KeepWordsText(
-    text,
-    textAlign: TextAlign.center,
-    style: MoveraPageText.style(13.7, line: 18.2),
+  static Widget note(String text) => Builder(
+    builder: (context) => KeepWordsText(
+      text,
+      textAlign: TextAlign.center,
+      style: MoveraPageText.style(
+        13.7,
+        line: 18.2,
+        color: MoveraTokens.of(context).text,
+      ),
+    ),
   );
 
   @override
@@ -161,7 +172,7 @@ class WalletHero extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.fromLTRB(16.3, 12.4, 16.3, 18.9),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: MoveraTokens.of(context).surfaceRaised,
                   borderRadius: BorderRadius.circular(9.1),
                 ),
                 child: Column(
@@ -451,7 +462,9 @@ class _LiveWalletState extends State<_LiveWallet> {
           : due
           ? balance.moveraOwesYou.formatted
           : null,
-      amountColor: owes ? MoveraPageColors.red : MoveraPageColors.green,
+      amountColor: owes
+          ? MoveraTokens.of(context).moneyMinus
+          : MoveraTokens.of(context).moneyPlus,
       // What he owes opens Pay Movera (the amount, the reference and, when
       // his country asks monthly, the payment link).
       onTap: owes
@@ -508,8 +521,8 @@ class _LiveWalletState extends State<_LiveWallet> {
               ? '+${credit.formatted}'
               : credit.formatted,
           amountColor: credit.minorUnits > 0
-              ? MoveraPageColors.green
-              : MoveraPageColors.red,
+              ? MoveraTokens.of(context).moneyPlus
+              : MoveraTokens.of(context).moneyMinus,
         ),
     ];
   }
@@ -560,9 +573,9 @@ class _LiveWalletState extends State<_LiveWallet> {
           ),
           title: payoutRowRange(payout),
           icon: payout.paid ? MoveraIcon.checkCircle : MoveraIcon.clockCircle,
-          subtitle: payoutRowStatus(payout).$1,
+          subtitle: payoutRowStatus(payout, MoveraTokens.of(context)).$1,
           subtitleKey: const ValueKey<String>('wallet-week-status'),
-          subtitleColor: payoutRowStatus(payout).$2,
+          subtitleColor: payoutRowStatus(payout, MoveraTokens.of(context)).$2,
           amount: payoutRowAmount(payout),
           amountKey: const ValueKey<String>('wallet-week-payout'),
           below: payout.breakdown == null && payout.summary != null

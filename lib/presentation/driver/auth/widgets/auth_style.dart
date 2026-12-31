@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_auth_colours.dart';
 
 /// Colours and type of the sign-in flow, the rider app's "ink and green"
 /// (owner round 3): black text and buttons on white and the cool pale
@@ -38,6 +39,11 @@ abstract final class AuthColors {
 /// same face the rider sign-in uses and the radar orb's labels.
 abstract final class AuthText {
   static const fontFamily = 'Urbanist';
+
+  /// The same styles in the colours of the theme around [context] (dark
+  /// mode G6); the static ones below stay light (used outside sign-in too).
+  static AuthTextIn of(BuildContext context) =>
+      AuthTextIn(AuthPalette.of(context));
 
   /// Urbanist in [weight] and [size]; the base of every style below.
   static TextStyle urbanist({
@@ -87,4 +93,54 @@ abstract final class AuthText {
     Color color = AuthColors.ink,
     double? height,
   }) => urbanist(size: size, weight: weight, color: color, height: height);
+}
+
+/// [AuthText]'s styles in [p]'s colours (see [AuthText.of]).
+class AuthTextIn {
+  const AuthTextIn(this.p);
+
+  final AuthPalette p;
+
+  TextStyle urbanist({
+    double? size,
+    FontWeight weight = FontWeight.w500,
+    Color? color,
+    double? height,
+    double? letterSpacing,
+    List<FontFeature>? fontFeatures,
+  }) => AuthText.urbanist(
+    size: size,
+    weight: weight,
+    color: color ?? p.ink,
+    height: height,
+    letterSpacing: letterSpacing,
+    fontFeatures: fontFeatures,
+  );
+
+  TextStyle headline(double size) =>
+      AuthText.headline(size).copyWith(color: p.ink);
+
+  TextStyle lede() => AuthText.lede().copyWith(color: p.muted);
+
+  TextStyle cardTitle() => AuthText.cardTitle().copyWith(color: p.ink);
+
+  TextStyle cardSub() => AuthText.cardSub().copyWith(color: p.muted);
+
+  TextStyle label() => AuthText.label().copyWith(color: p.ink);
+
+  TextStyle input() => AuthText.input().copyWith(color: p.ink);
+
+  TextStyle small() => AuthText.small().copyWith(color: p.faint);
+
+  TextStyle body({
+    double size = 14,
+    FontWeight weight = FontWeight.w500,
+    Color? color,
+    double? height,
+  }) => AuthText.body(
+    size: size,
+    weight: weight,
+    color: color ?? p.ink,
+    height: height,
+  );
 }

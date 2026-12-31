@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_support_colours.dart';
 import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/history/driver_trip_details.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
@@ -674,7 +675,8 @@ class _SupportConversationState extends State<SupportConversation>
 class MoveraSenderLine extends StatelessWidget {
   const MoveraSenderLine({super.key});
 
-  static const Color green = Color(0xFF1C6B45);
+  /// Dark mode G5: SupportColours.moveraMark (light 1C6B45 as before).
+  static Color get green => SupportColours.light.moveraMark;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -685,14 +687,14 @@ class MoveraSenderLine extends StatelessWidget {
         width: 18,
         height: 18,
         alignment: Alignment.center,
-        decoration: const BoxDecoration(
-          color: Color(0xFFEAF5EF),
+        decoration: BoxDecoration(
+          color: SupportColours.of(context).moveraMarkGround,
           shape: BoxShape.circle,
         ),
-        child: const Text(
+        child: Text(
           'M',
           style: TextStyle(
-            color: green,
+            color: SupportColours.of(context).moveraMark,
             fontSize: 11,
             fontWeight: FontWeight.w900,
           ),
@@ -717,8 +719,8 @@ class MoveraClosedLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     key: const ValueKey<String>('live-ticket-closed-by-movera'),
-    decoration: const BoxDecoration(
-      color: Colors.white,
+    decoration: BoxDecoration(
+      color: SupportColours.of(context).panel,
       boxShadow: SupportLook.footShadow,
     ),
     child: SafeArea(
@@ -734,7 +736,7 @@ class MoveraClosedLine extends StatelessWidget {
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: SupportLook.field,
+                  color: SupportColours.of(context).field,
                   borderRadius: BorderRadius.circular(15.3),
                 ),
                 child: SelectableText(unsent),
@@ -742,7 +744,11 @@ class MoveraClosedLine extends StatelessWidget {
             Text(
               tr.supportClosedByMovera,
               textAlign: TextAlign.center,
-              style: SupportLook.text(13, line: 18, color: SupportLook.meta),
+              style: SupportLook.text(
+                13,
+                line: 18,
+                color: SupportColours.of(context).meta,
+              ),
             ),
           ],
         ),

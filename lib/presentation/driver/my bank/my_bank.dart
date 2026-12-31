@@ -36,10 +36,10 @@ class MyBank extends StatelessWidget {
                   TopToBottomTransition(const AddNewAccount()),
                 );
               },
-              icon: const Icon(
+              icon: Icon(
                 Icons.add_rounded,
                 size: 25,
-                color: MoveraPageColors.ink,
+                color: MoveraTokens.of(context).text,
               ),
             ),
       // Not a list: with large text the card is taller than the screen, and a

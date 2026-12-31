@@ -467,7 +467,12 @@ class _SignupInfoScreenState extends State<SignupInfoScreen> {
       action: Center(
         child: Padding(
           padding: const EdgeInsets.only(right: 16),
-          child: Text(st('step1'), style: MoveraPageText.value),
+          child: Text(
+            st('step1'),
+            style: MoveraPageText.value.copyWith(
+              color: MoveraTokens.of(context).textSecond,
+            ),
+          ),
         ),
       ),
       children: [
@@ -583,7 +588,10 @@ class _SignupInfoScreenState extends State<SignupInfoScreen> {
             child: Text(
               _formError!,
               key: const ValueKey('signup-info-error'),
-              style: MoveraPageText.style(13.7, color: MoveraPageColors.red),
+              style: MoveraPageText.style(
+                13.7,
+                color: MoveraTokens.of(context).danger,
+              ),
             ),
           ),
         MoveraButtons([

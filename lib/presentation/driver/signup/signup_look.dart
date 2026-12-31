@@ -53,11 +53,11 @@ class SignupFieldPair extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           left,
-          const Divider(
+          Divider(
             height: 1,
             thickness: .98,
             indent: 15.64,
-            color: MoveraPageColors.separator,
+            color: MoveraTokens.of(context).line,
           ),
           right,
         ],
@@ -68,10 +68,10 @@ class SignupFieldPair extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(flex: leftFlex, child: left),
-          const VerticalDivider(
+          VerticalDivider(
             width: 1,
             thickness: .98,
-            color: MoveraPageColors.separator,
+            color: MoveraTokens.of(context).line,
           ),
           Expanded(child: right),
         ],

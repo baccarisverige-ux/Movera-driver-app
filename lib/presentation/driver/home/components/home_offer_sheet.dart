@@ -4,6 +4,7 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/presentation/driver/home/components/home_quick_pages.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:movera/constants/appassets.dart';
@@ -11,12 +12,6 @@ import 'package:movera/widgets/offer_badges.dart';
 import 'package:movera/widgets/offer_route_marks.dart';
 import 'package:pointer_interceptor/pointer_interceptor.dart';
 import 'package:movera/core/geo/driver_distance.dart';
-
-const Color _ink = Color(0xFF111518);
-const Color _text = Color(0xFF5D646C);
-const Color _label = Color(0xFF8A9399);
-const Color _hairline = Color(0xFFEEF0F2);
-const Color _softFill = Color(0xFFF1F2F4);
 
 /// The request sheet on Home, shared by the reservation request and the
 /// Exclusive offer (design A): the Home sheet rises to about 40 % of the
@@ -348,9 +343,9 @@ class _HomeOfferSheetState extends State<HomeOfferSheet>
         behavior: HitTestBehavior.opaque,
         child: DecoratedBox(
           key: widget.sheetKey,
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          decoration: BoxDecoration(
+            color: MoveraTokens.of(context).surfaceRaised,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
             boxShadow: [
               BoxShadow(
                 color: Color(0x1A000000),
@@ -471,15 +466,15 @@ class ReservationCloseArrow extends StatelessWidget {
         onTap: onTap,
         child: SizedBox.square(
           dimension: hitSize,
-          child: Center(child: _mark()),
+          child: Center(child: _mark(context)),
         ),
       ),
     );
   }
 
-  Widget _mark() {
+  Widget _mark(BuildContext context) {
     return Material(
-      color: _softFill,
+      color: MoveraTokens.of(context).offerSoft,
       shape: const CircleBorder(),
       child: InkWell(
         customBorder: const CircleBorder(),
@@ -493,7 +488,9 @@ class ReservationCloseArrow extends StatelessWidget {
               width: 16,
               height: 16,
               colorFilter: ColorFilter.mode(
-                onTap == null ? const Color(0xFFA2AAB0) : _ink,
+                onTap == null
+                    ? MoveraTokens.of(context).offerOff
+                    : MoveraTokens.of(context).offerInk,
                 BlendMode.srcIn,
               ),
             ),
@@ -599,7 +596,7 @@ class OfferSheetBody extends StatelessWidget {
       // White and opaque to touches, like the sheet it sits on.
       child: ColoredBox(
         key: bodyKey ?? ValueKey<String>('$keyPrefix-popup'),
-        color: Colors.white,
+        color: MoveraTokens.of(context).surfaceRaised,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 22),
           child: Column(
@@ -616,7 +613,7 @@ class OfferSheetBody extends StatelessWidget {
                         spacing: 6,
                         runSpacing: 6,
                         crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [_categoryChip(), ...chips],
+                        children: [_categoryChip(context), ...chips],
                       ),
                     ),
                     if (count > 1) ...[
@@ -625,8 +622,8 @@ class OfferSheetBody extends StatelessWidget {
                         tr.positionOfCount(position, count),
                         key: ValueKey<String>('$keyPrefix-count'),
                         maxLines: 1,
-                        style: const TextStyle(
-                          color: _label,
+                        style: TextStyle(
+                          color: MoveraTokens.of(context).offerLabel,
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
                         ),
@@ -656,8 +653,8 @@ class OfferSheetBody extends StatelessWidget {
                                 children: [
                                   TextSpan(
                                     text: fareWhole,
-                                    style: const TextStyle(
-                                      color: _ink,
+                                    style: TextStyle(
+                                      color: MoveraTokens.of(context).offerInk,
                                       fontSize: 34,
                                       height: 1.1,
                                       fontWeight: FontWeight.w800,
@@ -666,8 +663,10 @@ class OfferSheetBody extends StatelessWidget {
                                   ),
                                   TextSpan(
                                     text: fareRest,
-                                    style: const TextStyle(
-                                      color: _label,
+                                    style: TextStyle(
+                                      color: MoveraTokens.of(
+                                        context,
+                                      ).offerLabel,
                                       fontSize: 18,
                                       fontWeight: FontWeight.w700,
                                     ),
@@ -684,8 +683,8 @@ class OfferSheetBody extends StatelessWidget {
                                 trip,
                                 key: ValueKey<String>('$keyPrefix-trip'),
                                 maxLines: 1,
-                                style: const TextStyle(
-                                  color: _text,
+                                style: TextStyle(
+                                  color: MoveraTokens.of(context).offerSub,
                                   fontSize: 14,
                                 ),
                               ),
@@ -706,21 +705,28 @@ class OfferSheetBody extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 8),
-              const Divider(height: 1, thickness: 1, color: _hairline),
+              Divider(
+                height: 1,
+                thickness: 1,
+                color: MoveraTokens.of(context).offerHairline,
+              ),
               const SizedBox(height: 10),
-              _heldAt2(context, _place(pickup, '$keyPrefix-pickup')),
+              _heldAt2(context, _place(context, pickup, '$keyPrefix-pickup')),
               if (stops case final stops?)
                 Padding(
                   padding: const EdgeInsets.only(left: 22, bottom: 2),
                   child: Text(
                     stops,
                     key: ValueKey<String>('$keyPrefix-stops'),
-                    style: const TextStyle(color: _label, fontSize: 12.5),
+                    style: TextStyle(
+                      color: MoveraTokens.of(context).offerLabel,
+                      fontSize: 12.5,
+                    ),
                   ),
                 ),
-              _heldAt2(context, _place(dropoff, '$keyPrefix-dropoff')),
+              _heldAt2(context, _place(context, dropoff, '$keyPrefix-dropoff')),
               const SizedBox(height: 12),
-              _pill(),
+              _pill(context),
             ],
           ),
         ),
@@ -750,11 +756,11 @@ class OfferSheetBody extends StatelessWidget {
         )
       : child;
 
-  Widget _categoryChip() {
+  Widget _categoryChip(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: _ink,
+        color: MoveraTokens.of(context).offerInk,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Text(
@@ -771,7 +777,7 @@ class OfferSheetBody extends StatelessWidget {
     );
   }
 
-  Widget _place(OfferSheetStop stop, String key) {
+  Widget _place(BuildContext context, OfferSheetStop stop, String key) {
     final trailing = stop.trailing;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
@@ -792,7 +798,10 @@ class OfferSheetBody extends StatelessWidget {
               stop.place,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: _ink, fontSize: 15),
+              style: TextStyle(
+                color: MoveraTokens.of(context).offerInk,
+                fontSize: 15,
+              ),
             ),
           ),
           if (trailing != null) ...[
@@ -801,8 +810,8 @@ class OfferSheetBody extends StatelessWidget {
               trailing,
               key: ValueKey<String>('$key-trailing'),
               maxLines: 1,
-              style: const TextStyle(
-                color: _ink,
+              style: TextStyle(
+                color: MoveraTokens.of(context).offerInk,
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
               ),
@@ -814,7 +823,7 @@ class OfferSheetBody extends StatelessWidget {
   }
 
   /// A light grey pill; only shows, never taps.
-  Widget _pill() {
+  Widget _pill(BuildContext context) {
     final key = '$keyPrefix-$pillKey';
     return Semantics(
       label: pillSemantics ?? pillLabel,
@@ -823,7 +832,7 @@ class OfferSheetBody extends StatelessWidget {
         key: ValueKey<String>(key),
         height: 50,
         decoration: BoxDecoration(
-          color: _softFill,
+          color: MoveraTokens.of(context).offerSoft,
           borderRadius: BorderRadius.circular(16),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -835,7 +844,10 @@ class OfferSheetBody extends StatelessWidget {
               key: ValueKey<String>('$key-icon'),
               width: 18,
               height: 18,
-              colorFilter: const ColorFilter.mode(_ink, BlendMode.srcIn),
+              colorFilter: ColorFilter.mode(
+                MoveraTokens.of(context).offerInk,
+                BlendMode.srcIn,
+              ),
             ),
             const SizedBox(width: 8),
             // Shrinks to fit rather than cutting the end off: the end is
@@ -847,8 +859,8 @@ class OfferSheetBody extends StatelessWidget {
                   pillLabel,
                   key: ValueKey<String>('$key-text'),
                   maxLines: 1,
-                  style: const TextStyle(
-                    color: _ink,
+                  style: TextStyle(
+                    color: MoveraTokens.of(context).offerInk,
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
                   ),
@@ -892,7 +904,7 @@ class OfferStopMark extends StatelessWidget {
         width: 10,
         height: 10,
         decoration: BoxDecoration(
-          color: _ink,
+          color: MoveraTokens.of(context).offerInk,
           borderRadius: BorderRadius.circular(2),
         ),
       );
@@ -909,7 +921,10 @@ class OfferStopMark extends StatelessWidget {
             color: OfferRouteMarks.green.withValues(alpha: 0.33),
             spreadRadius: 4,
           ),
-          const BoxShadow(color: Colors.white, spreadRadius: 3),
+          BoxShadow(
+            color: MoveraTokens.of(context).surfaceRaised,
+            spreadRadius: 3,
+          ),
         ],
       ),
     );

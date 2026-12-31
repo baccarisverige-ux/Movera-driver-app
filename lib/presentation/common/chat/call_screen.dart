@@ -8,27 +8,19 @@ import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/sound/app_tones.dart';
 import 'package:movera/presentation/driver/accept%20ride/ride_sheet_style.dart'
     show RideLetters;
+import 'package:movera/widgets/movera_support_colours.dart';
 
 /// The look of the rider app's call page (owner 2026-12-25), only here.
+/// Its colours are in [SupportColours] (call*), by brightness.
 abstract final class _Look {
-  static const ink = Color(0xFF1B1C20);
-  static const words = Color(0xFF5C656C);
-
-  /// A round button on white; [ink] when it is on.
-  static const button = Color(0xFFF1F2F7);
-  static const offWords = Color(0xFF9AA1AD);
-  static const red = Color(0xFFD93A2F);
-  static const callRed = Color(0xFFE8493F);
-  static const answer = Color(0xFF2E7D32);
-
   /// The very light blue behind the phone's own bar ([inset] high) and a
-  /// little below it; the page is white from there.
-  static LinearGradient top(double inset, double height) {
+  /// little below it; the page is [SupportColours.callPage] from there.
+  static LinearGradient top(SupportColours c, double inset, double height) {
     final full = inset > 9 ? inset - 9 : 0.0;
     return LinearGradient(
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
-      colors: const [Color(0xFFF4F9FF), Colors.white],
+      colors: [c.callTop, c.callPage],
       stops: [full / height, (inset + 56) / height],
     );
   }
@@ -51,8 +43,9 @@ class TripCallScreen extends StatefulWidget {
 
   final TripCallSession session;
 
-  /// A button that can no longer be used (the call is over or failed).
-  static const Color disabledColor = Color(0xFFE9ECF2);
+  /// A button that can no longer be used (the call is over or failed), in
+  /// the light look; the page reads [SupportColours.callDisabled].
+  static Color get disabledColor => SupportColours.light.callDisabled;
 
   /// The rider's first name, when known.
   final String? name;
@@ -166,16 +159,36 @@ class _TripCallScreenState extends State<TripCallScreen> {
     required IconData icon,
     required String label,
     required VoidCallback? onTap,
-    Color color = _Look.button,
-    Color mark = _Look.ink,
+    Color? color,
+    Color? mark,
+    bool on = false,
+  }) => _roundIn(
+    SupportColours.of(context),
+    key: key,
+    icon: icon,
+    label: label,
+    onTap: onTap,
+    color: color,
+    mark: mark,
+    on: on,
+  );
+
+  Widget _roundIn(
+    SupportColours c, {
+    required Key key,
+    required IconData icon,
+    required String label,
+    required VoidCallback? onTap,
+    Color? color,
+    Color? mark,
     bool on = false,
   }) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
       Material(
         color: onTap == null
-            ? TripCallScreen.disabledColor
-            : (on ? _Look.ink : color),
+            ? c.callDisabled
+            : (on ? c.callInk : color ?? c.callButton),
         shape: const CircleBorder(),
         child: IconButton(
           key: key,
@@ -184,7 +197,9 @@ class _TripCallScreenState extends State<TripCallScreen> {
           tooltip: label,
           icon: Icon(
             icon,
-            color: onTap == null ? _Look.offWords : (on ? Colors.white : mark),
+            color: onTap == null
+                ? c.callOffWords
+                : (on ? c.onCallInk : mark ?? c.callInk),
           ),
           onPressed: onTap,
         ),
@@ -193,7 +208,7 @@ class _TripCallScreenState extends State<TripCallScreen> {
       Text(
         label,
         style: TextStyle(
-          color: onTap == null ? _Look.offWords : _Look.words,
+          color: onTap == null ? c.callOffWords : c.callWords,
           fontSize: 13,
         ),
       ),
@@ -208,16 +223,16 @@ class _TripCallScreenState extends State<TripCallScreen> {
               key: const ValueKey<String>('call-decline'),
               icon: Icons.call_end,
               label: tr.callDecline,
-              color: _Look.callRed,
-              mark: Colors.white,
+              color: SupportColours.of(context).callEnd,
+              mark: SupportColours.of(context).onCallColour,
               onTap: _s.decline,
             ),
             _round(
               key: const ValueKey<String>('call-answer'),
               icon: Icons.call,
               label: tr.callAnswer,
-              color: _Look.answer,
-              mark: Colors.white,
+              color: SupportColours.of(context).callAnswer,
+              mark: SupportColours.of(context).onCallColour,
               onTap: _s.answer,
             ),
           ]
@@ -233,8 +248,8 @@ class _TripCallScreenState extends State<TripCallScreen> {
               key: const ValueKey<String>('call-end'),
               icon: Icons.call_end,
               label: tr.callEnd,
-              color: _Look.callRed,
-              mark: Colors.white,
+              color: SupportColours.of(context).callEnd,
+              mark: SupportColours.of(context).onCallColour,
               onTap: _s.over ? null : _hangUpAndLeave,
             ),
             _round(
@@ -260,17 +275,18 @@ class _TripCallScreenState extends State<TripCallScreen> {
   Widget build(BuildContext context) {
     final name = widget.name ?? widget.nameOf?.call();
     final screen = MediaQuery.sizeOf(context).height;
+    final c = SupportColours.of(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      // Dark clock and icons on the light page.
-      value: SystemUiOverlayStyle.dark.copyWith(
-        statusBarColor: Colors.transparent,
-      ),
+      // Dark clock and icons on the light page, light ones on the dark page.
+      value: (dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
+          .copyWith(statusBarColor: Colors.transparent),
       child: RideLetters(
         child: Scaffold(
-          backgroundColor: Colors.white,
+          backgroundColor: c.callPage,
           body: DecoratedBox(
             decoration: BoxDecoration(
-              gradient: _Look.top(MediaQuery.paddingOf(context).top, screen),
+              gradient: _Look.top(c, MediaQuery.paddingOf(context).top, screen),
             ),
             child: SafeArea(
               child: LayoutBuilder(
@@ -300,12 +316,12 @@ class _TripCallScreenState extends State<TripCallScreen> {
                                       width: short ? 64 : 88,
                                       height: short ? 64 : 88,
                                       alignment: Alignment.center,
-                                      decoration: const BoxDecoration(
-                                        color: Colors.white,
+                                      decoration: BoxDecoration(
+                                        color: c.callFace,
                                         shape: BoxShape.circle,
                                         boxShadow: [
                                           BoxShadow(
-                                            color: _Look.ink,
+                                            color: c.callInk,
                                             spreadRadius: 2.5,
                                           ),
                                         ],
@@ -322,8 +338,8 @@ class _TripCallScreenState extends State<TripCallScreen> {
                                       Text(
                                         name,
                                         textAlign: TextAlign.center,
-                                        style: const TextStyle(
-                                          color: _Look.ink,
+                                        style: TextStyle(
+                                          color: c.callInk,
                                           fontSize: 24,
                                           fontWeight: FontWeight.w700,
                                         ),
@@ -335,8 +351,8 @@ class _TripCallScreenState extends State<TripCallScreen> {
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
                                         color: _s.state == TripCallState.failed
-                                            ? _Look.red
-                                            : _Look.words,
+                                            ? c.callFailed
+                                            : c.callWords,
                                         fontSize: 17,
                                       ),
                                     ),
@@ -351,8 +367,8 @@ class _TripCallScreenState extends State<TripCallScreen> {
                                           'call-failed-hint',
                                         ),
                                         textAlign: TextAlign.center,
-                                        style: const TextStyle(
-                                          color: _Look.words,
+                                        style: TextStyle(
+                                          color: c.callWords,
                                           fontSize: 14,
                                         ),
                                       ),
@@ -374,7 +390,7 @@ class _TripCallScreenState extends State<TripCallScreen> {
                         child: IconButton(
                           key: const ValueKey<String>('call-close'),
                           tooltip: tr.close,
-                          icon: const Icon(Icons.close, color: _Look.ink),
+                          icon: Icon(Icons.close, color: c.callInk),
                           onPressed: _leave,
                         ),
                       ),

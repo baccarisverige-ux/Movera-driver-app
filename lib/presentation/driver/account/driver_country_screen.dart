@@ -7,6 +7,7 @@ import 'package:movera/core/contracts/driver_onboarding_rules.dart';
 import 'package:movera/presentation/driver/account/details_pickers.dart';
 import 'package:movera/widgets/country_flag.dart';
 import 'package:movera/widgets/movera_dialog_theme.dart';
+import 'package:movera/widgets/movera_auth_colours.dart';
 
 /// Contract v0.18.162 (contract.json#driverCountryFirst; owner 2026-11-25
 /// "Yes": "On the first sign-in ever, when a driver or a fleet owner signs
@@ -147,7 +148,9 @@ class _DriverCountryScreenState extends State<DriverCountryScreen> {
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                       side: BorderSide(
-                        color: _picked == code ? Colors.black : Colors.black26,
+                        color: _picked == code
+                            ? AuthPalette.of(context).chosenLine
+                            : AuthPalette.of(context).idleLine,
                         width: _picked == code ? 2 : 1,
                       ),
                     ),
@@ -167,7 +170,7 @@ class _DriverCountryScreenState extends State<DriverCountryScreen> {
                   child: Text(
                     _error!,
                     key: const ValueKey('country-error'),
-                    style: const TextStyle(color: Colors.red),
+                    style: TextStyle(color: AuthPalette.of(context).plainRed),
                   ),
                 ),
               const Spacer(),

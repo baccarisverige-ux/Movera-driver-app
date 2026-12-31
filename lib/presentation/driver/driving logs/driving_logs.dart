@@ -87,7 +87,7 @@ class _DrivingLogsState extends State<DrivingLogs> {
               style: MoveraPageText.style(
                 15,
                 line: 18.9,
-                color: MoveraPageColors.notice,
+                color: MoveraTokens.of(context).notice,
               ),
             ),
           ),
@@ -142,7 +142,7 @@ class _LeftCard extends StatelessWidget {
     final room = MediaQuery.sizeOf(context).width - 31.3;
     return Center(
       child: CustomPaint(
-        painter: const _CardPainter(),
+        painter: _CardPainter(MoveraTokens.of(context).surfaceRaised),
         child: Container(
           width: isLargeText(context) ? room : room.clamp(0.0, 247.6),
           padding: const EdgeInsets.fromLTRB(17.6, 13.7, 17.6, 15),
@@ -157,6 +157,7 @@ class _LeftCard extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: MoveraPageText.style(
                     28,
+                    color: MoveraTokens.of(context).text,
                     weight: FontWeight.w600,
                     line: 33.2,
                     spacing: -.85,
@@ -165,7 +166,11 @@ class _LeftCard extends StatelessWidget {
                 KeepWordsText(
                   tr.logsLeftToDrive,
                   textAlign: TextAlign.center,
-                  style: MoveraPageText.style(14, line: 18.9),
+                  style: MoveraPageText.style(
+                    14,
+                    color: MoveraTokens.of(context).text,
+                    line: 18.9,
+                  ),
                 ),
                 const SizedBox(height: 11),
                 ClipRRect(
@@ -174,8 +179,8 @@ class _LeftCard extends StatelessWidget {
                     minHeight: 5.9,
                     // The part already driven (wlog3: 5 h 20 of 12 h).
                     value: used,
-                    color: MoveraPageColors.blue,
-                    backgroundColor: const Color(0xFFE6E8EE),
+                    color: MoveraTokens.of(context).brand,
+                    backgroundColor: MoveraTokens.of(context).logsTrack,
                   ),
                 ),
               ],
@@ -188,11 +193,14 @@ class _LeftCard extends StatelessWidget {
 }
 
 class _CardPainter extends CustomPainter {
-  const _CardPainter();
+  const _CardPainter(this.color);
+
+  /// The card's ground (MoveraTokens surfaceRaised).
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = Colors.white;
+    final paint = Paint()..color = color;
     canvas.drawRRect(
       RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(9.1)),
       paint,
@@ -201,7 +209,7 @@ class _CardPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_CardPainter oldDelegate) => false;
+  bool shouldRepaint(_CardPainter oldDelegate) => oldDelegate.color != color;
 }
 
 /// A row of the band: icon, title, grey line, and the number on the right
@@ -226,7 +234,12 @@ class _LogRow extends StatelessWidget {
     final number = KeepWordsText(
       value,
       textKey: valueKey,
-      style: MoveraPageText.style(15.3, weight: FontWeight.w600, line: 20),
+      style: MoveraPageText.style(
+        15.3,
+        color: MoveraTokens.of(context).text,
+        weight: FontWeight.w600,
+        line: 20,
+      ),
     );
     return MergeSemantics(
       child: ConstrainedBox(
@@ -239,7 +252,12 @@ class _LogRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    KeepWordsText(subtitle, style: MoveraPageText.second),
+                    KeepWordsText(
+                      subtitle,
+                      style: MoveraPageText.second.copyWith(
+                        color: MoveraTokens.of(context).textSecond,
+                      ),
+                    ),
                     const SizedBox(height: 2),
                     number,
                   ],

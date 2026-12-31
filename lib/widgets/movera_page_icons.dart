@@ -20,6 +20,7 @@ enum MoveraIcon {
   bank('bank', bold: false, thin: true),
   banknote('banknote'),
   banknote2('banknote-2'),
+  batteryLow('battery-low', thin: true),
   bell('bell', thin: true),
   billCheck('bill-check'),
   billList('bill-list'),
@@ -114,7 +115,7 @@ class MoveraPageIcon extends StatelessWidget {
     this.icon, {
     super.key,
     this.size = 27.4,
-    this.color = MoveraPageColors.icon,
+    this.color,
     this.thin = false,
   });
 
@@ -122,12 +123,14 @@ class MoveraPageIcon extends StatelessWidget {
     this.icon, {
     super.key,
     this.size = 24.1,
-    this.color = MoveraPageColors.thinIcon,
+    this.color,
   }) : thin = true;
 
   final MoveraIcon icon;
   final double size;
-  final Color color;
+
+  /// [MoveraTokens.icon] ([MoveraTokens.thinIcon] when thin) when not given.
+  final Color? color;
   final bool thin;
 
   @override
@@ -135,7 +138,13 @@ class MoveraPageIcon extends StatelessWidget {
     icon.asset(thin: thin),
     width: size,
     height: size,
-    colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+    colorFilter: ColorFilter.mode(
+      color ??
+          (thin
+              ? MoveraTokens.of(context).thinIcon
+              : MoveraTokens.of(context).icon),
+      BlendMode.srcIn,
+    ),
     excludeFromSemantics: true,
   );
 }
@@ -159,30 +168,30 @@ class MoveraStrokeIcon extends StatelessWidget {
     this.stroke, {
     super.key,
     required this.size,
-    required this.color,
+    required Color this.color,
   });
 
-  /// The chevron at the end of a row.
-  const MoveraStrokeIcon.chevron({
-    super.key,
-    this.size = 16.3,
-    this.color = MoveraPageColors.chevron,
-  }) : stroke = MoveraStroke.chevron;
+  /// The chevron at the end of a row ([MoveraTokens.chevron] by default).
+  const MoveraStrokeIcon.chevron({super.key, this.size = 16.3, this.color})
+    : stroke = MoveraStroke.chevron;
 
-  /// The tick of the chosen row.
-  const MoveraStrokeIcon.check({
-    super.key,
-    this.size = 20.9,
-    this.color = MoveraPageColors.blue,
-  }) : stroke = MoveraStroke.check;
+  /// The tick of the chosen row ([MoveraTokens.brand] by default).
+  const MoveraStrokeIcon.check({super.key, this.size = 20.9, this.color})
+    : stroke = MoveraStroke.check;
 
   final MoveraStroke stroke;
   final double size;
-  final Color color;
+  final Color? color;
 
   @override
-  Widget build(BuildContext context) =>
-      CustomPaint(size: Size.square(size), painter: _Stroke(stroke, color));
+  Widget build(BuildContext context) {
+    final k = MoveraTokens.of(context);
+    final paint = color ?? (stroke == MoveraStroke.check ? k.brand : k.chevron);
+    return CustomPaint(
+      size: Size.square(size),
+      painter: _Stroke(stroke, paint),
+    );
+  }
 }
 
 class _Stroke extends CustomPainter {

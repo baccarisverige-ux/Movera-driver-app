@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
+import 'package:movera/widgets/movera_auth_colours.dart';
 
 /// The one Movera wordmark: "Mov" in ink, the map pin as the "o" (ink
 /// running into green from head to tip, a small green dot in its hole),
@@ -66,7 +67,10 @@ class MoveraWordmark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = textStyle(size);
+    // Dark mode G6: only the logo's black follows the mode (PROPOSAL); its
+    // brand green stays the same in both.
+    final ink = AuthPalette.of(context).ink;
+    final style = textStyle(size).copyWith(color: ink);
     final l = layout(size);
     return Semantics(
       label: 'Movera',
@@ -89,7 +93,7 @@ class MoveraWordmark extends StatelessWidget {
               top: l.pinRect.top,
               child: CustomPaint(
                 size: l.pinRect.size,
-                painter: const _PinPainter(),
+                painter: _PinPainter(ink),
               ),
             ),
             Positioned.fromRect(
@@ -218,23 +222,27 @@ abstract final class MoveraPin {
         ).createShader(Offset.zero & designSize);
 
   /// Draws the finished pin scaled into [size].
-  static void paint(Canvas canvas, Size size) {
+  static void paint(Canvas canvas, Size size, {Color top = topColor}) {
     canvas.save();
     canvas.scale(
       size.width / designSize.width,
       size.height / designSize.height,
     );
-    canvas.drawPath(withHole(), fill());
+    canvas.drawPath(withHole(), fill(top: top));
     canvas.restore();
   }
 }
 
 class _PinPainter extends CustomPainter {
-  const _PinPainter();
+  const _PinPainter(this.top);
+
+  /// The pin's top: the logo's black, by mode.
+  final Color top;
 
   @override
-  void paint(Canvas canvas, Size size) => MoveraPin.paint(canvas, size);
+  void paint(Canvas canvas, Size size) =>
+      MoveraPin.paint(canvas, size, top: top);
 
   @override
-  bool shouldRepaint(_PinPainter oldDelegate) => false;
+  bool shouldRepaint(_PinPainter oldDelegate) => oldDelegate.top != top;
 }

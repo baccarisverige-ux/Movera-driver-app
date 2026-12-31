@@ -49,16 +49,12 @@ class _DriverSideMenuState extends State<DriverSideMenu> {
   final _pager = PageController();
   int _page = 0;
 
-  static const _avatar = Color(0xFF3E5A7E);
-  static const _dotOn = Color(0xFF3E5A7E);
-  static const _dotOff = Color(0xFFC9CCD3);
-
   /// The profile row's status line: the picture's grey #777C86 reads at
   /// 4.19:1 on white; today's ONLINE / OFFLINE word reads at 4.5:1 or more
-  /// (driver-u170), so the nearest grey that keeps it: #70757F, 4.63:1.
-  static final _statusStyle = MoveraPageText.second.copyWith(
-    color: const Color(0xFF70757F),
-  );
+  /// (driver-u170), so the nearest grey that keeps it: #70757F, 4.63:1
+  /// ([MoveraTokens.textStatus]).
+  static TextStyle _statusStyle(BuildContext context) => MoveraPageText.second
+      .copyWith(color: MoveraTokens.of(context).textStatus);
 
   Route<dynamic>? _route;
 
@@ -132,7 +128,7 @@ class _DriverSideMenuState extends State<DriverSideMenu> {
       key: const ValueKey<String>('driver-side-menu'),
       width: MediaQuery.sizeOf(context).width,
       elevation: 0,
-      backgroundColor: Colors.white,
+      backgroundColor: MoveraTokens.of(context).surfaceRaised,
       surfaceTintColor: Colors.transparent,
       shape: const RoundedRectangleBorder(),
       // Its own navigator: the menu's page is not one of the pages the X
@@ -313,7 +309,9 @@ class _DriverSideMenuState extends State<DriverSideMenu> {
                   width: i == _page ? 19.7 : _dotSize,
                   height: _dotSize,
                   decoration: BoxDecoration(
-                    color: i == _page ? _dotOn : _dotOff,
+                    color: i == _page
+                        ? MoveraTokens.of(context).indicator
+                        : MoveraTokens.of(context).switchOff,
                     borderRadius: BorderRadius.circular(3.25),
                   ),
                 ),
@@ -348,17 +346,18 @@ class _DriverSideMenuState extends State<DriverSideMenu> {
     ),
   );
 
-  Widget _badge(String text) => Container(
+  Widget _badge(BuildContext context, String text) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 7.5, vertical: 1.5),
     decoration: BoxDecoration(
-      color: const Color(0xFFE5453A),
+      color: MoveraTokens.of(context).badge,
       borderRadius: BorderRadius.circular(99),
     ),
     child: Text(
       text,
-      style: MoveraPageText.style(
-        13.5,
-      ).copyWith(color: Colors.white, fontWeight: FontWeight.w600),
+      style: MoveraPageText.style(13.5).copyWith(
+        color: MoveraTokens.of(context).onBrand,
+        fontWeight: FontWeight.w600,
+      ),
     ),
   );
 
@@ -371,7 +370,7 @@ class _DriverSideMenuState extends State<DriverSideMenu> {
       return MoveraRow.thin(
         icon: MoveraIcon.bell,
         title: tr.notifications,
-        trailing: badge == null ? null : _badge(badge),
+        trailing: badge == null ? null : _badge(context, badge),
         chevron: true,
         onTap: () => _openNotifications(context, session),
       );
@@ -390,7 +389,7 @@ class _DriverSideMenuState extends State<DriverSideMenu> {
     Widget row(bool isNew) => MoveraRow.thin(
       icon: MoveraIcon.tag,
       title: LiveDriverServices.active ? tr.campaignsTitle : tr.promotions,
-      trailing: isNew ? _badge(tr.orbNew) : null,
+      trailing: isNew ? _badge(context, tr.orbNew) : null,
       chevron: true,
       onTap: () => _open(context, promotionsScreen()),
     );
@@ -406,7 +405,7 @@ class _DriverSideMenuState extends State<DriverSideMenu> {
 
   Widget _profileRow(BuildContext context, DriverAccountSession? session) {
     Widget row() {
-      final dot = Text(' · ', style: _statusStyle);
+      final dot = Text(' · ', style: _statusStyle(context));
       final second = Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
@@ -422,12 +421,12 @@ class _DriverSideMenuState extends State<DriverSideMenu> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (_rated) Text('★ ', style: _statusStyle),
+                  if (_rated) Text('★ ', style: _statusStyle(context)),
                   Text(
                     _rated
                         ? DriverPerformanceConfig.current.ratingLabel
                         : tr.menuNewDriver,
-                    style: _statusStyle,
+                    style: _statusStyle(context),
                   ),
                 ],
               ),
@@ -437,7 +436,7 @@ class _DriverSideMenuState extends State<DriverSideMenu> {
           KeepWordsText(
             widget.accountActive ? tr.active : tr.pending,
             textKey: const ValueKey<String>('menu-account-state'),
-            style: _statusStyle,
+            style: _statusStyle(context),
           ),
           dot,
           KeepWordsText(
@@ -445,7 +444,7 @@ class _DriverSideMenuState extends State<DriverSideMenu> {
                 ? tr.swDriverOnlineStatusOnline
                 : tr.swDriverOnlineStatusOffline,
             textKey: const ValueKey<String>('menu-live-status'),
-            style: _statusStyle,
+            style: _statusStyle(context),
           ),
         ],
       );
@@ -464,8 +463,8 @@ class _DriverSideMenuState extends State<DriverSideMenu> {
               child: MenuPhoto(
                 session: session,
                 initials: Container(
-                  decoration: const BoxDecoration(
-                    color: _avatar,
+                  decoration: BoxDecoration(
+                    color: MoveraTokens.of(context).avatar,
                     shape: BoxShape.circle,
                   ),
                   alignment: Alignment.center,
@@ -476,7 +475,7 @@ class _DriverSideMenuState extends State<DriverSideMenu> {
                       context,
                     ).clamp(maxScaleFactor: 1.0),
                     style: MoveraPageText.style(10.5).copyWith(
-                      color: Colors.white,
+                      color: MoveraTokens.of(context).onBrand,
                       fontWeight: FontWeight.w600,
                     ),
                   ),

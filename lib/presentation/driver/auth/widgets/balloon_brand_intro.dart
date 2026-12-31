@@ -4,6 +4,7 @@ import 'package:movera/presentation/driver/auth/widgets/auth_scene.dart';
 import 'package:movera/presentation/driver/auth/widgets/auth_style.dart';
 import 'package:movera/presentation/driver/auth/widgets/movera_wordmark.dart';
 import 'package:movera/widgets/large_text.dart';
+import 'package:movera/widgets/movera_auth_colours.dart';
 
 /// The first screen's hero: the wordmark, a small "Driver" under it (the
 /// owner's one change from the rider sign-in) and the tagline. The
@@ -62,12 +63,12 @@ class BalloonBrandIntro extends StatelessWidget {
                     tr.authDriverWord.toUpperCase(),
                     key: const ValueKey('auth-driver-word'),
                     textAlign: TextAlign.center,
-                    style: AuthText.urbanist(
+                    style: AuthText.of(context).urbanist(
                       size: 12,
                       height: 1.2,
                       weight: FontWeight.w600,
                       letterSpacing: 2.2,
-                      color: AuthColors.muted,
+                      color: AuthPalette.of(context).muted,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -77,7 +78,7 @@ class BalloonBrandIntro extends StatelessWidget {
                       tr.authBrandTagline,
                       textAlign: TextAlign.center,
                       maxLines: 1,
-                      style: AuthText.urbanist(
+                      style: AuthText.of(context).urbanist(
                         size: 19,
                         height: 1.2,
                         weight: FontWeight.w600,
@@ -251,6 +252,7 @@ class _FlightPainter extends CustomPainter {
         centre + Offset(0, radius),
         centre + Offset(radius * 0.25, radius * 2.6),
         Paint()
+          // The balloon is the scene's picture: its string stays as drawn.
           ..color = AuthColors.ink.withValues(alpha: string)
           ..strokeWidth = 1.1
           ..strokeCap = StrokeCap.round,

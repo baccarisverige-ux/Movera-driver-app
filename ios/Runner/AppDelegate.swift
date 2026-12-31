@@ -5,6 +5,25 @@ import GoogleMaps
 
 @main
 @objc class AppDelegate: FlutterAppDelegate {
+  /// TestFlight 124 (owner: "Start With the color of the mode in that
+  /// moment"): the look of this moment by the phone's clock. Before the first
+  /// saved moment (Auto's next sunset or sunrise) the saved look, until the
+  /// second the other one, then the saved look again. Missing or unreadable
+  /// moments, moments not in order, or the first more than 36 h ago: the
+  /// saved look. Nothing saved: nil (the phone's setting). The same rule as
+  /// MoveraBootLook.lookAt on Android (JVM-tested).
+  private static func bootLookNow(_ defaults: UserDefaults, nowMs: Int64) -> String? {
+    let saved = defaults.string(forKey: "flutter.movera.bootLook")
+    guard saved == "dark" || saved == "light" else { return nil }
+    guard let first = Int64(defaults.string(forKey: "flutter.movera.bootLookSwitch1") ?? ""),
+          let second = Int64(defaults.string(forKey: "flutter.movera.bootLookSwitch2") ?? ""),
+          first < second,
+          nowMs - first <= 36 * 3600 * 1000,
+          nowMs >= first,
+          nowMs < second else { return saved }
+    return saved == "dark" ? "light" : "dark"
+  }
+
   override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
@@ -12,6 +31,26 @@ import GoogleMaps
     // v0.18.157 (owner 2026-11-24 "Add to admin all kind of crash"): the
     // native crash catcher first, so a crash during start is caught too.
     MoveraCrashCatcher.install()
+    // TestFlight 124 (owner: "when close and reopen its black but for less
+    // than second its white", then "Start With the color of the mode in that
+    // moment"): the start screen Flutter shows until its first frame (the
+    // launch storyboard, colour LaunchBackground) is drawn in the look the
+    // app showed last, dark or light (lib/core/appearance/
+    // boot_ground_stub.dart), not the phone's. Given back right after the
+    // first frame, so dialogs and the keyboard follow the phone as before.
+    // Nothing saved (the dark-mode flag off): the phone's setting, as before.
+    let saved = AppDelegate.bootLookNow(
+      UserDefaults.standard, nowMs: Int64(Date().timeIntervalSince1970 * 1000))
+    if let saved = saved, let window = self.window {
+      window.overrideUserInterfaceStyle = saved == "dark" ? .dark : .light
+      if let flutter = window.rootViewController as? FlutterViewController {
+        flutter.setFlutterViewDidRenderCallback { [weak window] in
+          window?.overrideUserInterfaceStyle = .unspecified
+        }
+      } else {
+        window.overrideUserInterfaceStyle = .unspecified
+      }
+    }
     if let mapsKey = Bundle.main.object(forInfoDictionaryKey: "GoogleMapsApiKey") as? String,
        !mapsKey.isEmpty,
        mapsKey != "$(GOOGLE_MAPS_API_KEY)" {

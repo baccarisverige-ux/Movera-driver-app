@@ -8,6 +8,7 @@ import 'package:movera/presentation/driver/signup/signup_texts.dart';
 import 'package:movera/presentation/driver/signup/signup_look.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/movera_page.dart';
+import 'package:movera/widgets/movera_auth_colours.dart';
 
 /// Contract v0.18.166 (`signupV2.profilePhoto` + `accountTypeLabels`):
 /// "Votre profil" / "Din profil". The round photo is the existing document
@@ -187,7 +188,7 @@ class _SignupProfileScreenState extends State<SignupProfileScreen> {
                 children: [
                   CircleAvatar(
                     radius: 48.5,
-                    backgroundColor: MoveraPageColors.body,
+                    backgroundColor: AuthPalette.of(context).tile,
                     backgroundImage: image,
                     child: image == null
                         ? MoveraPageIcon(
@@ -197,12 +198,12 @@ class _SignupProfileScreenState extends State<SignupProfileScreen> {
                         : null,
                   ),
                   if (locked)
-                    const Positioned(
+                    Positioned(
                       right: -2,
                       bottom: 2,
                       child: CircleAvatar(
                         radius: 13,
-                        backgroundColor: MoveraPageColors.icon,
+                        backgroundColor: MoveraTokens.of(context).icon,
                         child: MoveraPageIcon(
                           MoveraIcon.lockKeyhole,
                           size: 15,
@@ -223,13 +224,19 @@ class _SignupProfileScreenState extends State<SignupProfileScreen> {
                 : st('tapPhoto'),
             textKey: const ValueKey('profile-photo-hint'),
             textAlign: TextAlign.center,
-            style: MoveraPageText.style(15.64, weight: FontWeight.w600),
+            style: MoveraPageText.style(
+              15.64,
+              weight: FontWeight.w600,
+              color: MoveraTokens.of(context).text,
+            ),
           ),
           const SizedBox(height: 2),
           KeepWordsText(
             st('profileBody'),
             textAlign: TextAlign.center,
-            style: MoveraPageText.second,
+            style: MoveraPageText.second.copyWith(
+              color: MoveraTokens.of(context).textSecond,
+            ),
           ),
           if (_photoMessage != null && !locked)
             Padding(

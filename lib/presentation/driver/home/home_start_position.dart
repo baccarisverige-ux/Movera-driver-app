@@ -76,6 +76,9 @@ extension _HomeStartPosition on _DriverHomeState {
   };
 
   void _applyDriverLocation(DriverLocation location) {
+    // TestFlight 123: dark mode Auto reads the sun here before the driver
+    // goes online (told only; nothing kept or saved).
+    DriverStartPosition.seen(location.point);
     _HomeOfferRadar(this)._feedMotion(location); // §3.3 Radar limits
     if (!mounted || !_liveVisible) {
       return;
@@ -178,9 +181,9 @@ extension _HomeStartPosition on _DriverHomeState {
       _gate.location == null;
 
   /// Soft neutral surface while the first position is found.
-  Widget _locating() => ColoredBox(
+  Widget _locating(BuildContext context) => ColoredBox(
     key: ValueKey<String>('home-map-locating'),
-    color: Color(0xFFEEF0F2),
+    color: MoveraTokens.of(context).locatingGround,
     child: Align(
       alignment: Alignment(0, -0.35),
       child: Column(
@@ -196,7 +199,7 @@ extension _HomeStartPosition on _DriverHomeState {
               padding: EdgeInsets.all(7),
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: Color(0xFF8A939B),
+                  color: MoveraTokens.of(context).locatingDot,
                   shape: BoxShape.circle,
                 ),
                 child: SizedBox.square(dimension: 10),
@@ -207,7 +210,7 @@ extension _HomeStartPosition on _DriverHomeState {
           Text(
             tr.findingYourLocation,
             style: TextStyle(
-              color: Color(0xFF5F6B72),
+              color: MoveraTokens.of(context).locatingText,
               fontSize: 14,
               fontWeight: FontWeight.w500,
             ),

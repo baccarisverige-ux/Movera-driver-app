@@ -8,7 +8,7 @@ class _CleanSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: MoveraTokens.of(context).surfaceRaised,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
@@ -27,7 +27,7 @@ class _CleanSheet extends StatelessWidget {
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFD9DDDB),
+                    color: MoveraTokens.of(context).cleanHandle,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -69,7 +69,9 @@ class _CleanRow extends StatelessWidget {
         decoration: BoxDecoration(
           border: last
               ? null
-              : const Border(bottom: BorderSide(color: Color(0xFFECEEEF))),
+              : Border(
+                  bottom: BorderSide(color: MoveraTokens.of(context).cleanLine),
+                ),
         ),
         child: Row(
           children: [
@@ -81,8 +83,8 @@ class _CleanRow extends StatelessWidget {
                     title,
                     style: TextStyle(
                       color: danger
-                          ? const Color(0xFFC2453A)
-                          : const Color(0xFF111614),
+                          ? MoveraTokens.of(context).cleanDanger
+                          : MoveraTokens.of(context).cleanInk,
                       fontSize: 16.5,
                       fontWeight: FontWeight.w500,
                     ),
@@ -94,8 +96,8 @@ class _CleanRow extends StatelessWidget {
                         subtitle!,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Color(0xFF8A9390),
+                        style: TextStyle(
+                          color: MoveraTokens.of(context).cleanSub,
                           fontSize: 13.5,
                         ),
                       ),
@@ -103,9 +105,9 @@ class _CleanRow extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(
+            Icon(
               Icons.chevron_right_rounded,
-              color: Color(0xFFB4BBB8),
+              color: MoveraTokens.of(context).cleanChevron,
               size: 22,
             ),
           ],
@@ -130,8 +132,8 @@ extension _AcceptRideWaitPanel on _AcceptRideState {
       key: key,
       onPressed: _stepBusy ? null : () => unawaited(onTap()),
       style: OutlinedButton.styleFrom(
-        foregroundColor: const Color(0xFF146B45),
-        side: const BorderSide(color: Color(0xFF146B45)),
+        foregroundColor: MoveraTokens.of(context).waitGreen,
+        side: BorderSide(color: MoveraTokens.of(context).waitGreen),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
       child: ButtonLabel(

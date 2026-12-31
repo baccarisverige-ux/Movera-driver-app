@@ -33,6 +33,7 @@ class _ThrottledVehicleMap extends StatefulWidget {
     required this.blockGestures,
     required this.initialTarget,
     required this.onMapCreated,
+    this.onMapGone,
     required this.onCameraMove,
     required this.onCameraIdle,
     required this.onUserGesture,
@@ -59,6 +60,9 @@ class _ThrottledVehicleMap extends StatefulWidget {
   final bool blockGestures;
   final LatLng initialTarget;
   final void Function(GoogleMapController) onMapCreated;
+
+  /// TestFlight 123: see [CustomGoogleMap.onMapGone].
+  final VoidCallback? onMapGone;
   final void Function(CameraPosition) onCameraMove;
   final VoidCallback onCameraIdle;
   final VoidCallback onUserGesture;
@@ -288,6 +292,7 @@ class _ThrottledVehicleMapState extends State<_ThrottledVehicleMap>
             onCameraIdle: widget.onCameraIdle,
             onUserGesture: widget.onUserGesture,
             onMapCreated: widget.onMapCreated,
+            onMapGone: widget.onMapGone,
           ),
         ),
       ),
