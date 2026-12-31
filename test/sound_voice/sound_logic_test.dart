@@ -821,6 +821,54 @@ void main() {
       await tones.dispose();
     });
 
+    // CRITICAL C (release checker; owner ~01:40 UTC 31 Dec "Always ring,
+    // at least 30% (Recommended)"): a ride must never be lost to a
+    // General volume of 0.
+    test('C: volume 0, the offer sound still plays at 0.30 (loop and Test '
+        'alerts); above 0.30 it follows the slider', () async {
+      final audio = _Audio();
+      final player = AudioRadarSound(create: () => audio);
+      SoundSettings.choose('sound', 'generalVolume', 0.0);
+      await player.startLoop();
+      await player.playOnce();
+      await player.playOnce(id: 'sonar');
+      expect(audio.plays.map((p) => p.$1), [.3, .3, .3]);
+      SoundSettings.choose('sound', 'generalVolume', .8);
+      await player.startLoop();
+      expect(audio.plays.last.$1, .8);
+      await player.dispose();
+    });
+
+    test('C: volume 0, the incoming call still rings at 0.30; the notice '
+        'tones follow the slider', () async {
+      final audio = _Audio();
+      final tones = AudioTonePlayer(create: () => audio);
+      SoundSettings.choose('sound', 'generalVolume', 0.0);
+      await tones.loop(AppTones.callRing);
+      await tones.playOnce(AppTones.chatMessage);
+      expect(audio.plays.map((p) => p.$1), [.3, 0.0]);
+      await tones.dispose();
+    });
+
+    test('C: a General volume saved before this version (no own mark) is '
+        'not the driver\'s choice: the start value', () async {
+      final repo = SettingsRepository();
+      for (final old in [0, 0.0, .9, .35]) {
+        await repo.save('sound', {'generalVolume': old});
+        await SoundSettings.restore(repository: repo);
+        expect(SoundSettings.volume.value, .7, reason: 'old saved $old');
+      }
+      // Moved in this version: his choice, 0 included.
+      SoundSettings.choose('sound', 'generalVolume', 0.0);
+      await repo.save(
+        'sound',
+        SoundSettings.shown('sound')
+          ..[SoundSettings.ownKey] = ['generalVolume'],
+      );
+      await SoundSettings.restore(repository: repo);
+      expect(SoundSettings.volume.value, 0.0);
+    });
+
     test('Test alerts plays the offer sound once', () async {
       var played = 0;
       RadarOfferSound.debugTest = () => played++;
