@@ -2,15 +2,16 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// Dark mode S9 (B3): the TestFlight workflow has ONE new manual input,
-/// dark_mode, off by default. On: the build adds MOVERA_DARK_MODE=true and
+/// Dark mode S9 (B3): the TestFlight workflow has ONE manual input,
+/// dark_mode; ON by default since the owner's answer 2026-12-31 ("iOS and
+/// android"), kept so a light-only build stays possible (Rule 21). On: the build adds MOVERA_DARK_MODE=true and
 /// an EMPTY Map ID for that build only (owner 2026-12-30: "Build without
 /// Map ID"). Off: the build is exactly as before.
 void main() {
   const path = '.github/workflows/ios-testflight.yml';
   final text = File(path).readAsStringSync();
 
-  test('one boolean input, off by default', () {
+  test('one boolean input, on by default (owner 2026-12-31)', () {
     final inputs = text.substring(
       text.indexOf('    inputs:'),
       text.indexOf('permissions:'),
@@ -18,7 +19,7 @@ void main() {
     expect(
       RegExp(
         r"      dark_mode:\n        description: '[^']+'\n"
-        r'        type: boolean\n        default: false\n',
+        r'        type: boolean\n        default: true\n',
       ).hasMatch(inputs),
       isTrue,
     );
@@ -51,16 +52,22 @@ void main() {
     return (result.stdout as String).trim();
   }
 
-  test('off (the default run): the Map ID stays, no dark flag', () async {
-    expect(await run('false'), 'map=[abc123] define=[]');
-    expect(await run(''), 'map=[abc123] define=[]');
-  });
+  test(
+    'unticked (a light-only build): the Map ID stays, no dark flag',
+    () async {
+      expect(await run('false'), 'map=[abc123] define=[]');
+      expect(await run(''), 'map=[abc123] define=[]');
+    },
+  );
 
-  test('on: only the dark flag; the Map ID stays (owner 18:50 UTC: light '
-      '= the usual cloud map, the app drops it by night itself)', () async {
-    expect(
-      await run('true'),
-      'map=[abc123] define=[--dart-define=MOVERA_DARK_MODE=true]',
-    );
-  });
+  test(
+    'on (the default run): only the dark flag; the Map ID stays (owner 18:50 UTC: light '
+    '= the usual cloud map, the app drops it by night itself)',
+    () async {
+      expect(
+        await run('true'),
+        'map=[abc123] define=[--dart-define=MOVERA_DARK_MODE=true]',
+      );
+    },
+  );
 }

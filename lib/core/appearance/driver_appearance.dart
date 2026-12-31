@@ -17,12 +17,15 @@ enum AppearanceMode { auto, light, dark }
 /// Dark mode S1: the mode Auto / Light / Dark, kept on this phone only
 /// (Rule 0: no contract field, no server route, no admin setting).
 ///
-/// Until the owner's yes (plan step S9) the whole thing sits behind the
-/// build flag MOVERA_DARK_MODE (off by default): with it off the app is
+/// The whole thing sits behind the build flag MOVERA_DARK_MODE (off by
+/// default in the code; the owner's answer 2026-12-31 "iOS and android":
+/// the iOS and Android driver builds set it on, the web stays light, see
+/// docs/dark-mode/README.md): with it off the app is
 /// ALWAYS light, whatever is saved and whatever the time, and the switch
 /// row is not shown.
 abstract final class DriverAppearance {
-  /// `--dart-define=MOVERA_DARK_MODE=true`. Off in every release build.
+  /// `--dart-define=MOVERA_DARK_MODE=true`. On in every iOS and Android
+  /// driver build, off on the web (owner 2026-12-31 "iOS and android").
   static const bool switchEnabled = bool.fromEnvironment('MOVERA_DARK_MODE');
 
   /// Tests only: the flag as if built on or off.
