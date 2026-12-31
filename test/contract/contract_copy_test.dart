@@ -66,9 +66,9 @@ void main() {
   // the Support page (0.18.344) + the AI that answers first, called Orbit
   // (0.18.345).
   // SOUND-VOICE (the Fable's order ~20:30 UTC 30 Dec): the copy is the
-  // draft v0.18.346 (movera-contracts #301, e0fe3b0d with the F1 repair,
-  // contract.json sha256 7648bc4d…): driverSound, offerSoundStart,
-  // DriverPreferences.offerSoundId.
+  // draft v0.18.346 (movera-contracts #301, c8f6931e final: F1 and the
+  // driverChoiceWins text, contract.json sha256 f7ee819b…): driverSound,
+  // offerSoundStart, DriverPreferences.offerSoundId.
   test('the copy is contract v0.18.346', () {
     expect(
       File('contracts/contract.json').readAsStringSync(),
