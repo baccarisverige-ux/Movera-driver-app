@@ -17,6 +17,9 @@ void main() {
   late List<String> ended;
   late int signedOut;
 
+  /// Holds the end of the kept session until it completes.
+  Completer<void>? endHeld;
+
   Future<void> start({
     required Future<String?> Function() readAccess,
     required Future<void> Function(void Function() guard) clear,
@@ -27,7 +30,10 @@ void main() {
       // The test's "token" is the driver id itself.
       claim: (session, clear, guard) => claimLocalData(session, clear, guard),
       clear: clear,
-      endSession: (session) async => ended.add('$session'),
+      endSession: (session) async {
+        ended.add('$session');
+        await endHeld?.future;
+      },
       signedOut: () => signedOut++,
     );
     cleanUp = StartCleanUp(run);
@@ -49,6 +55,7 @@ void main() {
   setUp(() {
     ended = [];
     signedOut = 0;
+    endHeld = null;
   });
 
   test('stuck before the owner read: never records the old driver', () async {
@@ -119,5 +126,22 @@ void main() {
     );
     expect(ended, ['drv_B']);
     expect(signedOut, 1);
+  });
+
+  test('a clean-up that fails, a sign-in while its session ends: the new '
+      'session is not ended too', () async {
+    SharedPreferences.setMockInitialValues({localDataOwnerKey: 'drv_A'});
+    final held = endHeld = Completer<void>();
+    final run = start(
+      readAccess: () async => 'drv_B',
+      clear: (_) async => throw StateError('disk'),
+    );
+    await pumpEventQueue();
+    expect(ended, ['drv_B']);
+    await signIn('drv_C');
+    held.complete();
+    await run;
+    expect(ended, ['drv_B']);
+    expect(signedOut, 0);
   });
 }
