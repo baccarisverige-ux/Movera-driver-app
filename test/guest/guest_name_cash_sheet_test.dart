@@ -20,9 +20,8 @@ void main() {
       dotAll: true,
     );
     for (final file in [
-      'accept_ride_trip_outcome.dart',
+      'accept_ride_server_finish.dart',
       'accept_ride_trip.dart',
-      'accept_ride_trip_next.dart',
     ]) {
       final names = calls.allMatches(src(file)).map((m) => m[1]).toList();
       expect(names, isNotEmpty, reason: file);
