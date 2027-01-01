@@ -19,7 +19,8 @@ class _LostAnswer {
 /// A step without an answer (a bad line): the server may have done it or
 /// not. The trip is read, now and again until it is known, and the screen
 /// goes where the server is; nothing is sent again by itself but the second
-/// half of a Start whose first half the server has.
+/// half of a Start whose first half the server has, and only when that Start
+/// is what got no answer.
 extension _AcceptRideLostAnswer on _AcceptRideState {
   static const _again = Duration(seconds: 4);
 
@@ -57,6 +58,7 @@ extension _AcceptRideLostAnswer on _AcceptRideState {
     if (lost.asking || !open()) return;
     lost.asking = true;
     try {
+      final startLost = trips?.startUnanswered(widget.tripId) ?? false;
       await _AcceptRideLive(this)._followTickMoved(always: true);
       if (!mounted || trips == null) return;
       if (!trips.isUnanswered(widget.tripId)) {
@@ -71,9 +73,17 @@ extension _AcceptRideLostAnswer on _AcceptRideState {
             ..complete = false;
         }
         if (status == TripStatus.riderOnboard) {
-          await _AcceptRideLive(
-            this,
-          )._serverStep((trips) => trips.start(widget.tripId));
+          if (startLost && trips.startSentLast(widget.tripId)) {
+            await _AcceptRideLive(
+              this,
+            )._serverStep((trips) => trips.start(widget.tripId));
+          } else if (!_rideLifecycle.terminal) {
+            // His last press was another step: the screen goes where the
+            // server is, also past the phone's own half of that Start.
+            _AcceptRideLive(
+              this,
+            )._pollMoved(status!, trips.projectionOf(widget.tripId));
+          }
         }
       }
     } finally {

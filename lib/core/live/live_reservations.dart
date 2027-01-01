@@ -50,11 +50,13 @@ class LiveReservations implements PreferredAreasApi {
   }
 
   /// `POST /driver/reservations/{tripId}/accept`: null when this driver
-  /// got the ride (the first tap wins), else why not.
+  /// got the ride (the first tap wins), else why not. A server in trouble
+  /// (5xx, 408) did not say whose it is: as without a connection.
   Future<ReservationRefusal?> accept(String tripId, {int? version}) => _run(
     () => _sendOnce(commandPath(tripId, 'accept'), {
       if (version != null) 'expectedVersion': version,
     }),
+    troubleIsNoAnswer: true,
   );
 
   /// `POST /driver/reservations/{tripId}/release`: the ride goes back to
@@ -228,13 +230,14 @@ class LiveReservations implements PreferredAreasApi {
   PersistedActiveRide? startedTrip(String tripId) => _started[tripId];
 
   Future<ReservationRefusal?> _run(
-    Future<Map<String, dynamic>> Function() call,
-  ) async {
+    Future<Map<String, dynamic>> Function() call, {
+    bool troubleIsNoAnswer = false,
+  }) async {
     try {
       await call();
       return null;
     } on ApiError catch (error) {
-      if (error.code == ApiError.network || error.code == ApiError.timeout) {
+      if (error.neverReachedServer || troubleIsNoAnswer && error.isUnanswered) {
         return ReservationRefusal.network;
       }
       if (error.code == 'version_mismatch') return ReservationRefusal.changed;

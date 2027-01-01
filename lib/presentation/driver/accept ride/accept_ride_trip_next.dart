@@ -421,7 +421,8 @@ extension _AcceptRideTripNext on _AcceptRideState {
             ) ||
             !mounted ||
             _rideLifecycle.terminal)) {
-      if (_liveTrips?.isUnanswered(widget.tripId) ?? false) {
+      if (_liveTrips?.unansweredStep(widget.tripId) ==
+          (noShow ? 'no-show' : 'cancel')) {
         _AcceptRideLostAnswer(this)._lost.cancel = reason;
       }
       _cancellationInFlight = false;

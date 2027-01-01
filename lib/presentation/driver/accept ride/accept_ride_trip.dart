@@ -1337,7 +1337,7 @@ extension _AcceptRideTrip on _AcceptRideState {
             _rideLifecycle.terminal)) {
       final trips = _AcceptRideLive(this)._liveTrips;
       _AcceptRideLostAnswer(this)._lost.complete =
-          trips?.isUnanswered(widget.tripId) ?? false;
+          trips?.unansweredStep(widget.tripId) == 'complete';
       _completionInFlight = false;
       _stageTransitioning = false;
       _confirmedCash = null;

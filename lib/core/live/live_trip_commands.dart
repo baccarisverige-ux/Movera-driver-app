@@ -282,18 +282,38 @@ class LiveTripCommands {
   /// the trip is read again ([lostAnswers]), so nothing is missed.
   final Map<String, Set<String>> _asked = {};
 
-  /// Trips with a step that got no answer: what the server did with it is
-  /// not known until the trip is read ([follow]) or a step is answered.
-  final Set<String> _unanswered = {};
+  /// Trips whose news was held back as the echo of the step in [_asked].
+  /// That step refused: the news was not its echo, and the trip is read.
+  final Set<String> _heldBack = {};
+
+  /// Trips to read: a step got no answer, so what the server did with it is
+  /// not known until the trip is read ([follow]) or a step is answered. The
+  /// value is that step; null when only held back news has to be read.
+  final Map<String, String?> _unanswered = {};
+
+  /// The step sent last, per trip: what the driver pressed last.
+  final Map<String, String> _sentLast = {};
 
   /// Counts the steps that got no answer; the trip screen then reads the
   /// trip until it is known again ([isUnanswered]).
   final ValueNotifier<int> lostAnswers = ValueNotifier<int>(0);
 
-  bool isUnanswered(String tripId) => _unanswered.contains(tripId);
+  bool isUnanswered(String tripId) => _unanswered.containsKey(tripId);
 
-  void _noAnswer(String tripId) {
-    _unanswered.add(tripId);
+  /// The step of [tripId] that got no answer, or null.
+  String? unansweredStep(String tripId) => _unanswered[tripId];
+
+  static const _startHalves = {'board', 'start'};
+
+  /// "Start trip" (`board`, then `start`) got no answer.
+  bool startUnanswered(String tripId) =>
+      _startHalves.contains(_unanswered[tripId]);
+
+  /// No other step of [tripId] was sent after its Start.
+  bool startSentLast(String tripId) => _startHalves.contains(_sentLast[tripId]);
+
+  void _noAnswer(String tripId, String? step) {
+    _unanswered[tripId] = step;
     lostAnswers.value++;
   }
 
@@ -442,15 +462,14 @@ class LiveTripCommands {
   }) {
     if (finish is Map) return false;
     if (status == null) return false;
-    if (!(_own[tripId]?.contains(status) ?? false) &&
-        !(_asked[tripId]?.contains(status) ?? false)) {
-      return false;
-    }
+    final asked = _asked[tripId]?.contains(status) ?? false;
+    if (!asked && !(_own[tripId]?.contains(status) ?? false)) return false;
     final mine = _ownVersion[tripId];
     // Own version unknown (the answer carried none): any projection may
     // be newer, so it is never dropped as an echo.
     if (_versionless.contains(tripId)) return false;
     if (version != null && mine != null && version > mine) return false;
+    if (asked) _heldBack.add(tripId);
     return true;
   }
 
@@ -462,6 +481,8 @@ class LiveTripCommands {
     _unsupported.remove(tripId);
     _own.remove(tripId);
     _unanswered.remove(tripId);
+    _sentLast.remove(tripId);
+    _heldBack.remove(tripId);
     _asked.remove(tripId);
     _ownVersion.remove(tripId);
     _versionless.remove(tripId);
@@ -896,7 +917,7 @@ class LiveTripCommands {
         if (!error.isRetryable) _keys.remove(signature);
         final projection = error.projection;
         if (projection != null) observe({'tripId': tripId, ...projection});
-        if (error.isUnanswered) _noAnswer(tripId);
+        if (error.isUnanswered) _noAnswer(tripId, 'stop $verb');
         // Already recorded (another screen, or a lost answer; the back tap:
         // the server resumed the stop wait first): nothing to do.
         if (error.reason == 'stop_already_arrived' && verb == 'arrive' ||
@@ -985,7 +1006,7 @@ class LiveTripCommands {
         if (!error.isRetryable) _keys.remove(signature);
         final projection = error.projection;
         if (projection != null) observe({'tripId': tripId, ...projection});
-        if (error.isUnanswered) _noAnswer(tripId);
+        if (error.isUnanswered) _noAnswer(tripId, 'route-change $verb');
         if (error.code == 'version_mismatch' && attempt == 0) continue;
         DriverLog.warn(
           'route change $verb refused: ${error.detail}',
@@ -1092,6 +1113,7 @@ class LiveTripCommands {
     bool Function()? mayRetry,
   }) async {
     final path = '$_base/${Uri.encodeComponent(tripId)}/$command';
+    _heldBack.remove(tripId);
     for (var attempt = 0; attempt < 2; attempt++) {
       final current = await _current(tripId);
       if (current == null) return _unknown;
@@ -1107,6 +1129,7 @@ class LiveTripCommands {
       final signature = '$path ${_repeatText(payload)}';
       final key = _keys.putIfAbsent(signature, ApiClient.randomKey);
       _asked[tripId] = leadsTo;
+      _sentLast[tripId] = command;
       try {
         final answer = await _api.post(
           path,
@@ -1135,7 +1158,7 @@ class LiveTripCommands {
         if (!error.isRetryable) _keys.remove(signature);
         final projection = error.projection;
         if (projection != null) observe({'tripId': tripId, ...projection});
-        if (error.isUnanswered) _noAnswer(tripId);
+        if (error.isUnanswered) _noAnswer(tripId, command);
         // A 409 whose projection is already where this step leads (the
         // server arrived the trip by GPS, then this phone's arrive landed
         // with the current version: `invalid_transition`): the step is
@@ -1152,6 +1175,9 @@ class LiveTripCommands {
           continue;
         }
         DriverLog.warn('trip $command refused: ${error.detail}', name: 'live');
+        if (!error.isUnanswered && _heldBack.remove(tripId)) {
+          _noAnswer(tripId, _unanswered[tripId]);
+        }
         return LiveTripOutcome.failed(
           liveTripErrorMessage(error),
           error: error,
