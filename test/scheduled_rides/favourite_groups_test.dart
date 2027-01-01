@@ -14,6 +14,13 @@ import 'package:movera/presentation/driver/scheduled%20rides/scheduled_rides.dar
 
 import 'preferred_areas_fakes.dart';
 
+/// The rides' day: 60 days from today (UTC), so they are always ahead.
+final String _day = () {
+  final d = DateTime.now().toUtc().add(const Duration(days: 60));
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${d.year}-${two(d.month)}-${two(d.day)}';
+}();
+
 /// v0.18.172 (owner 2026-11-28): Bokade resor shows the server's two groups
 /// with small headers: "I dina favoritområden" then "Övriga"; with favourite
 /// areas but none of the open rides in them, "0 bokningar i dina
@@ -26,7 +33,7 @@ Map<String, dynamic> row(
 }) => {
   'tripId': id,
   'version': 1,
-  'scheduledAt': '2030-11-05T${hour.toString().padLeft(2, '0')}:00:00Z',
+  'scheduledAt': '${_day}T${hour.toString().padLeft(2, '0')}:00:00Z',
   'categoryId': 'economy',
   'rideType': 'normal',
   'pickup': {'address': address, 'lat': 59.31, 'lng': 18.07},
@@ -36,8 +43,8 @@ Map<String, dynamic> row(
   'earnings': {'amountMinor': 45000, 'currency': 'SEK'},
   'driverTotal': {'amountMinor': 45000, 'currency': 'SEK'},
   'status': 'requested',
-  'mustBeOnlineAt': '2030-11-05T07:00:00Z',
-  'canStartAt': '2030-11-05T07:00:00Z',
+  'mustBeOnlineAt': '${_day}T07:00:00Z',
+  'canStartAt': '${_day}T07:00:00Z',
   'inPreferredArea': fav,
 };
 

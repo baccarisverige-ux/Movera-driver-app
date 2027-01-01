@@ -181,6 +181,10 @@ Future<_Server> _pump(
 }
 
 void main() {
+  // The end dates here (2030) are counted from a fixed day, not the clock.
+  setUp(() => LiveDocumentsScreen.debugNow = DateTime.utc(2026, 12, 30));
+  tearDown(() => LiveDocumentsScreen.debugNow = null);
+
   testWidgets('the rows follow the server lists: You, Company and the car, '
       'with the status chips and the rejection note', (tester) async {
     await _pump(tester, _FakePicker(null));

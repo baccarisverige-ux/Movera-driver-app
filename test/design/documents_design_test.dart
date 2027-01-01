@@ -120,6 +120,10 @@ Future<void> _settle(WidgetTester t) async {
 
 void main() {
   setUpAll(loadDesignFonts);
+  // The driving licence ends 2027-06-30: counted from a fixed day, it
+  // stays "approved" (not "expiring" from 2027-05-31).
+  setUp(() => LiveDocumentsScreen.debugNow = DateTime.utc(2026, 12, 30));
+  tearDown(() => LiveDocumentsScreen.debugNow = null);
 
   testWidgets('the picture, Documents (393 x 852, en)', (t) async {
     final key = await pumpDesignPage(
