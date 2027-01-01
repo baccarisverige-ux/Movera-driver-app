@@ -464,6 +464,7 @@ extension _AcceptRideTrip on _AcceptRideState {
   }
 
   Future<void> _resyncTrip({bool reopen = false}) async {
+    if (reopen) _AcceptRideLostAnswer(this)._askLostAnswer();
     try {
       await _realtime.reconnectAndResync(widget.tripId, reopen: reopen);
     } catch (_) {
@@ -1334,10 +1335,12 @@ extension _AcceptRideTrip on _AcceptRideState {
             ) ||
             !mounted ||
             _rideLifecycle.terminal)) {
+      final trips = _AcceptRideLive(this)._liveTrips;
+      _AcceptRideLostAnswer(this)._lost.complete =
+          trips?.isUnanswered(widget.tripId) ?? false;
       _completionInFlight = false;
       _stageTransitioning = false;
       _confirmedCash = null;
-      final trips = _AcceptRideLive(this)._liveTrips;
       // A: the rider changed how the ride is paid; not sent again: the
       // new collect step.
       if ((trips?.takePaymentChanged(widget.tripId) ?? false) && mounted) {

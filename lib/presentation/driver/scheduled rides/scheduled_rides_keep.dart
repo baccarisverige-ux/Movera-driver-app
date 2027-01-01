@@ -320,6 +320,7 @@ Future<BookedRideAnswer> claimBookedRide(
     case null:
       return (won: true, open: false, refusal: null, words: null);
     case ReservationRefusal.network:
+      unawaited(ScheduledRideStore.readAfterLostAnswer(live));
       return no(tr.islandNoConnection, open: true);
     case ReservationRefusal.changed:
       // The rider changed it: show the new time and price, the driver decides again.

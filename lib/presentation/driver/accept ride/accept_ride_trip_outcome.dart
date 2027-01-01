@@ -67,6 +67,17 @@ extension _AcceptRideTripOutcome on _AcceptRideState {
         ? TripStatus.cancelledByRider
         : event.status!;
     try {
+      if (_AcceptRideLostAnswer(this)._ownLostEnd(status) case final reason?
+          when !_rideLifecycle.terminal) {
+        final to = _rideLifecycle.driverTarget(
+          status == TripStatus.noShow ? TripCommand.noShow : TripCommand.cancel,
+        );
+        if (to != null) {
+          _pendingProjection = null;
+          await _endAsAsked(reason, to);
+          return;
+        }
+      }
       // The trip ended with money the driver has to hear of: the finish
       // road, whoever ended it and whatever step this phone is at.
       if (_serverFinishOf(event, status) case final money?) {

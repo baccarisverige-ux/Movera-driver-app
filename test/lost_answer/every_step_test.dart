@@ -503,8 +503,8 @@ void main() {
         Future<void> press() async {
           if (accept) {
             await claimBookedRide(live, 'trp_b');
-          } else {
-            await live.release('trp_b');
+          } else if (!await live.release('trp_b')) {
+            unawaited(ScheduledRideStore.readAfterLostAnswer(live));
           }
         }
 

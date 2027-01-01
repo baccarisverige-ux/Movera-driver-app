@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart' show ValueNotifier, visibleForTesting;
 import 'package:movera/core/calls/trip_calls_on.dart';
 import 'package:movera/core/api/api_client.dart';
 import 'package:movera/core/api/api_error.dart';
@@ -277,6 +277,26 @@ class LiveTripCommands {
   /// the stream is dropped as their echo.
   final Set<String> _versionless = {};
 
+  /// Where the step now waiting for its answer leads, per trip: its echo is
+  /// held back until the answer shows it. No answer: the mark is gone and
+  /// the trip is read again ([lostAnswers]), so nothing is missed.
+  final Map<String, Set<String>> _asked = {};
+
+  /// Trips with a step that got no answer: what the server did with it is
+  /// not known until the trip is read ([follow]) or a step is answered.
+  final Set<String> _unanswered = {};
+
+  /// Counts the steps that got no answer; the trip screen then reads the
+  /// trip until it is known again ([isUnanswered]).
+  final ValueNotifier<int> lostAnswers = ValueNotifier<int>(0);
+
+  bool isUnanswered(String tripId) => _unanswered.contains(tripId);
+
+  void _noAnswer(String tripId) {
+    _unanswered.add(tripId);
+    lostAnswers.value++;
+  }
+
   /// One Idempotency-Key per command (path and body) until it is answered.
   final Map<String, String> _keys = {};
 
@@ -336,6 +356,7 @@ class LiveTripCommands {
     // merge below keeps old keys, so nothing reads appPaymentMethod from it).
     PaidInApp.note(id, projection);
     TripCallsOn.note(id, projection, tripRead: tripRead);
+    if (tripRead) _unanswered.remove(id);
     _trips[id] = {...?_trips[id], ...projection};
     // v0.18.229 (P2 K4 fix 1): the island's words follow the driver's active
     // trip as this store knows it (the same rule as [activeZoneId]), so an
@@ -420,7 +441,9 @@ class LiveTripCommands {
     Object? finish,
   }) {
     if (finish is Map) return false;
-    if (status == null || !(_own[tripId]?.contains(status) ?? false)) {
+    if (status == null) return false;
+    if (!(_own[tripId]?.contains(status) ?? false) &&
+        !(_asked[tripId]?.contains(status) ?? false)) {
       return false;
     }
     final mine = _ownVersion[tripId];
@@ -438,6 +461,8 @@ class LiveTripCommands {
     _changed.remove(tripId);
     _unsupported.remove(tripId);
     _own.remove(tripId);
+    _unanswered.remove(tripId);
+    _asked.remove(tripId);
     _ownVersion.remove(tripId);
     _versionless.remove(tripId);
   }
@@ -569,13 +594,23 @@ class LiveTripCommands {
       );
     }
     if (!boarded.ok) return boarded;
-    return _step(
-      tripId,
-      'start',
-      done: const {'in_trip', 'approaching_dropoff'},
-      leadsTo: const {'in_trip'},
-    );
+    return _startTrip(tripId);
   }
+
+  Future<LiveTripOutcome> _startTrip(String tripId) => _step(
+    tripId,
+    'start',
+    done: const {'in_trip', 'approaching_dropoff'},
+    leadsTo: const {'in_trip'},
+  );
+
+  /// The second half of "Start trip", when only its first half (`board`)
+  /// reached the server: it completes a trip only from `in_trip`. Done, and
+  /// nothing sent, in every other state.
+  Future<LiveTripOutcome> _finishStart(String tripId) async =>
+      statusOf(tripId) == 'rider_onboard'
+      ? _startTrip(tripId)
+      : const LiveTripOutcome.ok();
 
   /// Finish (`complete`). [preview] is the frozen price the driver was
   /// shown (contract v0.18.1 §26): its `previewId`. [cashCollected] is the
@@ -597,6 +632,8 @@ class LiveTripCommands {
     // goes out now, unless the preview of this finish already sent it.
     if (!_positionSentForFinish(tripId)) await _sendPositionNow();
     _finishPositionAt.remove(tripId);
+    final started = await _finishStart(tripId);
+    if (!started.ok) return started;
     final paidByCard = isCardPaymentMethod(
       wirePaymentMethod(_trips[tripId]?['paymentMethod']),
     );
@@ -731,6 +768,7 @@ class LiveTripCommands {
     _offline.remove(tripId);
     await _sendPositionNow();
     _finishPositionAt[tripId] = _now();
+    await _finishStart(tripId);
     try {
       final answer = await _api.get(
         '/api/v1/driver/trips/${Uri.encodeComponent(tripId)}/complete-preview',
@@ -858,6 +896,7 @@ class LiveTripCommands {
         if (!error.isRetryable) _keys.remove(signature);
         final projection = error.projection;
         if (projection != null) observe({'tripId': tripId, ...projection});
+        if (error.isUnanswered) _noAnswer(tripId);
         // Already recorded (another screen, or a lost answer; the back tap:
         // the server resumed the stop wait first): nothing to do.
         if (error.reason == 'stop_already_arrived' && verb == 'arrive' ||
@@ -946,6 +985,7 @@ class LiveTripCommands {
         if (!error.isRetryable) _keys.remove(signature);
         final projection = error.projection;
         if (projection != null) observe({'tripId': tripId, ...projection});
+        if (error.isUnanswered) _noAnswer(tripId);
         if (error.code == 'version_mismatch' && attempt == 0) continue;
         DriverLog.warn(
           'route change $verb refused: ${error.detail}',
@@ -1017,10 +1057,10 @@ class LiveTripCommands {
     } on ApiError catch (error) {
       DriverLog.warn('trip $tripId not refreshed: ${error.code}', name: 'live');
       final status = error.statusCode;
-      return (
-        trip: null,
-        gone: (status == 403 && !error.isAccountSuspended) || status == 404,
-      );
+      final gone =
+          (status == 403 && !error.isAccountSuspended) || status == 404;
+      if (gone) _unanswered.remove(tripId);
+      return (trip: null, gone: gone);
     }
   }
 
@@ -1066,9 +1106,7 @@ class LiveTripCommands {
       });
       final signature = '$path ${_repeatText(payload)}';
       final key = _keys.putIfAbsent(signature, ApiClient.randomKey);
-      final own = _own.putIfAbsent(tripId, () => <String>{});
-      final added = leadsTo.difference(own);
-      own.addAll(added);
+      _asked[tripId] = leadsTo;
       try {
         final answer = await _api.post(
           path,
@@ -1077,6 +1115,10 @@ class LiveTripCommands {
         );
         _keys.remove(signature);
         observe(answer);
+        // Only an answer says the step was done: its echo on the stream is
+        // this phone's own from here. Without one everything is news.
+        _own.putIfAbsent(tripId, () => <String>{}).addAll(leadsTo);
+        _unanswered.remove(tripId);
         final answered = answer['version'];
         // An answer without a version leaves this phone's own version
         // unknown: then nothing is filtered as its echo (a newer
@@ -1093,10 +1135,7 @@ class LiveTripCommands {
         if (!error.isRetryable) _keys.remove(signature);
         final projection = error.projection;
         if (projection != null) observe({'tripId': tripId, ...projection});
-        if (!error.neverReachedServer) {
-          // Refused: its echo will not come.
-          own.removeAll(added);
-        }
+        if (error.isUnanswered) _noAnswer(tripId);
         // A 409 whose projection is already where this step leads (the
         // server arrived the trip by GPS, then this phone's arrive landed
         // with the current version: `invalid_transition`): the step is
@@ -1117,6 +1156,8 @@ class LiveTripCommands {
           liveTripErrorMessage(error),
           error: error,
         );
+      } finally {
+        _asked.remove(tripId);
       }
     }
     return _unknown;

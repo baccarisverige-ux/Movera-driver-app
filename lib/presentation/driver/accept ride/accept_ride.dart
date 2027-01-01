@@ -192,6 +192,7 @@ part 'accept_ride_new_sheet.dart';
 part 'accept_ride_sheet_control.dart';
 part 'accept_ride_late_eta.dart';
 part 'accept_ride_live.dart';
+part 'accept_ride_lost_answer.dart';
 part 'accept_ride_pickup.dart';
 part 'accept_ride_route_change.dart';
 part 'accept_ride_state_getters.dart';
@@ -974,7 +975,7 @@ class _AcceptRideState extends State<AcceptRide>
     _rideSheetPositionGuardTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     _waitTimer?.cancel();
-    _followPoll?.cancel();
+    _AcceptRideLostAnswer(this)._stopFollowing();
     _realtimeSubscription?.cancel();
     _realtime.unsubscribe();
     if (_ownsRealtime) {

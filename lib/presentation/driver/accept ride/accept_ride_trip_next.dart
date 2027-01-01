@@ -421,9 +421,23 @@ extension _AcceptRideTripNext on _AcceptRideState {
             ) ||
             !mounted ||
             _rideLifecycle.terminal)) {
+      if (_liveTrips?.isUnanswered(widget.tripId) ?? false) {
+        _AcceptRideLostAnswer(this)._lost.cancel = reason;
+      }
       _cancellationInFlight = false;
       return;
     }
+    await _endAsAsked(reason, outcome);
+  }
+
+  /// The server took the driver's own cancel or no-show: the trip ends here
+  /// at [outcome].
+  Future<void> _endAsAsked(
+    _TripCancellationReason reason,
+    TripStatus outcome,
+  ) async {
+    _cancellationInFlight = true;
+    final noShow = outcome == TripStatus.noShow;
     // Finder L8 (owner 2026-11-07): the driver ended the trip with the
     // rider on board. The server priced the trip and booked the cash
     // (`finish.cashToCollect`): the driver sees the same cash sheet as when

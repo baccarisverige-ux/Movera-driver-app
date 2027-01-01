@@ -17,7 +17,12 @@ extension _AcceptRideServerFinish on _AcceptRideState {
     if (money == null || finish == null) return null;
     final collects =
         _AcceptRidePayment(this)._paidByCashNow && money.cash.minorUnits > 0;
-    return finish.riderEndedEarly || collects ? money : null;
+    // His own Complete whose answer was lost: his own finish, also when it
+    // is paid in the app.
+    final own =
+        status == TripStatus.completed &&
+        _AcceptRideLostAnswer(this)._lost.complete;
+    return finish.riderEndedEarly || collects || own ? money : null;
   }
 
   /// A cash trip shows the cash sheet with `finish.cashToCollect`, unless
