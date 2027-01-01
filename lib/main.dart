@@ -785,7 +785,7 @@ class _MoveraAppState extends State<MoveraApp> {
       await _auth.endSessionHereFirst(session: session);
       rethrow;
     }
-    _live?.signedIn();
+    _live?.signedIn(_auth.signInCount);
     // The saved Ride preferences (server copy) after every sign-in, not
     // only at app start: logout reset them to all on.
     unawaited(DriverCategoryChoice.restore());

@@ -330,17 +330,18 @@ class LiveDriverServices {
     );
   }
 
-  bool _signedInStarted = false;
+  /// The sign-in that is set up (0: a kept session), null without one.
+  int? _signIn;
 
   /// Set by the app root: runs once per session start (push, R7).
   void Function()? afterSignedIn;
 
-  /// The driver has a session (a sign-in, or one kept from before): the
-  /// zones, the settings with their stream and the content are read now.
-  /// Once per session.
-  void signedIn() {
-    if (_signedInStarted) return;
-    _signedInStarted = true;
+  /// The driver has a session, kept or from sign-in number [signIn]: zones,
+  /// settings, content are read, once; a newer one ends the last set-up.
+  void signedIn([int signIn = 0]) {
+    if (signIn <= (_signIn ?? -1)) return;
+    if (_signIn != null) signedOut();
+    _signIn = signIn;
     // Contract v0.18.3 R7: push is set up once there is a session.
     afterSignedIn?.call();
     unawaited(zones.start());
@@ -360,7 +361,7 @@ class LiveDriverServices {
   void signedOut() {
     // v0.18.154 P16c review S-D2: the next account starts unknown.
     MinAppVersion.signedOut();
-    _signedInStarted = false;
+    _signIn = null;
     config.stop();
     events.events.clear();
     presence.signedOut();
@@ -382,7 +383,7 @@ class LiveDriverServices {
   /// read again (G4-F6).
   void resumed() {
     presence.resumed();
-    if (_signedInStarted) {
+    if (_signIn != null) {
       // D12-5: not again when read in the last minute.
       unawaited(events.refreshIfStale());
       // Job 3 / L19: settings changed while the app was away apply now.

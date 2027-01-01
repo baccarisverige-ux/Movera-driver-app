@@ -62,6 +62,9 @@ void main() {
   /// Each signed-in read: the path and the driver it was asked for.
   final reads = <(String, String)>[];
 
+  /// Whose settings streams the app closed.
+  final closedStreams = <String>[];
+
   /// What the held sign-out answers, or null: answered at once.
   Completer<void>? signOutHeld;
   var signOuts = 0;
@@ -106,7 +109,9 @@ void main() {
     // The settings stream is open and quiet.
     if (path.endsWith('/stream')) {
       return http.StreamedResponse(
-        StreamController<List<int>>().stream,
+        StreamController<List<int>>(
+          onCancel: () => closedStreams.add(asked),
+        ).stream,
         200,
         headers: {'content-type': 'text/event-stream'},
       );
@@ -305,6 +310,60 @@ void main() {
     });
   }
 
+  for (final (who, id) in [
+    ('another driver', 'drv_C'),
+    ('the same driver', 'drv_A'),
+  ]) {
+    testWidgets('$who signed in over a slow Log out: its late end leaves the '
+        'new session\'s set-up alone', (tester) async {
+      await slowLogOut(tester);
+      closedStreams.clear();
+      addTearDown(TodayEarnings.reset);
+      addTearDown(PaidInApp.reset);
+      await signIn(tester, id);
+      expect(closedStreams, ['drv_A']);
+      // What he has and keeps from now on.
+      await tester.runAsync(TodayEarnings.refresh);
+      PaidInApp.note('trip-new', {
+        'paymentMethod': 'card',
+        'appPaymentMethod': 'klarna',
+      });
+      final prefs = (await tester.runAsync(SharedPreferences.getInstance))!;
+      await tester.runAsync(
+        () => prefs.setString(PrefsTripHistoryRepository.key, 'his'),
+      );
+      reads.clear();
+      pushSetUps = 0;
+
+      signOutHeld!.complete();
+      await _settle(tester);
+      expect(closedStreams, ['drv_A'], reason: 'his own stream stays open');
+      expect(
+        [TodayEarnings.label.value, PaidInApp.of('trip-new')],
+        ['418,00 kr', 'klarna'],
+      );
+      expect(prefs.getString(PrefsTripHistoryRepository.key), 'his');
+      expect(prefs.getString(localDataOwnerKey), id);
+      expect(await tester.runAsync(tokens.readAccess), _jwt(id));
+      expect([pushSetUps, ...reads], [0], reason: 'set up once');
+      await close(tester);
+    });
+  }
+
+  testWidgets('the same driver signs in over his slow Log out: what the phone '
+      'kept for him stays', (tester) async {
+    await slowLogOut(tester);
+    final prefs = (await tester.runAsync(SharedPreferences.getInstance))!;
+    await tester.runAsync(
+      () => prefs.setString(PrefsTripHistoryRepository.key, 'his'),
+    );
+    await signIn(tester, 'drv_A');
+    signOutHeld!.complete();
+    await _settle(tester);
+    expect(prefs.getString(PrefsTripHistoryRepository.key), 'his');
+    await close(tester);
+  });
+
   testWidgets('a Log out that ended before the sign-in (as always): the new '
       'sign-in is set up', (tester) async {
     await slowLogOut(tester);
@@ -341,9 +400,13 @@ void main() {
         store.release.complete();
         await _settle(tester);
       }
+      addTearDown(TodayEarnings.reset);
+      await tester.runAsync(TodayEarnings.refresh);
+      expect(TodayEarnings.label.value, isNotNull);
       reads.clear();
       pushSetUps = 0;
       await signIn(tester, 'drv_C');
+      expect(TodayEarnings.label.value, isNull, reason: 'not his total');
       expect(await tester.runAsync(tokens.readAccess), _jwt('drv_C'));
       expectSetUpFor('drv_C');
       if (!ended) store.release.complete();
