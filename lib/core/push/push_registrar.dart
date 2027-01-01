@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:movera/core/api/api_client.dart';
+import 'package:movera/core/api/api_error.dart';
 import 'package:movera/core/logging/driver_log.dart';
 import 'package:movera/core/push/push_config.dart';
 import 'package:movera/core/push/push_platform.dart';
@@ -116,10 +117,14 @@ class PushRegistrar {
 
   /// v0.18.156 (iOS): push was allowed but the phone had no token yet (the
   /// APNs token was not there after 5 s): try once more the next time the
-  /// app comes to the foreground, while still signed in.
+  /// app comes to the foreground, while still signed in. The same after a
+  /// set-up that got no answer (no network), and when he goes online.
   final void Function(void Function() callback) _whenResumed;
   bool _active = false;
   bool _retryPending = false;
+
+  /// The last set-up failed without a no: it is owed once more.
+  bool _owed = false;
 
   static void _nextResume(void Function() callback) {
     late final AppLifecycleListener listener;
@@ -132,17 +137,32 @@ class PushRegistrar {
   }
 
   void _retryOnResume() {
+    _owed = true;
     if (_retryPending) return;
     _retryPending = true;
     try {
       _whenResumed(() {
         _retryPending = false;
-        if (_active) unawaited(signedIn());
+        _again();
       });
     } catch (_) {
       _retryPending = false;
     }
   }
+
+  void _again() {
+    if (_active && _owed) unawaited(signedIn());
+  }
+
+  /// He went online: never a whole shift without offer notifications
+  /// because one set-up had no network.
+  Future<void> wentOnline() async {
+    await _running;
+    _again();
+  }
+
+  /// The session is over: nothing is set up again for it.
+  void sessionOver() => _active = false;
 
   final PushPlatform platform;
   final PushApi api;
@@ -157,6 +177,7 @@ class PushRegistrar {
   /// registered, or null.
   Future<String?> signedIn() async {
     _active = true;
+    _owed = false;
     final previous = _running;
     if (previous != null) await previous;
     final run = _signedIn();
@@ -189,6 +210,7 @@ class PushRegistrar {
       }
       if (!await platform.prepare(web)) return null;
       final permission = await platform.permission();
+      if (!_active) return null;
       if (permission == 'denied') return null;
       if (permission != 'granted') {
         if (await store.explained()) return null;
@@ -209,10 +231,13 @@ class PushRegistrar {
           // The server forgets a dead token on its own.
         }
       }
+      if (!_active) return null;
       await api.register(token, platform.platformName);
       await store.setToken(token);
       return token;
     } catch (error) {
+      // Anything but the server's own no.
+      if (error is! ApiError || error.isRetryable) _retryOnResume();
       DriverLog.warn('push not set up: ${error.runtimeType}', name: 'push');
       return null;
     }

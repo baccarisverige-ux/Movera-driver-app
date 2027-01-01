@@ -678,6 +678,7 @@ class LivePresence {
         // G3-R2: online, but outside his zones the popup says so.
         DriverAreaWatch.instance.observe(profile);
         _startOnline(first: fix);
+        onOnline?.call();
         return null;
       } catch (error) {
         _wantOnline = false;
@@ -731,6 +732,8 @@ class LivePresence {
   /// L-RADAR-STUCK: Home's way online after a restart, asked again when the
   /// trip that restart opened has ended.
   VoidCallback? onResumeAfterTrip;
+
+  VoidCallback? onOnline;
 
   Future<void> _settleAfterTrip(bool mayResume) async {
     final resume = onResumeAfterTrip;
