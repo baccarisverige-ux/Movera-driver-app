@@ -12,7 +12,8 @@ import 'package:movera/core/logging/driver_log.dart';
 /// [webSessionTokenStore]); memory anywhere else (tests, Linux CI).
 ///
 /// A store that fails (a missing plugin, a locked Keychain) falls back to
-/// memory for that call and logs it without the tokens.
+/// memory and logs it without the tokens. A pair it could not save is the
+/// session until a later save succeeds: the pair it still holds is over.
 class SecureTokenStore implements TokenStore, SignOutCount {
   SecureTokenStore({TokenStore? override, SecureKeyValue? native})
     : _override = override,
@@ -27,6 +28,10 @@ class SecureTokenStore implements TokenStore, SignOutCount {
   @override
   int get signOuts => _signOuts;
   int _signOuts = 0;
+
+  /// The newest pair is in [_memory] only: the store could not save it.
+  bool _unsaved = false;
+  int _saves = 0;
   late final TokenStore? _web = kIsWeb ? webSessionTokenStore() : null;
 
   /// One entry holding both tokens as JSON (native).
@@ -49,8 +54,13 @@ class SecureTokenStore implements TokenStore, SignOutCount {
   @override
   Future<void> save({required String access, required String refresh}) async {
     final signOutsBefore = _signOuts;
+    final mine = ++_saves;
     try {
       await _active.save(access: access, refresh: refresh);
+      // A newer pair that failed meanwhile stays the newest.
+      if (mine != _saves || !_unsaved) return;
+      _unsaved = false;
+      await _memory.clear();
     } catch (error) {
       DriverLog.warn(
         'secure save failed: ${error.runtimeType}',
@@ -58,13 +68,15 @@ class SecureTokenStore implements TokenStore, SignOutCount {
       );
       // Job 21 (as the rider's G13): a sign-out while this save was on its
       // way keeps no pair in memory.
-      if (_signOuts != signOutsBefore) return;
+      if (_signOuts != signOutsBefore || mine != _saves) return;
+      _unsaved = true;
       await _memory.save(access: access, refresh: refresh);
     }
   }
 
   @override
   Future<String?> readAccess() async {
+    if (_unsaved) return _memory.readAccess();
     try {
       return await _active.readAccess();
     } catch (error) {
@@ -78,6 +90,7 @@ class SecureTokenStore implements TokenStore, SignOutCount {
 
   @override
   Future<String?> readRefresh() async {
+    if (_unsaved) return _memory.readRefresh();
     try {
       return await _active.readRefresh();
     } catch (error) {
@@ -94,6 +107,7 @@ class SecureTokenStore implements TokenStore, SignOutCount {
     // Job 21: counted first, so a renewal answering during the wipe is
     // dropped.
     _signOuts++;
+    _unsaved = false;
     try {
       await _active.clear();
     } catch (error) {
