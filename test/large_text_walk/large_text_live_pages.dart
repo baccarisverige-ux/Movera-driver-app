@@ -3,6 +3,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:movera/core/account/driver_account.dart';
@@ -215,7 +216,13 @@ final livePages = <String, Widget Function()>{
   'MyFleet': () => MyFleetScreen(account: liveSession()),
   'MyFleetNoFleet': () => MyFleetScreen(account: liveSession(fleet: false)),
   'JoinFleet': () => JoinFleetScreen(account: liveSession(fleet: false)),
-  'LiveDocuments': () => LiveDocumentsScreen(account: liveSession()),
+  'LiveDocuments': () {
+    // The licence ends 2027-06-30: counted from a fixed day, it stays
+    // "approved" (not "expiring" from 2027-05-31).
+    LiveDocumentsScreen.debugNow = DateTime.utc(2026, 12, 30);
+    addTearDown(() => LiveDocumentsScreen.debugNow = null);
+    return LiveDocumentsScreen(account: liveSession());
+  },
   'AddCar': () => AddCarScreen(account: liveSession()),
   'LiveSupport': () =>
       LiveSupportInbox(tickets: ServerSupportTickets(api: _api(liveClient()))),

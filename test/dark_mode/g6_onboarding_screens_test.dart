@@ -78,7 +78,11 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     DriverAppTexts.language = 'en';
+    // The driving licence ends 2027-06-30: counted from a fixed day, it
+    // stays "approved" (not "expiring" from 2027-05-31).
+    LiveDocumentsScreen.debugNow = DateTime.utc(2026, 12, 30);
   });
+  tearDown(() => LiveDocumentsScreen.debugNow = null);
 
   final shots = Platform.environment['DARK_SHOTS'];
 

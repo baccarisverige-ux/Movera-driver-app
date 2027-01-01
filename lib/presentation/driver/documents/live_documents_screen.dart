@@ -48,6 +48,11 @@ class LiveDocumentsScreen extends StatefulWidget {
   final DriverAccountSession account;
   final DocumentFilePicker filePicker;
 
+  /// Tests only: the day an end date is counted from ("expiring",
+  /// "expired"). Null = the real clock.
+  @visibleForTesting
+  static DateTime? debugNow;
+
   @override
   State<LiveDocumentsScreen> createState() => _LiveDocumentsScreenState();
 }
@@ -350,7 +355,7 @@ class _LiveDocumentsScreenState extends State<LiveDocumentsScreen>
       warnDays: isCar
           ? settings.settings?.vehicleWarnDays
           : settings.settings?.warnDays.firstOrNull,
-      now: DateTime.now(),
+      now: LiveDocumentsScreen.debugNow ?? DateTime.now(),
     );
     final expiresAt = doc?.expiresAt ?? _summaryExpiry(type, summary);
     // v0.18.166 (signupV2.profilePhoto.locked, owner 2026-11-26 "Peut
