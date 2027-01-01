@@ -410,8 +410,16 @@ class LiveTripCommands {
   /// True when [status] is where one of this phone's own commands took
   /// [tripId] (its echo on the event stream).
   /// A [version] above the one this phone's last command left the trip
-  /// at is news, whatever its status.
-  bool isOwnEcho(String tripId, String? status, {int? version}) {
+  /// at is news, whatever its status. So is an end with money for the
+  /// driver ([finish], the projection's own block): the page knows whether
+  /// its own finish already said it.
+  bool isOwnEcho(
+    String tripId,
+    String? status, {
+    int? version,
+    Object? finish,
+  }) {
+    if (finish is Map) return false;
     if (status == null || !(_own[tripId]?.contains(status) ?? false)) {
       return false;
     }

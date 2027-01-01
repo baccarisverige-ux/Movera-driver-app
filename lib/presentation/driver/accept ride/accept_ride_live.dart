@@ -40,6 +40,7 @@ extension _AcceptRideLive on _AcceptRideState {
           widget.tripId,
           wire as String,
           version: version is num ? version.toInt() : null,
+          finish: projection['finish'],
         )) {
       return;
     }
