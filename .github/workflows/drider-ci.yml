@@ -177,7 +177,7 @@ jobs:
           python3 tool/test_parts.py list ${{ matrix.part }} > "$RUNNER_TEMP/files.txt"
           mapfile -t files < "$RUNNER_TEMP/files.txt"
           echo "${#files[@]} test files in this part"
-          flutter test --coverage --file-reporter json:coverage/report.json "${files[@]}"
+          flutter test --coverage --branch-coverage --file-reporter json:coverage/report.json "${files[@]}"
 
       - name: Hand over this part's results
         if: "!cancelled()"
@@ -241,6 +241,27 @@ jobs:
         if: "!cancelled()"
         # 91.8 % on main at the Phase 2 audit (baseline-2026-10.md section 5).
         run: python3 tool/check_coverage.py coverage/lcov.info lib/core/ 91.5
+
+      # TEN-COVERAGE-FLOORS (owner 2027-01-01): the whole app and the folders with money, payment, sign-in or safety code.
+      # On a pull request the BASE branch's copy of the script decides, and the higher floor of the two branches counts.
+      - name: Coverage floors (tool/coverage_floors.json)
+        if: "!cancelled()"
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          gate=(tool/coverage_floors.py check coverage/lcov.info --table)
+          if [ -n "$BASE" ]; then
+            git fetch -q --depth=1 origin "refs/heads/$BASE"
+            if git cat-file -e FETCH_HEAD:tool/coverage_floors.json && git cat-file -e FETCH_HEAD:tool/coverage_floors.py; then
+              mkdir .coverage-base
+              git show FETCH_HEAD:tool/coverage_floors.py > .coverage-base/coverage_floors.py
+              git show FETCH_HEAD:tool/coverage_floors.json > .coverage-base/floors.json
+              gate=(.coverage-base/coverage_floors.py "${gate[@]:1}" --base .coverage-base/floors.json)
+            else
+              echo "The base branch has no coverage gate yet: this branch's own copy runs."
+            fi
+          fi
+          python3 "${gate[@]}"
 
       - name: Upload coverage
         if: always()
