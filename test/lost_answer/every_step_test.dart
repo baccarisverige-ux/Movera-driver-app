@@ -8,7 +8,9 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:movera/core/ride/active_ride_repository.dart';
+import 'package:movera/core/ride/cancel_reasons.dart';
 import 'package:movera/presentation/driver/accept%20ride/accept_ride.dart';
 import 'package:movera/presentation/driver/home/components/home_island_notices.dart';
 import 'package:movera/presentation/driver/scheduled%20rides/scheduled_rides.dart';
@@ -51,7 +53,7 @@ enum _Moment {
   final String words;
 }
 
-enum _Line { good, answerLost, down, slow }
+enum _Line { good, answerLost, down, slow, held, broken }
 
 /// As the server: a step is done once per key, and only from its state.
 class _Server extends FakeServer {
@@ -63,6 +65,21 @@ class _Server extends FakeServer {
 
   /// The trip cannot be read either.
   bool readsDown = false;
+
+  /// What a [_Line.held] step is answered, when the test says so; the
+  /// server does not do it.
+  final Completer<http.StreamedResponse> heldAnswer = Completer();
+
+  /// Movera takes the ride back.
+  void takeBack() {
+    trip = null;
+    activeTripId = null;
+    eventsMode = 'gone';
+    for (final c in connections) {
+      if (!c.closed) unawaited(c.close());
+    }
+  }
+
   final List<String> applied = [];
   final Map<String, Map<String, Object?>> _first = {};
 
@@ -141,7 +158,7 @@ class _Server extends FakeServer {
     }
 
     if (verb == 'cancel') {
-      if (status != 'in_trip') {
+      if (status != 'in_trip' && status != 'rider_onboard') {
         final version = (now['version']! as int) + 1;
         trip = null;
         activeTripId = null;
@@ -184,6 +201,7 @@ class _Server extends FakeServer {
     final sent = path.split('/').last;
     final now = sent == verb ? line : _Line.good;
     if (now == _Line.down) throw http.ClientException('no connection');
+    if (now == _Line.held) return heldAnswer.future;
     final answer = _do(
       sent,
       request.headers.entries
@@ -222,7 +240,7 @@ class _H extends Harness {
     await frames(const Duration(seconds: 1));
   }
 
-  Future<void> openAt(_Step step) async {
+  Future<void> openAt(_Step step, {String? from}) async {
     for (final s in const [
       'accepted',
       'driver_to_pickup',
@@ -231,7 +249,7 @@ class _H extends Harness {
       'in_trip',
     ]) {
       server.change(s, send: false);
-      if (s == step.from) break;
+      if (s == (from ?? step.from)) break;
     }
     server.activeTripId = tripId;
     await rides.save(savedTrip(step.shown));
@@ -326,6 +344,11 @@ class _Booked extends FakeServer {
   _Line line = _Line.good;
   bool his = false;
   bool listDown = false;
+
+  /// What a [_Line.broken] request is answered, and whether the server did
+  /// it before that.
+  int trouble = 500;
+  bool doneInTrouble = true;
   final List<String> applied = [];
   final Set<String> _keys = {};
 
@@ -356,6 +379,9 @@ class _Booked extends FakeServer {
     final key = request.headers.entries
         .firstWhere((h) => h.key.toLowerCase() == 'idempotency-key')
         .value;
+    if (line == _Line.broken && !doneInTrouble) {
+      return _json(trouble, {'code': 'unavailable'});
+    }
     if (_keys.add(key)) {
       if (his == (verb == 'accept')) {
         return _json(409, {'code': 'conflict', 'reason': 'taken'});
@@ -364,6 +390,7 @@ class _Booked extends FakeServer {
       applied.add(verb);
     }
     if (line == _Line.answerLost) throw http.ClientException('answer lost');
+    if (line == _Line.broken) return _json(trouble, {'code': 'unavailable'});
     if (line == _Line.slow) {
       await Future<void>.delayed(const Duration(seconds: 12));
     }
@@ -376,6 +403,44 @@ class _B extends Harness {
   final _Booked _server = _Booked();
   @override
   _Booked get server => _server;
+
+  bool get isHis => ScheduledRideStore.upcoming.any((r) => r.id == 'trp_b');
+
+  /// His Scheduled rides, over Home.
+  Future<void> openList({required bool accepted}) async {
+    unawaited(
+      Navigator.of(tester.element(find.byType(Scaffold).first)).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ScheduledRidesScreen(accepted: accepted),
+        ),
+      ),
+    );
+    await frames(const Duration(seconds: 1));
+  }
+
+  Future<void> _tapLast(Finder what) async {
+    await tester.ensureVisible(what.last);
+    await frames(const Duration(milliseconds: 300));
+    await tester.tap(what.last);
+    await frames(const Duration(milliseconds: 600));
+  }
+
+  Future<void> tapAccept() async {
+    await _tapLast(find.textContaining('Sergels torg'));
+    await _tapLast(find.byType(FilledButton));
+  }
+
+  Future<void> tapGiveBack() async {
+    await _tapLast(find.textContaining('Sergels torg'));
+    await _tapLast(find.text(tr.schedCancelReservation));
+    await _tapLast(
+      find.text(
+        CancelReasons.current.of(CancelReasonGroup.scheduled).first.title,
+      ),
+    );
+    await _tapLast(find.text(tr.navContinue));
+    await _tapLast(find.text(tr.schedCancelReservation));
+  }
 }
 
 void main() {
@@ -471,13 +536,7 @@ void main() {
     await h.press(_Step.cancelBefore);
     await h.run(const Duration(seconds: 30));
     expect(h.stage, _before, reason: 'still his');
-    h.server
-      ..trip = null
-      ..activeTripId = null
-      ..eventsMode = 'gone';
-    for (final c in h.server.connections) {
-      if (!c.closed) unawaited(c.close());
-    }
+    h.server.takeBack();
     await h.run(const Duration(seconds: 30));
     final shown = h.stage;
     final told = h.islandTitles;
@@ -496,15 +555,14 @@ void main() {
         await h.openHome();
         final live = h.live.reservations;
         await ScheduledRideStore.syncFromServer(live);
-        bool isHis() =>
-            ScheduledRideStore.upcoming.any((ride) => ride.id == 'trp_b');
-        expect(isHis(), !accept);
+        expect(h.isHis, !accept);
+        if (!accept) await h.openList(accepted: true);
 
         Future<void> press() async {
           if (accept) {
-            await claimBookedRide(live, 'trp_b');
-          } else if (!await live.release('trp_b')) {
-            unawaited(ScheduledRideStore.readAfterLostAnswer(live));
+            unawaited(claimBookedRide(live, 'trp_b'));
+          } else {
+            await h.tapGiveBack();
           }
         }
 
@@ -515,7 +573,7 @@ void main() {
             _Moment.late => _Line.slow,
             _ => _Line.answerLost,
           };
-        unawaited(press());
+        await press();
         await h.frames(const Duration(seconds: 15));
         h.server
           ..listDown = false
@@ -531,14 +589,14 @@ void main() {
         }
         if (moment == _Moment.never || moment == _Moment.again) {
           if (moment == _Moment.never) expect(h.server.applied, isEmpty);
-          unawaited(press());
+          if (h.isHis != accept) await press();
         }
         await h.frames(const Duration(seconds: 90));
-        if (moment == _Moment.late) {
+        if (moment == _Moment.late && accept) {
           // Its answer came: the tap's own screen moves the ride.
           await ScheduledRideStore.syncFromServer(live);
         }
-        final shown = isHis();
+        final shown = h.isHis;
         final applied = [...h.server.applied];
         await h.leave();
         expect(shown, accept);
@@ -546,4 +604,184 @@ void main() {
       });
     }
   }
+
+  // Booked ride, Accept: the server answers that it is in trouble. Nobody
+  // said whether the ride is his.
+  for (final trouble in [500, 503, 408]) {
+    for (final done in [true, false]) {
+      testWidgets('accept a booked ride, answered $trouble, '
+          '${done ? 'done' : 'not done'} on the server: nothing says it is '
+          'gone, and the list ends where the server is', (tester) async {
+        final h = _B(tester);
+        await h.openHome();
+        await ScheduledRideStore.syncFromServer(h.live.reservations);
+        await h.openList(accepted: false);
+        h.server
+          ..trouble = trouble
+          ..doneInTrouble = done
+          ..line = _Line.broken
+          ..listDown = true;
+        await h.tapAccept();
+        await h.frames(const Duration(seconds: 1));
+        final gone = find.text(tr.islandNoLongerAvailable).evaluate().length;
+        final offered = ScheduledRideStore.openRequests.value == 1;
+        await h.frames(const Duration(seconds: 20));
+        h.server
+          ..listDown = false
+          ..line = _Line.good;
+        await h.frames(const Duration(seconds: 40));
+        final his = h.isHis;
+        final still = ScheduledRideStore.openRequests.value == 1;
+        await h.leave();
+        expect(gone, 0, reason: 'nobody said so');
+        expect(offered, isTrue, reason: 'it stays until the server says it');
+        expect(his, done);
+        expect(still, !done);
+        expect(h.server.applied, [if (done) 'accept']);
+      });
+    }
+  }
+
+  testWidgets('accept a booked ride, answered that another driver has it: '
+      'no longer available, at once', (tester) async {
+    final h = _B(tester);
+    await h.openHome();
+    await ScheduledRideStore.syncFromServer(h.live.reservations);
+    await h.openList(accepted: false);
+    h.server.his = true;
+    await h.tapAccept();
+    final gone = find.text(tr.islandNoLongerAvailable).evaluate().length;
+    await h.leave();
+    expect(gone, 1);
+  });
+
+  /// On the trip screen; the server has only the first half of his Start.
+  Future<_H> halfStarted(WidgetTester tester) async {
+    final h = _H(tester);
+    await h.openAt(_Step.cancelOnBoard, from: 'rider_onboard');
+    return h;
+  }
+
+  testWidgets('the rider is on board, half started, and his cancel never '
+      'arrives: the app starts nothing by itself', (tester) async {
+    final h = await halfStarted(tester);
+    h.server
+      ..verb = 'cancel'
+      ..line = _Line.down;
+    await h.press(_Step.cancelOnBoard);
+    await h.run(const Duration(seconds: 60));
+    final applied = [...h.server.applied];
+    final stage = h.stage;
+    h.server.line = _Line.good;
+    await h.press(_Step.cancelOnBoard);
+    await h.run(const Duration(seconds: 30));
+    final end = h.stage;
+    await h.leave();
+    expect(applied, isEmpty, reason: 'his last press was Cancel');
+    expect(stage, _driving, reason: 'the rider is on board on the server');
+    expect(end, isNull);
+    expect(h.server.applied, ['cancel']);
+  });
+
+  testWidgets('his Start is half sent, the line stays down, and then he '
+      'cancels: no Start follows by itself', (tester) async {
+    final h = _H(tester);
+    await h.openAt(_Step.start);
+    h.server
+      ..verb = 'start'
+      ..silent = true
+      ..readsDown = true
+      ..line = _Line.down;
+    await h.press(_Step.start);
+    expect(h.server.applied, ['board']);
+    h.server.verb = 'cancel';
+    await h.press(_Step.cancelBefore);
+    h.server.readsDown = false;
+    await h.run(const Duration(seconds: 60));
+    final applied = [...h.server.applied];
+    final stage = h.stage;
+    await h.leave();
+    expect(applied, ['board']);
+    expect(stage, _driving);
+  });
+
+  testWidgets('half started, and Finish is pressed: the Start is finished '
+      'inside it, and the trip ends', (tester) async {
+    final h = await halfStarted(tester);
+    await h.press(_Step.complete);
+    await h.run(const Duration(seconds: 30));
+    final shown = h.stage;
+    await h.leave();
+    expect(shown, isNull);
+    expect(h.server.applied, ['start', 'complete']);
+  });
+
+  http.StreamedResponse refused(int status, String reason) =>
+      http.StreamedResponse(
+        Stream.value(
+          utf8.encode(jsonEncode({'code': 'conflict', 'reason': reason})),
+        ),
+        status,
+        headers: {'content-type': 'application/json'},
+      );
+
+  for (final told in ['the stream closes', 'the news says so']) {
+    testWidgets('Movera takes the ride back while his cancel waits ($told), '
+        'and the cancel is refused: the trip closes, told as taken back', (
+      tester,
+    ) async {
+      final h = _H(tester);
+      await h.openAt(_Step.cancelBefore);
+      h.server
+        ..verb = 'cancel'
+        ..line = _Line.held;
+      await h.press(_Step.cancelBefore);
+      if (told == 'the stream closes') {
+        h.server.takeBack();
+      } else {
+        h.server
+          ..change('searching')
+          ..trip = null
+          ..activeTripId = null;
+      }
+      await h.run(const Duration(seconds: 5));
+      h.server.heldAnswer.complete(refused(409, 'invalid_transition'));
+      await h.run(const Duration(seconds: 30));
+      final shown = h.stage;
+      final titles = h.islandTitles;
+      final reads = h.server.seen
+          .where((r) => r.url.path == '/api/v1/trips/$tripId')
+          .length;
+      await h.run(const Duration(seconds: 30));
+      final later = h.server.seen
+          .where((r) => r.url.path == '/api/v1/trips/$tripId')
+          .length;
+      await h.leave();
+      expect(shown, isNull, reason: 'it is not his any more');
+      expect(titles, contains(HomeIslandNotices.tripRemoved.title));
+      expect(h.server.applied, isEmpty);
+      expect(later, reads, reason: 'read once, not on and on');
+    });
+  }
+
+  testWidgets('his cancel is refused and nobody took the ride back: he is '
+      'still on it, and nothing is read', (tester) async {
+    final h = _H(tester);
+    await h.openAt(_Step.cancelBefore);
+    h.server
+      ..verb = 'cancel'
+      ..line = _Line.held;
+    await h.press(_Step.cancelBefore);
+    int reads() => h.server.seen
+        .where((r) => r.url.path == '/api/v1/trips/$tripId')
+        .length;
+    final before = reads();
+    h.server.heldAnswer.complete(refused(409, 'cancel_not_now'));
+    await h.run(const Duration(seconds: 30));
+    final shown = h.stage;
+    final after = reads();
+    await h.leave();
+    expect(shown, _before);
+    expect(after, before);
+  });
 }
