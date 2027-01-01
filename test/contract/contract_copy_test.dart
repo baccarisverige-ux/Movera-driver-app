@@ -69,10 +69,10 @@ void main() {
   // draft v0.18.346 (movera-contracts #301, c8f6931e final: F1 and the
   // driverChoiceWins text, contract.json sha256 f7ee819b…): driverSound,
   // offerSoundStart, DriverPreferences.offerSoundId.
-  test('the copy is contract v0.18.346', () {
+  test('the copy is contract v0.18.351', () {
     expect(
       File('contracts/contract.json').readAsStringSync(),
-      contains('"version": "0.18.346"'),
+      contains('"version": "0.18.351"'),
     );
   });
 
