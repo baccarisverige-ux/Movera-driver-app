@@ -65,6 +65,13 @@ class ApiError implements Exception {
   /// True when the request never got an answer (offline, timed out).
   bool get neverReachedServer => code == network || code == timeout;
 
+  /// True when nobody said whether the server did it: no answer, or one
+  /// that only says the server was in trouble (408, 5xx).
+  bool get isUnanswered =>
+      neverReachedServer ||
+      statusCode == 408 ||
+      (statusCode != null && statusCode! >= 500);
+
   bool get isUnauthorized => statusCode == 401;
   bool get isForbidden => statusCode == 403;
 

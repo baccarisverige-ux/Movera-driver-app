@@ -401,6 +401,8 @@ class _MoveraAppState extends State<MoveraApp> {
       offerAlertsToPush();
       // The offline card's "Turn on" notifications registers push too.
       DevicePhoneChecks.notificationsAllowed = () => unawaited(push.signedIn());
+      // A set-up that had no network is tried again when he goes online.
+      live.presence.onOnline = () => unawaited(push.wentOnline());
       // L-a Q7 "Live push" (contract v0.18.45 §68): the booked rides are
       // read at sign-in, on each stream reconnect and on each
       // driver_reservations_changed, at most once every 2 s.
@@ -522,6 +524,7 @@ class _MoveraAppState extends State<MoveraApp> {
   Future<void> _sessionExpired() async {
     if (!DriverRuntimeConfig.current.authRequired) return;
     _live?.signedOut();
+    _push?.sessionOver();
     // A refused session (401): a kept SOS is told as not sent and dropped,
     // so it never goes with whoever signs in next.
     unawaited(DriverSos.signedOut());
@@ -782,7 +785,7 @@ class _MoveraAppState extends State<MoveraApp> {
       await _auth.endSessionHereFirst(session: session);
       rethrow;
     }
-    _live?.signedIn();
+    _live?.signedIn(_auth.signInCount);
     // The saved Ride preferences (server copy) after every sign-in, not
     // only at app start: logout reset them to all on.
     unawaited(DriverCategoryChoice.restore());

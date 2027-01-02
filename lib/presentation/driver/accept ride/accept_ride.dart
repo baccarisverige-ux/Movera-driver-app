@@ -177,6 +177,7 @@ part 'accept_ride_live_location.dart';
 part 'accept_ride_trip_outcome.dart';
 part 'accept_ride_trip_drive.dart';
 part 'accept_ride_trip_next.dart';
+part 'accept_ride_server_finish.dart';
 part 'accept_ride_server_next.dart';
 part 'accept_ride_server_next_check.dart';
 part 'accept_ride_offer_sound.dart';
@@ -191,6 +192,7 @@ part 'accept_ride_new_sheet.dart';
 part 'accept_ride_sheet_control.dart';
 part 'accept_ride_late_eta.dart';
 part 'accept_ride_live.dart';
+part 'accept_ride_lost_answer.dart';
 part 'accept_ride_pickup.dart';
 part 'accept_ride_route_change.dart';
 part 'accept_ride_state_getters.dart';
@@ -706,7 +708,7 @@ class _AcceptRideState extends State<AcceptRide>
   DriverLocation? _arrivalFix; // LOC-3: the newest one, also when it is wide.
   int _locationEpoch = 0;
   bool _stageTransitioning = false;
-  DriverRealtimeEvent? _pendingProjection, _ownCompletionEcho;
+  DriverRealtimeEvent? _pendingProjection, _ownEndEcho;
   bool _drainingProjection = false;
   Timer? _projectionRetry;
   Timer? _heldJumpConfirm;
@@ -973,7 +975,7 @@ class _AcceptRideState extends State<AcceptRide>
     _rideSheetPositionGuardTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     _waitTimer?.cancel();
-    _followPoll?.cancel();
+    _AcceptRideLostAnswer(this)._stopFollowing();
     _realtimeSubscription?.cancel();
     _realtime.unsubscribe();
     if (_ownsRealtime) {

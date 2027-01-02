@@ -84,6 +84,8 @@ Future<void> claimKeptSession({
     } catch (_) {
       // A token store that cannot be read or cleared: nothing more.
     }
+    // A sign-in came while it ended: that session is not this one's.
+    if (cleanUp().abandoned) return;
     signedOut();
   }
 }

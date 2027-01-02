@@ -115,6 +115,7 @@ extension _HomeRecovery on _DriverHomeState {
     // Scheduled rides: reminders, "Be online", "Leave now", the backup
     // and the request refreshes (driver-r5-7).
     _HomeScheduled(this)._planScheduled(catchUp: true);
+    _HomeAcceptNet(this)._askLostStartAgain();
   }
 
   /// "Close trip" on a stale or endpoint-less saved trip. Its secured

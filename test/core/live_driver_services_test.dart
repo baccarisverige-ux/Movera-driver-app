@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
+// ignore: depend_on_referenced_packages
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -104,28 +106,31 @@ void main() {
       expect(requests, isEmpty);
     });
 
-    test('start sends at once and then every interval; stop ends it', () async {
-      answers.addAll(
-        List.generate(
-          10,
-          (_) =>
-              (_) => json(200, {'accepted': 1}),
-        ),
-      );
-      final reporter = LiveLocationReporter(
-        api: api(),
-        location: _FixedLocation(),
-        every: const Duration(milliseconds: 40),
-      );
-      reporter.start();
-      await pumpEventQueue();
-      expect(requests, hasLength(1));
-      await Future<void>.delayed(const Duration(milliseconds: 100));
-      expect(requests.length, greaterThanOrEqualTo(2));
-      reporter.stop();
-      final sent = requests.length;
-      await Future<void>.delayed(const Duration(milliseconds: 120));
-      expect(requests, hasLength(sent));
+    test('start sends at once and then every interval; stop ends it', () {
+      // The test's own clock: a busy machine cannot delay a tick.
+      fakeAsync((time) {
+        answers.addAll(
+          List.generate(
+            10,
+            (_) =>
+                (_) => json(200, {'accepted': 1}),
+          ),
+        );
+        final reporter = LiveLocationReporter(
+          api: api(),
+          location: _FixedLocation(),
+          every: const Duration(milliseconds: 40),
+        );
+        reporter.start();
+        time.elapse(Duration.zero);
+        expect(requests, hasLength(1));
+        time.elapse(const Duration(milliseconds: 100));
+        expect(requests.length, greaterThanOrEqualTo(2));
+        reporter.stop();
+        final sent = requests.length;
+        time.elapse(const Duration(milliseconds: 120));
+        expect(requests, hasLength(sent));
+      });
     });
   });
 
@@ -791,9 +796,10 @@ void main() {
       final first = await trips.complete('t1');
       expect(first.ok, isFalse);
       expect(first.message, tr.authErrOffline);
-      // It may have reached the server: its echo still counts as ours.
-      expect(trips.isOwnEcho('t1', 'completed'), isTrue);
+      // Nobody said it was done: what the server says of it is news.
+      expect(trips.isOwnEcho('t1', 'completed'), isFalse);
       expect((await trips.complete('t1')).ok, isTrue);
+      expect(trips.isOwnEcho('t1', 'completed'), isTrue);
       expect(
         requests[1].headers['Idempotency-Key'],
         requests[0].headers['Idempotency-Key'],

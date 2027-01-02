@@ -14,10 +14,11 @@ extension _AcceptRideLive on _AcceptRideState {
   /// a stream event (arrived, on board, a cancel, a no-show, the trip
   /// given back), not only the ETA and the waiting; 403/404 is the trip
   /// taken from this driver, as on the stream.
-  Future<void> _followTickMoved() async {
+  /// [always]: also with the stream open (a step got no answer).
+  Future<void> _followTickMoved({bool always = false}) async {
     if (!mounted || _rideLifecycle.terminal || _liveUpdatesPaused) return;
     final realtime = _realtime;
-    if (realtime is ApiDriverRealtime && realtime.connected) return;
+    if (!always && realtime is ApiDriverRealtime && realtime.connected) return;
     final trips = _liveTrips;
     if (trips == null) return;
     final read = await trips.follow(widget.tripId);
@@ -40,6 +41,7 @@ extension _AcceptRideLive on _AcceptRideState {
           widget.tripId,
           wire as String,
           version: version is num ? version.toInt() : null,
+          finish: projection['finish'],
         )) {
       return;
     }

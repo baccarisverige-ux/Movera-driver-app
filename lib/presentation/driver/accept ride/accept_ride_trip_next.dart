@@ -421,9 +421,24 @@ extension _AcceptRideTripNext on _AcceptRideState {
             ) ||
             !mounted ||
             _rideLifecycle.terminal)) {
+      if (_liveTrips?.unansweredStep(widget.tripId) ==
+          (noShow ? 'no-show' : 'cancel')) {
+        _AcceptRideLostAnswer(this)._lost.cancel = reason;
+      }
       _cancellationInFlight = false;
       return;
     }
+    await _endAsAsked(reason, outcome);
+  }
+
+  /// The server took the driver's own cancel or no-show: the trip ends here
+  /// at [outcome].
+  Future<void> _endAsAsked(
+    _TripCancellationReason reason,
+    TripStatus outcome,
+  ) async {
+    _cancellationInFlight = true;
+    final noShow = outcome == TripStatus.noShow;
     // Finder L8 (owner 2026-11-07): the driver ended the trip with the
     // rider on board. The server priced the trip and booked the cash
     // (`finish.cashToCollect`): the driver sees the same cash sheet as when
@@ -432,7 +447,7 @@ extension _AcceptRideTripNext on _AcceptRideState {
         ? _ownOnboardFinish()
         : null;
     if (onboardFinish != null) {
-      await _finishAfterOwnOnboardEnd(reason, outcome, onboardFinish);
+      await _finishWithServerMoney(onboardFinish, outcome, own: reason);
       return;
     }
     try {
@@ -530,97 +545,6 @@ extension _AcceptRideTripNext on _AcceptRideState {
     }
     final money = LiveTripMoney.tryParse(projection);
     return money?.finish == null ? null : money;
-  }
-
-  /// Finder L8: like the rider's early end (`_finishAfterRiderEnded`): the
-  /// cash sheet with the server's amount ("You ended the trip early"), the
-  /// journal with the server's money, then the finished screen.
-  Future<void> _finishAfterOwnOnboardEnd(
-    _TripCancellationReason reason,
-    TripStatus outcome,
-    LiveTripMoney money,
-  ) async {
-    final finish = money.finish!;
-    final cash = _AcceptRidePayment(this)._paidByCashNow ? money.cash : null;
-    _flushNextTripMatch();
-    final offer = _onTripRadarState == _OnTripRadarState.secured
-        ? _nextTripRadarOffer
-        : null;
-    final next = offer == null ? null : _snapshotForOffer(offer);
-    if (cash != null && cash.minorUnits > 0) {
-      await showCashCollectSheet(
-        context,
-        fare: money.driverPay?.formatted ?? '—',
-        cash: cash.formatted,
-        owedToMovera: money.owedToMovera,
-        riderName: _passengerName,
-        category: widget.category,
-        breakdown: money.earningsBreakdown,
-        driverEnded: true,
-      );
-      if (!mounted) {
-        _cancellationInFlight = false;
-        return;
-      }
-    }
-    final paid = _withMoney(
-      _paidWaybill(),
-      money,
-    ).copyWith(endedEarlyBy: 'driver');
-    try {
-      await CompletionJournal(
-        active: widget.activeRideRepository ?? MemoryActiveRideRepository(),
-      ).finish(
-        paid,
-        pickupPoint: GeoPointMaps.fromLatLng(_pickupPosition),
-        dropoffPoint: GeoPointMaps.fromLatLng(_dropoffPosition),
-        status: outcome,
-        cancellationReasonCode: reason.code,
-        cancellationActor: 'driver',
-        next: next,
-        paymentMethod: _AcceptRideStateGetters(this)._journalPaymentMethod,
-        cashCollected: cash?.formatted,
-      );
-    } catch (error, stack) {
-      DriverLog.error('Driver on-board end journal failed', error, stack);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(tr.couldNotSaveCancellationRetry)),
-        );
-      }
-      _cancellationInFlight = false;
-      return;
-    }
-    if (await _yieldToAuthoritativeTerminal()) return;
-    if (!await _rideLifecycle.cancel(clearSnapshot: false)) {
-      _cancellationInFlight = false;
-      return;
-    }
-    if (!mounted) {
-      return;
-    }
-    _waitTimer?.cancel();
-    _nextTripRadarDemoTimer?.cancel();
-    _nextTripRadarMatchTimer?.cancel();
-    _setOwnWaybill(paid);
-    _waybills.completeCurrent();
-    final nextRide = offer == null ? null : _nextRideFor(offer);
-    _navigatorAtTripRoute().pushReplacement(
-      BottomToTopTransition(
-        DriverRideCompleted(
-          tripId: widget.tripId,
-          waybillRepository: _waybills,
-          sessionController: widget.sessionController,
-          activeRideRepository: widget.activeRideRepository,
-          nextRide: nextRide,
-          paidByCash: _AcceptRidePayment(this)._paidByCashNow,
-          paymentMethod: _AcceptRidePayment(this)._paymentMethodNow,
-          ratingAllowed: finish.ratingAllowed,
-          cashCollected: cash?.formatted,
-          receiptNumber: finish.receiptNumber,
-        ),
-      ),
-    );
   }
 
   // Ride check: the trip screen feeds the detector, and opens the card
