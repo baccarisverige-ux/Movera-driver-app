@@ -315,11 +315,14 @@ class LiveTripCommands {
 
   /// Owner Q3 (2026-11-05): reads the queued trip again from the server, so
   /// a rider's cancel takes it (and the trip sheet's card) away.
+  /// Contract `lifecycle0_18_50.l12`: so does the server taking it back
+  /// while he drives: the read says it is not his any more. A read without a
+  /// real answer (no network, 5xx) keeps it.
   Future<Map<String, dynamic>?> refreshQueuedAfter(String tripId) async {
     final queued = queuedAfter(tripId);
     final id = queued?['tripId'];
     if (id is! String) return null;
-    await _current(id, fresh: true);
+    if ((await follow(id)).gone) forget(id);
     return queuedAfter(tripId);
   }
 
