@@ -90,6 +90,7 @@ extension _AcceptRidePickup on _AcceptRideState {
     }
     unawaited(NavigationAppSetting.load());
     if (LiveDriverServices.active) {
+      _AcceptRideLostAnswer(this)._watchLostAnswers();
       _followPoll = Timer.periodic(
         const Duration(seconds: 10),
         (_) => unawaited(_AcceptRideTrip(this)._followTick()),
