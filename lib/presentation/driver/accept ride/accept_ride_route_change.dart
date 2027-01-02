@@ -30,9 +30,14 @@ extension _AcceptRideRouteChange on _AcceptRideState {
   List<LatLng> get _stopPositions =>
       _changedRoute?.stopPoints ?? widget.stopPositions;
 
-  /// The driver's earnings: the accepted change's new earnings, else the
-  /// trip's own.
-  String get _fare => _changedRoute?.fare ?? widget.fare;
+  /// The driver's earnings: the server's `driverTotal` in the newest trip,
+  /// as the rest of this screen reads it. Until a trip with that number
+  /// arrived: the accepted change's earnings, else what the trip was opened
+  /// with.
+  String get _fare =>
+      _AcceptRideStateGetters(this)._serverDriverTotal?.formatted ??
+      _changedRoute?.fare ??
+      widget.fare;
 
   /// G7 decision 4 (`terms.stopWaitPerMin`): the stop's price per minute
   /// from the first minute (or after its free ones).
@@ -327,7 +332,7 @@ extension _AcceptRideRouteChange on _AcceptRideState {
       _waybills.beginCurrent(
         current.copyWith(
           dropoff: waybillRouteLabel(_dropoffAddress, _stopAddresses),
-          fare: _changedRoute?.fare,
+          fare: _fare,
           riderFare: _changedRoute?.riderFare,
         ),
       );

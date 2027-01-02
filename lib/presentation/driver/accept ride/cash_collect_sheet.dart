@@ -33,6 +33,7 @@ Future<bool> showCashCollectSheet(
   List<EarningsLine> breakdown = const [],
   bool riderEnded = false,
   bool driverEnded = false,
+  bool moveraEnded = false,
   Money? owedToMovera,
   Money? moveraCredit,
   Money? fullFare,
@@ -44,7 +45,7 @@ Future<bool> showCashCollectSheet(
   bool paidByCard = false,
   ValueListenable<bool>? paidByCardNow,
 }) async {
-  final ended = riderEnded || driverEnded;
+  final ended = riderEnded || driverEnded || moveraEnded;
   // v0.18.223 (`cardPayments.switchMethod`): [paidByCardNow] follows the
   // trip while the sheet is open (pay in car → card: "Paid by card –
   // collect nothing", no cash case).
@@ -58,6 +59,7 @@ Future<bool> showCashCollectSheet(
     breakdown: breakdown,
     riderEnded: riderEnded,
     driverEnded: driverEnded,
+    moveraEnded: moveraEnded,
     owedToMovera: owedToMovera,
     moveraCredit: moveraCredit,
     fullFare: fullFare,
@@ -97,6 +99,7 @@ class CashCollectSheet extends StatelessWidget {
     this.breakdown = const [],
     this.riderEnded = false,
     this.driverEnded = false,
+    this.moveraEnded = false,
     this.owedToMovera,
     this.showEarnings = false,
     Money? moveraCredit,
@@ -144,7 +147,11 @@ class CashCollectSheet extends StatelessWidget {
   /// booked the cash, so, as for [riderEnded], there is no "Not yet".
   final bool driverEnded;
 
-  bool get _ended => riderEnded || driverEnded;
+  /// The trip was recorded as completed without the driver's own finish
+  /// here (Movera completed it): over as well, no "Not yet".
+  final bool moveraEnded;
+
+  bool get _ended => riderEnded || driverEnded || moveraEnded;
 
   /// Contract v0.18.89 `TripFinish.owedToMovera` (§90): the trip's
   /// balance with Movera from the server (above 0 the driver owes Movera):
@@ -387,6 +394,8 @@ class CashCollectSheet extends StatelessWidget {
       ? tr.g8RiderEndedCollect(amount)
       : driverEnded
       ? tr.driverEndedEarlyCollect
+      : moveraEnded
+      ? tr.moveraRecordedThisTripAsCompleted
       : first.isEmpty
       ? tr.takeCashBeforeYouFinish
       : tr.takeCashFromFirstBeforeYou(first);

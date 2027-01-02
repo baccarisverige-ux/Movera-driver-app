@@ -385,6 +385,7 @@ class _ScheduledRidesScreenState extends State<ScheduledRidesScreen> {
         );
         ScheduledRideStore.lastGiveBackReason = null;
         if (!given) {
+          unawaited(ScheduledRideStore.readAfterLostAnswer(live));
           if (mounted) _notice(tr.schedGiveBackFailed);
           return;
         }
@@ -861,12 +862,13 @@ class ScheduledRideStore {
   /// Contract v0.18.17 Book later: the open and accepted lists become the
   /// server's (`GET /driver/reservations`). A claim still out keeps its
   /// row. A failed read keeps what is shown.
-  static Future<void> syncFromServer(LiveReservations live) async {
+  /// False when it could not be read.
+  static Future<bool> syncFromServer(LiveReservations live) async {
     final ServerReservations page;
     try {
       page = await live.load();
     } catch (_) {
-      return;
+      return false;
     }
     final claiming = _requests
         .where((ride) => _claims.contains(ride.id))
@@ -901,6 +903,21 @@ class ScheduledRideStore {
           if (r.driverTotal case final total?) r.tripId: total,
       });
     _changed();
+    return true;
+  }
+
+  static int _lostReads = 0;
+
+  /// An Accept or a give back got no answer: the lists are read until the
+  /// server says whose ride it is.
+  static Future<void> readAfterLostAnswer(LiveReservations live) async {
+    final round = ++_lostReads;
+    final session = _session;
+    for (final seconds in const [0, 4, 8, 16, 16, 16, 16]) {
+      if (seconds > 0) await Future<void>.delayed(Duration(seconds: seconds));
+      if (round != _lostReads || session != _session) return;
+      if (await syncFromServer(live)) return;
+    }
   }
 
   /// Live test MED 5: where "Set home area here" is. The live fix while
