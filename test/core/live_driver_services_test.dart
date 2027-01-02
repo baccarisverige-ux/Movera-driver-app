@@ -791,9 +791,10 @@ void main() {
       final first = await trips.complete('t1');
       expect(first.ok, isFalse);
       expect(first.message, tr.authErrOffline);
-      // It may have reached the server: its echo still counts as ours.
-      expect(trips.isOwnEcho('t1', 'completed'), isTrue);
+      // Nobody said it was done: what the server says of it is news.
+      expect(trips.isOwnEcho('t1', 'completed'), isFalse);
       expect((await trips.complete('t1')).ok, isTrue);
+      expect(trips.isOwnEcho('t1', 'completed'), isTrue);
       expect(
         requests[1].headers['Idempotency-Key'],
         requests[0].headers['Idempotency-Key'],

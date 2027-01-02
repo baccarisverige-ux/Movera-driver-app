@@ -7,6 +7,7 @@ import 'package:movera/core/location/driver_start_position.dart';
 import 'package:movera/core/zones/position_zone_hold.dart';
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 
@@ -55,6 +56,8 @@ import 'package:movera/core/payments/paid_in_app.dart';
 export 'package:movera/core/live/live_address_lookup.dart';
 export 'package:movera/core/live/live_trip_money.dart' show LiveTripMoney;
 export 'package:movera/core/live/reopen_resume.dart';
+
+part 'live_presence_offline.dart';
 
 /// A live build's link to movera-server (`MOVERA_AUTH_REQUIRED=true`):
 /// dispatch over the offer endpoints, the driver's availability and
@@ -438,6 +441,9 @@ class LivePresence {
   /// What the server last said (online or on a trip).
   bool serverOnline = false;
 
+  /// A Go online or Go offline got no answer: [serverOnline] may be wrong.
+  final _LostPresence _lost = _LostPresence();
+
   /// v0.18.37 §61: the session is on a trip (Go offline = after it).
   bool get onTrip => _session?.status == DriverOnlineStatus.onTrip;
 
@@ -494,6 +500,7 @@ class LivePresence {
 
   void attach(DriverSessionController session) {
     detach();
+    _lost.closed = false;
     OfflineAfterTrips.undoAction = undoGoOffline;
     OfflineAfterTrips.pending.addListener(_onPending);
     _session = session..addListener(_onSession);
@@ -502,6 +509,9 @@ class LivePresence {
 
   void detach() {
     if (_session != null) position.stop();
+    _lost
+      ..known()
+      ..closed = true;
     OfflineAfterTrips.pending.removeListener(_onPending);
     _session?.removeListener(_onSession);
     _session = null;
@@ -610,6 +620,7 @@ class LivePresence {
     }
     return _serial(() async {
       if (!_wantOnline) return null;
+      var asked = false;
       try {
         // Decision 2: location off or not allowed on the phone: the server
         // is not asked. A slow position is waited for (owner 2026-12-25).
@@ -634,6 +645,7 @@ class LivePresence {
         for (var attempt = 0; attempt < 3; attempt++) {
           final status = profile['onlineStatus'];
           if (status == 'online' || status == 'on_trip') break;
+          asked = true;
           try {
             profile = await _api.post(
               availabilityPath,
@@ -656,6 +668,7 @@ class LivePresence {
           return tr.liveOnlineFailed;
         }
         serverOnline = true;
+        _lost.known();
         // Live test 2026-10-30: an old "set offline" the feed replays must
         // not undo this Go online a second later.
         _dispatch.markOnline();
@@ -665,9 +678,11 @@ class LivePresence {
         // G3-R2: online, but outside his zones the popup says so.
         DriverAreaWatch.instance.observe(profile);
         _startOnline(first: fix);
+        onOnline?.call();
         return null;
       } catch (error) {
         _wantOnline = false;
+        if (asked) _noAnswer(error);
         DriverLog.warn('online refused: ${_detail(error)}', name: 'live');
         if (error is ApiError && error.detail == 'terms_not_accepted') {
           unawaited(DriverLegal.instance.askAgain());
@@ -718,6 +733,8 @@ class LivePresence {
   /// trip that restart opened has ended.
   VoidCallback? onResumeAfterTrip;
 
+  VoidCallback? onOnline;
+
   Future<void> _settleAfterTrip(bool mayResume) async {
     final resume = onResumeAfterTrip;
     final online = await _serial(
@@ -752,27 +769,17 @@ class LivePresence {
         _resumePending = true;
         return true;
       }
-      for (var attempt = 0; attempt < 3; attempt++) {
-        if (_wantOnline || profile['onlineStatus'] != 'online') return false;
-        try {
-          profile = await _api.post(
-            availabilityPath,
-            body: {
-              'expectedVersion': profile['version'],
-              'onlineStatus': 'offline',
-            },
-          );
-          // Decision 3: the offline card says the app was restarted.
-          if (profile['onlineStatus'] == 'offline') {
-            DriverSetOfflineNotice.instance.show(
-              reason: DriverOfflineReason.appRestart,
-            );
-          }
-        } on ApiError catch (error) {
-          final current = error.projection;
-          if (error.code != 'version_mismatch' || current == null) rethrow;
-          profile = current;
-        }
+      final set = await _postOffline(
+        profile,
+        when: (status) => !_wantOnline && status == 'online',
+      );
+      profile = set.profile;
+      if (!_wantOnline) _lost.known();
+      // Decision 3: the offline card says the app was restarted.
+      if (set.sent && profile['onlineStatus'] == 'offline') {
+        DriverSetOfflineNotice.instance.show(
+          reason: DriverOfflineReason.appRestart,
+        );
       }
     } catch (error) {
       DriverLog.warn('start offline refused: ${_detail(error)}', name: 'live');
@@ -799,30 +806,24 @@ class LivePresence {
     DriverAreaWatch.instance.reset();
     _stopOnline();
     return _serial(() async {
-      if (_wantOnline || !serverOnline) return null;
+      // Held online there for all this phone knows: asked too, but a
+      // failure is no news for a driver who is offline already.
+      final shown = serverOnline;
+      if (_wantOnline || !shown && !_lost.open) return null;
       try {
-        var profile = await _api.get(profilePath);
-        for (var attempt = 0; attempt < 3; attempt++) {
-          if (profile['onlineStatus'] == 'offline') break;
-          try {
-            profile = await _api.post(
-              availabilityPath,
-              body: {
-                'expectedVersion': profile['version'],
-                'onlineStatus': 'offline',
-              },
-            );
-          } on ApiError catch (error) {
-            final current = error.projection;
-            if (error.code != 'version_mismatch' || current == null) rethrow;
-            profile = current;
-          }
-        }
+        final (:profile, sent: _) = await _postOffline(
+          await _api.get(profilePath),
+          when: (status) => status != 'offline',
+        );
         serverOnline = profile['onlineStatus'] != 'offline';
+        _lost.known();
         return serverOnline ? tr.liveOfflineFailed : null;
       } catch (error) {
+        _noAnswer(error);
         DriverLog.warn('offline refused: ${_detail(error)}', name: 'live');
-        return liveAvailabilityErrorMessage(error, online: false);
+        return shown
+            ? liveAvailabilityErrorMessage(error, online: false)
+            : null;
       }
     });
   }
@@ -837,6 +838,7 @@ class LivePresence {
     _wantOnline = false;
     position.stop();
     serverOnline = false;
+    _lost.known();
     _settled = false;
     _stopOnline();
     if (_session?.status == DriverOnlineStatus.online) {
@@ -862,6 +864,7 @@ class LivePresence {
   /// last sequence, the open offers are read, and a fix goes out now
   /// rather than at the next tick.
   void resumed() {
+    _askLost();
     if (!_feedOpen) return;
     unawaited(_reporter.sendNow());
     // D12-5: a feed that sent a line (heartbeat) in the last 20 s is

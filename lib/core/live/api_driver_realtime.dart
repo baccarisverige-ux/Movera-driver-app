@@ -398,6 +398,7 @@ class ApiDriverRealtime implements DriverRealtime {
               tripId,
               status,
               version: version is num ? version.toInt() : null,
+              finish: projection is Map ? projection['finish'] : null,
             ) ??
             false)) {
       if (news == null || kind != 'trip_projection') return;
