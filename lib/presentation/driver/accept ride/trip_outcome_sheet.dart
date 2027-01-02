@@ -3,6 +3,8 @@ import 'package:movera/widgets/owned_route_exit.dart';
 import 'package:flutter/material.dart';
 import 'package:movera/widgets/movera_page_style.dart';
 import 'package:movera/core/contracts/trip_status.dart';
+import 'package:movera/core/money/money.dart';
+import 'package:movera/presentation/driver/home/components/home_island_notices.dart';
 import 'package:movera/widgets/movera_modal_sheet.dart';
 import 'package:movera/widgets/large_text.dart';
 import 'package:movera/widgets/button_label.dart';
@@ -56,6 +58,7 @@ Future<void> showTripOutcomeSheet(
   BuildContext context, {
   required TripStatus status,
   required bool hasNext,
+  Money? driverShare,
 }) {
   return showMoveraModalSheet<void>(
     context: context,
@@ -67,6 +70,7 @@ Future<void> showTripOutcomeSheet(
     builder: (sheetContext) => TripOutcomeSheet(
       status: status,
       hasNext: hasNext,
+      driverShare: driverShare,
       onAcknowledge: () => popOwned(sheetContext),
     ),
   );
@@ -78,11 +82,17 @@ class TripOutcomeSheet extends StatelessWidget {
     required this.status,
     required this.hasNext,
     required this.onAcknowledge,
+    this.driverShare,
   });
 
   final TripStatus status;
   final bool hasNext;
   final VoidCallback onAcknowledge;
+
+  /// The driver's own part of the fee of this end
+  /// (`cancellation.driverShare`), said after the title as when the rider
+  /// cancels ("+45 kr"); never the rider's fee. Null or 0: nothing is said.
+  final Money? driverShare;
 
   @override
   Widget build(BuildContext context) {
@@ -115,7 +125,13 @@ class TripOutcomeSheet extends StatelessWidget {
                       Semantics(
                         header: true,
                         child: KeepWordsText(
-                          copy.title,
+                          // The amount stays on one line with its currency.
+                          switch (driverShare) {
+                            final share? when share.minorUnits > 0 =>
+                              '${copy.title}'
+                                  '${HomeIslandNotices.feeSuffix(share).replaceAll(RegExp(r'(?<=\d) '), '\u00A0')}',
+                            _ => copy.title,
+                          },
                           style: TextStyle(
                             color: MoveraTokens.of(context).goneInk,
                             fontSize: 22,

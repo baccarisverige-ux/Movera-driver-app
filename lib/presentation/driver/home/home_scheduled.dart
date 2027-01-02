@@ -83,6 +83,7 @@ extension _HomeScheduled on _DriverHomeState {
     void changed() {
       if (!mounted) return;
       _HomeReservationLive(this)._bookedRidesChanged();
+      _HomeAcceptNet(this)._askLostStartAgain();
       if (!_scheduled.planning) {
         _planScheduled();
       }
@@ -502,6 +503,23 @@ extension _HomeScheduled on _DriverHomeState {
             );
           }
           return;
+        }
+        // No answer: the server may have started it. "On a trip" with none
+        // on this phone: that trip may be this very ride.
+        if (live.startUnanswered(ride.id)) {
+          unawaited(
+            _HomeAcceptNet(this)._askTripAfterStart(ride.id, byHand: byHand),
+          );
+        } else if (refused == ReservationRefusal.onTrip &&
+            _driverSession.activeTripId == null) {
+          final trip = await _HomeLive(this)._serverActiveTrip();
+          if (!mounted) return;
+          if (trip?.tripId == ride.id &&
+              _driverSession.activeTripId == null &&
+              !_coveredByTrip) {
+            _HomeAcceptNet(this)._openStartedRide(trip!, byHand: byHand);
+            return;
+          }
         }
         if (!byHand && _scheduled.ride?.id != ride.id) return;
         if (byHand) {

@@ -464,6 +464,7 @@ extension _AcceptRideTrip on _AcceptRideState {
   }
 
   Future<void> _resyncTrip({bool reopen = false}) async {
+    if (reopen) _AcceptRideLostAnswer(this)._askLostAnswer();
     try {
       await _realtime.reconnectAndResync(widget.tripId, reopen: reopen);
     } catch (_) {
@@ -1090,6 +1091,7 @@ extension _AcceptRideTrip on _AcceptRideState {
     // B: `complete` sends as collected only the cash the driver confirmed
     // on this sheet (the server's preview, or the amount fixed at start).
     _confirmedCash = stored?.cash ?? preview?.cashDue;
+    _paySheets.told = _confirmedCash;
     if (stored != null &&
         (trips == null ||
             !await _AcceptRideCredit(
@@ -1333,10 +1335,12 @@ extension _AcceptRideTrip on _AcceptRideState {
             ) ||
             !mounted ||
             _rideLifecycle.terminal)) {
+      final trips = _AcceptRideLive(this)._liveTrips;
+      _AcceptRideLostAnswer(this)._lost.complete =
+          trips?.unansweredStep(widget.tripId) == 'complete';
       _completionInFlight = false;
       _stageTransitioning = false;
       _confirmedCash = null;
-      final trips = _AcceptRideLive(this)._liveTrips;
       // A: the rider changed how the ride is paid; not sent again: the
       // new collect step.
       if ((trips?.takePaymentChanged(widget.tripId) ?? false) && mounted) {
@@ -1372,10 +1376,10 @@ extension _AcceptRideTrip on _AcceptRideState {
       if (!await _rideLifecycle.complete(clearSnapshot: false)) {
         _completionInFlight = false;
         _stageTransitioning = false;
-        _restoreOwnCompletionEcho();
+        _restoreOwnEndEcho();
         return;
       }
-      _ownCompletionEcho = null;
+      _ownEndEcho = null;
     } catch (error, stack) {
       DriverLog.error('Trip completion journal failed', error, stack);
       _completionInFlight = false;

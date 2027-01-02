@@ -117,6 +117,10 @@ class _PaymentSheets {
   /// is running; a cash ride never completes without it.
   bool cashConfirmed = false;
 
+  /// The cash the driver confirmed, or read, at the end of this trip: the
+  /// server's finish with the same amount is not told a second time.
+  Money? told;
+
   /// F: the finish already asked its far / "Finish so soon?" sheet before
   /// it turned into the cash collect step.
   bool finishAsked = false;
