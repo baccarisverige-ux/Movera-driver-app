@@ -83,15 +83,22 @@ Position _place(
   speedAccuracy: 0,
 );
 
+/// The body without its clock times: "20:56:59.341Z" is no latitude 59.341.
+String _withoutTimes(http.Request request) => request.body.replaceAll(
+  RegExp(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z?'),
+  '',
+);
+
 /// Whether a request names a place: in its address or anywhere in its body.
 bool _hasPlace(http.Request request) {
   final url = Uri.decodeComponent(request.url.toString());
+  final body = _withoutTimes(request);
   return request.url.path.endsWith('/driver/location') ||
       RegExp(
         r'\b(lat|lng|latitude|longitude|near|origin)\b',
         caseSensitive: false,
-      ).hasMatch('$url ${request.body}') ||
-      RegExp(r'\b(59|18)\.\d{2,}').hasMatch('$url ${request.body}');
+      ).hasMatch('$url $body') ||
+      RegExp(r'\b(59|18)\.\d{2,}').hasMatch('$url $body');
 }
 
 void main() {
@@ -273,7 +280,7 @@ void main() {
         expect([for (final f in fixes) (f as Map)['lat']], [59.4499]);
         for (final rough in ['59.3', '59.42', '59.43', '59.4401']) {
           for (final r in sent) {
-            expect(r.body, isNot(contains(rough)));
+            expect(_withoutTimes(r), isNot(contains(rough)));
           }
         }
 
