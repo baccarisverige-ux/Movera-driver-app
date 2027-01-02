@@ -67,6 +67,25 @@ extension _AcceptRideTripOutcome on _AcceptRideState {
         ? TripStatus.cancelledByRider
         : event.status!;
     try {
+      // The trip ended with money the driver has to hear of: the finish
+      // road, whoever ended it and whatever step this phone is at.
+      if (_serverFinishOf(event, status) case final money?) {
+        // Already over here: the echo of the driver's own finish.
+        if (_rideLifecycle.terminalStatus != status) {
+          if (status == TripStatus.cancelledByRider) {
+            TripAnnouncer.event(TripEvent.riderCancelled, once: widget.tripId);
+          }
+          if (!await _finishWithServerMoney(money, status)) {
+            _scheduleProjectionRetry();
+            return;
+          }
+        }
+        if (identical(event, _pendingProjection)) {
+          _pendingProjection = null;
+        }
+        _projectionRetryDelay = _AcceptRideState._projectionRetryBase;
+        return;
+      }
       if (status == TripStatus.cancelledByRider) {
         // SOUND-VOICE 5.6: "The rider cancelled the trip."
         TripAnnouncer.event(TripEvent.riderCancelled, once: widget.tripId);
@@ -78,30 +97,18 @@ extension _AcceptRideTripOutcome on _AcceptRideState {
         final riderFeeZero = event.cancelFee?.isZero == true
             ? event.cancelFee
             : null;
-        // v0.18.10 (owner G8 Q1): the rider ended the trip on board: the
-        // driver gets the finish (cash sheet with the amount, then the
-        // rating), never straight Home.
-        final projection = event.projection;
-        final money = projection == null
-            ? null
-            : LiveTripMoney.tryParse(projection);
-        if (money?.finish?.riderEndedEarly == true &&
-            _stage == ActiveRideStage.onTrip) {
-          await _finishAfterRiderEnded(money!);
-        } else {
-          await _handleRiderCancelled(
-            fee: cancellation == null
-                ? riderFeeZero
-                // Item 12: the server decides a rider's fee in the cancel
-                // itself (movera-server riderCancel); `fee: null` on a
-                // rider cancel is "no fee", never "not decided yet".
-                : cancellation.actor == 'rider' && cancellation.fee == null
-                ? Money.zone(0)
-                : cancellation.driverEarns,
-            feeKind: cancellation?.feeKind,
-            riderFee: cancellation?.fee,
-          );
-        }
+        await _handleRiderCancelled(
+          fee: cancellation == null
+              ? riderFeeZero
+              // Item 12: the server decides a rider's fee in the cancel
+              // itself (movera-server riderCancel); `fee: null` on a
+              // rider cancel is "no fee", never "not decided yet".
+              : cancellation.actor == 'rider' && cancellation.fee == null
+              ? Money.zone(0)
+              : cancellation.driverEarns,
+          feeKind: cancellation?.feeKind,
+          riderFee: cancellation?.fee,
+        );
       } else if (status.isTerminal) {
         _flushNextTripMatch();
         final secured = _onTripRadarState == _OnTripRadarState.secured
@@ -143,7 +150,12 @@ extension _AcceptRideTripOutcome on _AcceptRideState {
           _pendingProjection = null;
         }
         _projectionRetryDelay = _AcceptRideState._projectionRetryBase;
-        await _leaveAfterAuthoritativeOutcome(status, next, settled?.paid);
+        await _leaveAfterAuthoritativeOutcome(
+          status,
+          next,
+          settled?.paid,
+          driverShare: event.live?.cancellation?.driverEarns,
+        );
         return;
       } else if (status.isReleasedToDispatch) {
         // X5: admin reassign or a released reservation. Already over here
@@ -232,8 +244,9 @@ extension _AcceptRideTripOutcome on _AcceptRideState {
   Future<void> _leaveAfterAuthoritativeOutcome(
     TripStatus status,
     PersistedActiveRide? next,
-    WaybillRecord? paid,
-  ) async {
+    WaybillRecord? paid, {
+    Money? driverShare,
+  }) async {
     _waitTimer?.cancel();
     _nextTripRadarDemoTimer?.cancel();
     _nextTripRadarMatchTimer?.cancel();
@@ -260,6 +273,7 @@ extension _AcceptRideTripOutcome on _AcceptRideState {
         context,
         status: status,
         hasNext: next != null,
+        driverShare: driverShare,
       );
     }
     // L-RADAR-STUCK: the trip is over also when its page went meanwhile.
@@ -290,106 +304,6 @@ extension _AcceptRideTripOutcome on _AcceptRideState {
     if (navigator.canPop()) {
       navigator.pop();
     }
-  }
-
-  /// Owner G8 Q1 (contract v0.18.10 `finish.earlyEnd.rider`): the rider
-  /// ended the trip on board. A cash trip shows the cash sheet with
-  /// `finish.cashToCollect` ("The rider ended the trip. Collect …"), then
-  /// the finished screen with "Din andel" and the rating, then Home.
-  Future<void> _finishAfterRiderEnded(LiveTripMoney money) async {
-    if (!mounted || _handlingRiderCancellation || _releasedForLateEta) {
-      return;
-    }
-    if (_completionInFlight || _cancellationInFlight) {
-      return;
-    }
-    _handlingRiderCancellation = true;
-    final finish = money.finish!;
-    final cash = _AcceptRidePayment(this)._paidByCashNow ? money.cash : null;
-    _flushNextTripMatch();
-    final offer = _onTripRadarState == _OnTripRadarState.secured
-        ? _nextTripRadarOffer
-        : null;
-    final next = offer == null ? null : _snapshotForOffer(offer);
-    if (cash != null && cash.minorUnits > 0) {
-      await showCashCollectSheet(
-        context,
-        fare: money.driverPay?.formatted ?? '—',
-        cash: cash.formatted,
-        owedToMovera: money.owedToMovera,
-        riderName: _passengerName,
-        category: widget.category,
-        breakdown: money.earningsBreakdown,
-        riderEnded: true,
-      );
-      if (!mounted) {
-        _handlingRiderCancellation = false;
-        return;
-      }
-    }
-    final paid = _withMoney(
-      _paidWaybill(),
-      money,
-    ).copyWith(endedEarlyBy: 'rider');
-    try {
-      await CompletionJournal(
-        active: widget.activeRideRepository ?? MemoryActiveRideRepository(),
-      ).finish(
-        paid,
-        pickupPoint: GeoPointMaps.fromLatLng(_pickupPosition),
-        dropoffPoint: GeoPointMaps.fromLatLng(_dropoffPosition),
-        status: TripStatus.cancelledByRider,
-        authoritative: true,
-        cancellationActor: 'rider',
-        next: next,
-        paymentMethod: _AcceptRideStateGetters(this)._journalPaymentMethod,
-        cashCollected: cash?.formatted,
-      );
-      if (!mounted) {
-        return;
-      }
-      if (!await _rideLifecycle.applyProjection(TripStatus.cancelledByRider)) {
-        _handlingRiderCancellation = false;
-        _scheduleProjectionRetry();
-        return;
-      }
-    } catch (error, stack) {
-      DriverLog.error('Rider early end journal failed', error, stack);
-      _handlingRiderCancellation = false;
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(tr.couldNotSaveRiderCancellationRetry)),
-        );
-      }
-      _scheduleProjectionRetry();
-      return;
-    }
-    _waitTimer?.cancel();
-    _nextTripRadarDemoTimer?.cancel();
-    _nextTripRadarMatchTimer?.cancel();
-    _pauseLiveUpdates();
-    _setOwnWaybill(paid);
-    _waybills.completeCurrent();
-    if (!mounted) {
-      return;
-    }
-    final nextRide = offer == null ? null : _nextRideFor(offer);
-    _navigatorAtTripRoute().pushReplacement(
-      BottomToTopTransition(
-        DriverRideCompleted(
-          tripId: widget.tripId,
-          waybillRepository: _waybills,
-          sessionController: widget.sessionController,
-          activeRideRepository: widget.activeRideRepository,
-          nextRide: nextRide,
-          paidByCash: _AcceptRidePayment(this)._paidByCashNow,
-          paymentMethod: _AcceptRidePayment(this)._paymentMethodNow,
-          ratingAllowed: finish.ratingAllowed,
-          cashCollected: cash?.formatted,
-          receiptNumber: finish.receiptNumber,
-        ),
-      ),
-    );
   }
 
   /// [fee]: the driver's part of the cancel fee from the backend (R15-7,

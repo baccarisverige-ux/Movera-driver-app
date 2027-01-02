@@ -337,13 +337,15 @@ extension _AcceptRideTripDrive on _AcceptRideState {
     // outcome: the driver's finish goes on to the finished screen ("Din
     // andel", "Avslutad tidigt", the rating), never the generic
     // "Trip completed / OK" sheet and Home.
+    // The same for his own "End trip early" (`cancelled_by_driver`).
     final pending = _pendingProjection;
-    if (_completionInFlight &&
-        pending?.kind != DriverRealtimeKind.riderCancelled &&
-        pending?.status == TripStatus.completed) {
+    if (pending?.kind != DriverRealtimeKind.riderCancelled &&
+        (_completionInFlight && pending?.status == TripStatus.completed ||
+            _cancellationInFlight &&
+                pending?.status == TripStatus.cancelledByDriver)) {
       // Live G8 fix 1: kept until the local finish is saved; if that save
       // fails the server's outcome is shown instead (never stuck on the trip).
-      _ownCompletionEcho = pending;
+      _ownEndEcho = pending;
       _pendingProjection = null;
       return false;
     }
@@ -354,9 +356,9 @@ extension _AcceptRideTripDrive on _AcceptRideState {
     return true;
   }
 
-  void _restoreOwnCompletionEcho() {
-    final echo = _ownCompletionEcho;
-    _ownCompletionEcho = null;
+  void _restoreOwnEndEcho() {
+    final echo = _ownEndEcho;
+    _ownEndEcho = null;
     if (echo == null || !mounted) return;
     _pendingProjection ??= echo;
     unawaited(_drainProjection());
