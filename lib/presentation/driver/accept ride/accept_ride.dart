@@ -177,6 +177,7 @@ part 'accept_ride_live_location.dart';
 part 'accept_ride_trip_outcome.dart';
 part 'accept_ride_trip_drive.dart';
 part 'accept_ride_trip_next.dart';
+part 'accept_ride_server_finish.dart';
 part 'accept_ride_server_next.dart';
 part 'accept_ride_server_next_check.dart';
 part 'accept_ride_offer_sound.dart';
@@ -706,7 +707,7 @@ class _AcceptRideState extends State<AcceptRide>
   DriverLocation? _arrivalFix; // LOC-3: the newest one, also when it is wide.
   int _locationEpoch = 0;
   bool _stageTransitioning = false;
-  DriverRealtimeEvent? _pendingProjection, _ownCompletionEcho;
+  DriverRealtimeEvent? _pendingProjection, _ownEndEcho;
   bool _drainingProjection = false;
   Timer? _projectionRetry;
   Timer? _heldJumpConfirm;

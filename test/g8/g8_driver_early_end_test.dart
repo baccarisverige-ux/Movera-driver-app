@@ -17,6 +17,7 @@ import 'package:movera/core/content/driver_app_texts.dart';
 import 'package:movera/core/l10n/driver_l10n.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:movera/core/realtime/driver_realtime.dart';
+import 'package:movera/presentation/driver/accept%20ride/cash_collect_sheet.dart';
 import 'package:movera/presentation/driver/accept%20ride/trip_outcome_sheet.dart';
 import 'package:movera/core/location/driver_location_repository.dart';
 import 'package:movera/core/ride/active_ride_controller.dart';
@@ -226,6 +227,7 @@ void main() {
   Future<List<http.Request>> openCashSheet(
     WidgetTester tester, {
     bool openSheet = true,
+    String paymentMethod = 'cash',
   }) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -247,8 +249,9 @@ void main() {
               riderName: 'Passenger',
               fare: '151,36 kr',
               riderFare: '208,00 kr',
-              paidByCash: true,
-              cashToCollect: '208,00 kr',
+              paidByCash: paymentMethod == 'cash',
+              paymentMethod: paymentMethod,
+              cashToCollect: paymentMethod == 'cash' ? '208,00 kr' : null,
               category: 'Economy',
               // A live trip restored without its source.
               matchedVia: WaybillRecord.demoRadarSource,
@@ -470,8 +473,10 @@ void main() {
     await close(tester);
   });
 
+  // The end of a trip follows the server's finish: with cash to collect the
+  // driver reads the amount (it used to be an outcome without it).
   testWidgets('live G8 fix 1: a completion from outside (admin) during a '
-      'normal trip still shows the outcome', (tester) async {
+      'normal cash trip shows the cash to collect', (tester) async {
     DriverAppTexts.language = 'sv';
     addTearDown(() => DriverAppTexts.reset());
     await openCashSheet(tester, openSheet: false);
@@ -492,7 +497,41 @@ void main() {
     for (var i = 0; i < 80; i++) {
       await tester.pump(const Duration(milliseconds: 25));
     }
+    final sheet = tester.widget<CashCollectSheet>(
+      find.byType(CashCollectSheet),
+    );
+    expect(sheet.cash, Money.zone(5400).formatted);
+    expect(sheet.riderEnded || sheet.driverEnded, isFalse);
+    expect(find.byType(TripOutcomeSheet), findsNothing);
+    await close(tester);
+  });
+
+  testWidgets('live G8 fix 1: a completion from outside (admin) during a '
+      'normal card trip still shows the outcome', (tester) async {
+    DriverAppTexts.language = 'sv';
+    addTearDown(() => DriverAppTexts.reset());
+    await openCashSheet(tester, openSheet: false, paymentMethod: 'card');
+    realtime.emit(
+      tripId: 'live-trip',
+      kind: DriverRealtimeKind.tripProjection,
+      status: TripStatus.completed,
+      projection: {
+        ...completed,
+        'version': 11,
+        'paymentMethod': 'card',
+        'finish': {
+          ...(completed['finish'] as Map),
+          'endedBy': 'admin',
+          'endedEarly': false,
+          'cashToCollect': money(0),
+        },
+      },
+    );
+    for (var i = 0; i < 80; i++) {
+      await tester.pump(const Duration(milliseconds: 25));
+    }
     expect(find.byType(TripOutcomeSheet), findsOneWidget);
+    expect(find.byType(CashCollectSheet), findsNothing);
     await close(tester);
   });
 }
